@@ -39,6 +39,8 @@ $sd = Slab_Data::all();
       <div class="formula-box">
         <div class="formula-label">Imperial Volume Formulations</div>
         <div class="formula-math">Net Volume (ft³) = Length (ft) × Width (ft) × [Thickness (inches) ÷ 12]</div>
+        <div class="formula-math">L or U shape: Area = full Length × full Width − missing part</div>
+        <div class="formula-math">Thickened edge (ft³) = (slab area − area inside the edge) × (edge depth − slab thickness) ÷ 12</div>
         <div class="formula-math">Cubic Yards (yd³) = Net Volume (ft³) ÷ 27</div>
         <div class="formula-math">Concrete Needed (yd³) = Net Volume (yd³) × (1 + Waste Factor %)</div>
         <div class="formula-math">Suggested Order (yd³) = Concrete Needed, rounded up to the next <?php echo esc_html(Slab_Data::num($sd['delivery']['order_step_yd'][0])); ?> yd³</div>

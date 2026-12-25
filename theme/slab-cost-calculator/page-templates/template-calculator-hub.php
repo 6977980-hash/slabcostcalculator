@@ -38,7 +38,7 @@ slab_render_breadcrumbs();
       
       <div class="subcalc-card">
         <h3 class="subcalc-title"><a href="<?php echo esc_url(home_url('/concrete-volume-calculator/')); ?>">Concrete Volume Calculator</a></h3>
-        <p class="subcalc-desc">Calculate exact cubic feet (ft³), cubic yards (yd³), and cubic meters (m³) for slabs, footings, and rectangular prisms.</p>
+        <p class="subcalc-desc">Calculate exact cubic feet (ft³), cubic yards (yd³), and cubic meters (m³) for rectangular, L-shaped, and U-shaped slabs.</p>
         <a href="<?php echo esc_url(home_url('/concrete-volume-calculator/')); ?>" style="font-weight: 700; font-size: 0.875rem;">Launch Calculator &rarr;</a>
       </div>
 
@@ -97,7 +97,7 @@ slab_render_breadcrumbs();
 
       <div class="subcalc-card">
         <h3 class="subcalc-title"><a href="<?php echo esc_url(home_url('/concrete-footing-calculator/')); ?>">Concrete Footing &amp; Pier Calculator</a></h3>
-        <p class="subcalc-desc">Estimate continuous strip perimeter footings, deck piers, and cylindrical sonotube concrete volume.</p>
+        <p class="subcalc-desc">Estimate continuous strip perimeter footings, deck piers, sonotubes, and the thickened edge of a monolithic slab.</p>
         <a href="<?php echo esc_url(home_url('/concrete-footing-calculator/')); ?>" style="font-weight: 700; font-size: 0.875rem;">Launch Calculator &rarr;</a>
       </div>
 

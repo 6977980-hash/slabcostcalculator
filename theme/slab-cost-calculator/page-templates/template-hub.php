@@ -41,6 +41,10 @@ $app = Slab_Applications::get($app_slug);
           <?php get_template_part('template-parts/calculator-primary', null, ['preset' => $app ? $app['preset'] : '']); ?>
         </div>
 
+        <?php if ($app_slug === 'foundation') : ?>
+          <?php get_template_part('template-parts/tools/thickened-edge', null, ['dims' => [40, 30, 4, $sd['monolithic']['edge_depth_in'][1]]]); ?>
+        <?php endif; ?>
+
         <?php if ($app) : ?>
 
           <h2><?php echo esc_html($app['size_title']); ?></h2>

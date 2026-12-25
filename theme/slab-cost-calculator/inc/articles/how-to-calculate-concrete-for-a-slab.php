@@ -147,7 +147,7 @@ ob_start();
 <div class="formula-box">
 <div class="formula-label">Split into rectangles</div>
 <div class="formula-math">(20 × 10) + (10 × 10) = <?php echo (int) (20 * 10 + 10 * 10); ?> sq ft × (4 ÷ 12) = <?php echo esc_html(Slab_Data::num($d_cuft)); ?> ft³ ÷ 27 × <?php echo esc_html(Slab_Data::num($wf, 2)); ?> = <?php echo esc_html($n2($d_order)); ?> yd³</div>
-<div class="formula-explanation">Order <?php echo esc_html(Slab_Data::num($up($d_order, $h), 2)); ?> yd³. Measure each rectangle so they do not overlap.</div>
+<div class="formula-explanation">Order <?php echo esc_html(Slab_Data::num($up($d_order, $h), 2)); ?> yd³. Measure each rectangle so they do not overlap. The <a href="<?php echo esc_url(home_url('/concrete-volume-calculator/')); ?>">volume calculator</a> has L-shape and U-shape options.</div>
 </div>
 <p>Want to price these? The <a href="<?php echo esc_url(home_url('/concrete-cost-per-cubic-yard-pricing-explained/')); ?>">cost per cubic yard guide</a> covers ready-mix pricing and fees, and the <a href="<?php echo esc_url(home_url('/')); ?>">slab cost calculator</a> turns a volume into a full project budget.</p>
 
@@ -156,7 +156,7 @@ ob_start();
 <li><strong>Multiplying by inches instead of feet.</strong> 10 × 10 × 4 = 400 is not cubic feet. Divide the thickness by 12 first.</li>
 <li><strong>Trusting lumber sizes.</strong> A 2x4 form board is actually 3.5 inches tall and a 2x6 is 5.5 inches. If you screed to the top of a 2x4, your slab is 3.5 inches, the IRC minimum for a floor slab, not 4.</li>
 <li><strong>Ignoring a low subgrade.</strong> If the base is half an inch low across a 4-inch slab, you need about <?php echo esc_html(Slab_Data::num($low_pct, 1)); ?>% more concrete. Check depth with a string line in several places before the truck comes.</li>
-<li><strong>Forgetting extras.</strong> Thickened edges, interior footings, piers and steps poured at the same time all add volume. The <a href="<?php echo esc_url(home_url('/concrete-footing-calculator/')); ?>">concrete footing calculator</a> handles them.</li>
+<li><strong>Forgetting extras.</strong> Thickened edges, interior footings, piers and steps poured at the same time all add volume. The <a href="<?php echo esc_url(home_url('/concrete-footing-calculator/')); ?>">concrete footing calculator</a> handles edges, footings and piers, and the <a href="<?php echo esc_url(home_url('/concrete-steps-calculator/')); ?>">steps calculator</a> handles steps.</li>
 <li><strong>Skipping waste, or rounding down.</strong> Both lead to the same place: a short load in the middle of a pour.</li>
 <li><strong>Using the wrong thickness for the job.</strong> 4 inches suits patios and walks. Driveways and garage floors usually need 5 to 6. See <a href="<?php echo esc_url(home_url('/how-thick-should-a-concrete-slab-be/')); ?>">how thick a concrete slab should be</a>.</li>
 </ul>

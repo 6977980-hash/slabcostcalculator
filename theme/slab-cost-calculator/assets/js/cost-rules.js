@@ -2,10 +2,10 @@
  * SHARED COST RULES
  * Rules that more than one calculator script uses, kept in one place so two
  * tools can never answer the same question differently: the supplier order
- * step, truckloads and delivery fees, the rebar layout, and the contractor
+ * step, truckloads and delivery fees, the rebar layout, thickened edges, and the contractor
  * bid benchmark with its verdicts. Figures come from inc/site-data.php
  * (window.SLAB_DATA); the PHP twins are Slab_Data::order_step(),
- * Slab_Data::rebar_grid() and inc/quote-checker.php.
+ * Slab_Data::rebar_grid(), Slab_Data::edge_ft3() and inc/quote-checker.php.
  */
 (function () {
   'use strict';
@@ -57,6 +57,26 @@
     return out;
   }
 
+  /**
+   * Net ft³ a thickened edge adds under a slab: a ring one edge-width wide,
+   * from the slab's underside down to the edge depth (measured from the top
+   * of the slab). With `sloped`, the inner side of the trench rises at 45°
+   * instead of standing upright, which adds a wedge all the way round. PHP
+   * twin for the upright case: Slab_Data::edge_ft3().
+   */
+  function edgeVolume(lengthFt, widthFt, thicknessIn, depthIn, edgeWidthIn, sloped) {
+    const ew = edgeWidthIn / 12;
+    const drop = Math.max(0, depthIn - thicknessIn) / 12;
+    const inL = Math.max(0, lengthFt - 2 * ew);
+    const inW = Math.max(0, widthFt - 2 * ew);
+    const ring = (lengthFt * widthFt - inL * inW) * drop;
+    if (!sloped || inL * inW <= 0) return ring;
+    // On a narrow slab the two slopes meet before the full height; above that
+    // point the whole inside is concrete.
+    const h = Math.min(drop, inL / 2, inW / 2);
+    return ring + (inL + inW) * h * h - 4 * h * h * h / 3 + inL * inW * (drop - h);
+  }
+
   // Verdicts, cheapest first. Labels come from Slab_Data so the page text and
   // both quote tools use the same words.
   const LABELS = sd('bidLabels', {
@@ -105,5 +125,5 @@
     return BID_TIERS[4];
   }
 
-  window.SlabRules = { orderVolume, truckLoads, delivery, barPositions, BID_TIERS, bidBenchmark, gradeBid };
+  window.SlabRules = { edgeVolume, orderVolume, truckLoads, delivery, barPositions, BID_TIERS, bidBenchmark, gradeBid };
 })();

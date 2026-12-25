@@ -61,13 +61,23 @@ $wt_demo = $vol_demo * $sd['concrete']['density_lb_ft3'];
           <!-- Subcalc: Volume / Yards -->
           <div id="subcalc-volume" class="subcalc-card" style="border: 2px solid var(--primary-600);">
             <h2 style="font-size: 1.25rem; margin-top: 0; border: none;">Volume &amp; Cubic Yard Calculator</h2>
+            <div class="calc-form-group">
+              <label for="vol-shape" class="calc-label">Slab Shape</label>
+              <select id="vol-shape" class="calc-control">
+                <option value="rect" selected>Rectangle</option>
+                <option value="l">L-shape (one corner cut out)</option>
+                <option value="u">U-shape (opening in one side)</option>
+                <option value="sections">Separate rectangles added together</option>
+              </select>
+              <p id="vol-shape-note" class="calc-field-note"></p>
+            </div>
             <div class="input-grid-3">
               <div class="calc-form-group">
-                <label for="vol-length" class="calc-label">Length (ft)</label>
+                <label for="vol-length" class="calc-label"><span id="vol-length-label">Length</span> (ft)</label>
                 <input type="number" id="vol-length" class="calc-control" value="20" step="0.5">
               </div>
               <div class="calc-form-group">
-                <label for="vol-width" class="calc-label">Width (ft)</label>
+                <label for="vol-width" class="calc-label"><span id="vol-width-label">Width</span> (ft)</label>
                 <input type="number" id="vol-width" class="calc-control" value="20" step="0.5">
               </div>
               <div class="calc-form-group">
@@ -75,11 +85,40 @@ $wt_demo = $vol_demo * $sd['concrete']['density_lb_ft3'];
                 <input type="number" id="vol-thick" class="calc-control" value="4" step="0.5">
               </div>
             </div>
+            <div id="vol-row-cut" hidden>
+              <div class="input-grid-2">
+                <div class="calc-form-group">
+                  <label for="vol-cut-length" class="calc-label"><span id="vol-cut-length-label">Cut-out length</span> (ft)</label>
+                  <input type="number" id="vol-cut-length" class="calc-control" value="10" step="0.5">
+                </div>
+                <div class="calc-form-group">
+                  <label for="vol-cut-width" class="calc-label"><span id="vol-cut-width-label">Cut-out width</span> (ft)</label>
+                  <input type="number" id="vol-cut-width" class="calc-control" value="8" step="0.5">
+                </div>
+              </div>
+            </div>
+            <div id="vol-row-sections" hidden>
+              <?php foreach ([2, 3, 4] as $n) : ?>
+              <div class="input-grid-2">
+                <div class="calc-form-group">
+                  <label for="vol-s<?php echo (int) $n; ?>-length" class="calc-label">Section <?php echo (int) $n; ?> length (ft)</label>
+                  <input type="number" id="vol-s<?php echo (int) $n; ?>-length" class="calc-control" step="0.5">
+                </div>
+                <div class="calc-form-group">
+                  <label for="vol-s<?php echo (int) $n; ?>-width" class="calc-label">Section <?php echo (int) $n; ?> width (ft)</label>
+                  <input type="number" id="vol-s<?php echo (int) $n; ?>-width" class="calc-control" step="0.5">
+                </div>
+              </div>
+              <?php endforeach; ?>
+            </div>
+            <div id="vol-sketch" class="blueprint-wrap" hidden></div>
 
             <div class="quantities-grid" style="margin-top: 1.25rem;">
               <div class="quantity-card" style="background: var(--primary-50); border-color: var(--primary-200);">
                 <div class="quantity-card-label">Volume (Cubic Yards)</div>
                 <div id="vol-out-cuyd" class="quantity-card-value" style="color: var(--primary-800);"><?php echo esc_html(number_format($vol_demo / 27, 2)); ?> yd³</div>
+                <?php $vol_needed = $vol_demo / 27 * (1 + $sd['concrete']['waste_pct'] / 100); ?>
+                <div id="vol-out-order" class="quantity-card-note">With <?php echo (int) $sd['concrete']['waste_pct']; ?>% waste: <?php echo esc_html(number_format($vol_needed, 2)); ?> yd³. Order <?php echo esc_html(number_format(Slab_Data::order_step($vol_needed), 2)); ?> yd³</div>
               </div>
               <div class="quantity-card">
                 <div class="quantity-card-label">Volume (Cubic Feet)</div>
@@ -88,6 +127,11 @@ $wt_demo = $vol_demo * $sd['concrete']['density_lb_ft3'];
               <div class="quantity-card">
                 <div class="quantity-card-label">Volume (Cubic Meters)</div>
                 <div id="vol-out-cum" class="quantity-card-value"><?php echo esc_html(number_format($vol_demo * 0.0283168, 2)); ?> m³</div>
+              </div>
+              <div class="quantity-card">
+                <div class="quantity-card-label">Slab Area</div>
+                <div id="vol-out-area" class="quantity-card-value">400 sq ft</div>
+                <div id="vol-out-edge" class="quantity-card-note">Outside edge: 80 ft</div>
               </div>
             </div>
           </div>
@@ -267,6 +311,8 @@ $wt_demo = $vol_demo * $sd['concrete']['density_lb_ft3'];
               </div>
             </div>
           </div>
+
+          <?php get_template_part('template-parts/tools/thickened-edge'); ?>
 
         <?php elseif ($tool === 'weight') : ?>
           <!-- Subcalc: Weight -->

@@ -513,16 +513,20 @@ class Slab_Data {
     }
 
     /**
-     * Thickened-edge (monolithic) concrete for an L×W slab of thickness t:
-     * a ring one edge-width wide, deepened to the edge depth. Returns order
-     * yd³ (with waste) for the edge alone.
+     * Net ft³ a thickened edge adds under an L×W slab of thickness t: a ring
+     * one edge-width wide, deepened from the slab's underside to the edge
+     * depth (measured from the top of the slab). JS twin:
+     * SlabRules.edgeVolume(), which also handles a sloped inner side.
      */
+    public static function edge_ft3($l, $w, $t, $edge_depth, $edge_width_in = null) {
+        $ew = ($edge_width_in === null ? self::get('monolithic.edge_width_in') : $edge_width_in) / 12;
+        $ring = $l * $w - max(0, $l - 2 * $ew) * max(0, $w - 2 * $ew);
+        return $ring * max(0, $edge_depth - $t) / 12;
+    }
+
+    /** The same edge in order yd³ (with waste). */
     public static function edge_yd($l, $w, $t, $edge_depth) {
-        $m = self::get('monolithic');
-        $ew = $m['edge_width_in'] / 12;
-        $ring = $l * $w - ($l - 2 * $ew) * ($w - 2 * $ew);
-        $cuft = $ring * max(0, $edge_depth - $t) / 12;
-        return $cuft / 27 * (1 + self::get('concrete.waste_pct') / 100);
+        return self::edge_ft3($l, $w, $t, $edge_depth) / 27 * (1 + self::get('concrete.waste_pct') / 100);
     }
 
     /** Excavation plus a compacted 4 in gravel base, $/sq ft, rounded outward to $0.10. */
