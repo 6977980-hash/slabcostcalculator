@@ -204,7 +204,7 @@ $wt_demo = $vol_demo * $sd['concrete']['density_lb_ft3'];
 
             <div class="quantities-grid" style="margin-top: 1.25rem;">
               <div class="quantity-card" style="background: var(--primary-50); border-color: var(--primary-200);">
-                <div class="quantity-card-label">Crushed Gravel Volume (w/ 15% Compaction)</div>
+                <div class="quantity-card-label">Crushed Gravel to Order (incl. <?php echo (int) round(($sd['site']['gravel_compaction'] - 1) * 100); ?>% extra for compaction)</div>
                 <div id="gravel-out-yards" class="quantity-card-value" style="color: var(--primary-800);"><?php echo esc_html(number_format(400 * $sd['site']['gravel_depth_in'] / 12 / 27 * $sd['site']['gravel_compaction'], 2)); ?> cubic yards</div>
               </div>
               <div class="quantity-card">

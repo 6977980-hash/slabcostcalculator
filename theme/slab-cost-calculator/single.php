@@ -26,7 +26,7 @@ slab_render_breadcrumbs();
             <div class="trust-bar" style="margin: 1rem 0;">
               <div class="trust-item"><strong>Published:</strong> <span><?php echo get_the_date('F j, Y'); ?></span></div>
               <div class="trust-item"><strong>Updated:</strong> <span><?php echo get_the_modified_date('F j, Y'); ?></span></div>
-              <div class="trust-item"><strong>Author:</strong> <span><?php the_author(); ?></span></div>
+              <div class="trust-item"><strong>Author:</strong> <span><a href="<?php echo esc_url(home_url('/authors/')); ?>"><?php echo esc_html(SLAB_AUTHOR_NAME); ?></a></span></div>
             </div>
           </header>
 

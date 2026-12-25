@@ -256,12 +256,9 @@ class Slab_Schema_Generator {
             'publishingPrinciples' => home_url('/editorial-policy/'),
             'knowsAbout' => [
                 'Concrete Estimating',
-                'Civil Construction Engineering',
                 'Concrete Mix Design',
                 'Building Cost Estimation',
-                'Slab Reinforcement Calculations',
-                'ACI 302.1R Concrete Floor and Slab Construction',
-                'ASTM C94 Ready-Mixed Concrete'
+                'Slab Reinforcement Calculations'
             ]
         ];
     }
@@ -364,7 +361,7 @@ class Slab_Schema_Generator {
 
     private static function get_article_schema() {
         $post_id = get_queried_object_id();
-        return [
+        $schema = [
             '@context' => 'https://schema.org',
             '@type' => 'Article',
             'headline' => self::plain(get_post_field('post_title', $post_id)),
@@ -376,23 +373,41 @@ class Slab_Schema_Generator {
             ],
             'datePublished' => get_the_date('c', $post_id),
             'dateModified' => get_the_modified_date('c', $post_id),
-            // Articles are written by the site's editorial team, not a named
-            // individual, so credit the team as an Organization instead of a
-            // Person named after the WordPress login ("Team-SlabCostCalculator").
+            // Same name as the visible byline (single.php) and author box.
             'author' => [
-                '@type' => 'Organization',
-                'name' => 'Slab Cost Calculator Editorial Team',
-                'url' => home_url('/authors/'),
-                'parentOrganization' => ['@id' => home_url('/#organization')]
-            ],
-            'citation' => [
-                ['@type' => 'CreativeWork', 'name' => 'ACI 302.1R: Guide for Concrete Floor and Slab Construction', 'publisher' => ['@type' => 'Organization', 'name' => 'American Concrete Institute']],
-                ['@type' => 'CreativeWork', 'name' => 'ASTM C94: Standard Specification for Ready-Mixed Concrete', 'publisher' => ['@type' => 'Organization', 'name' => 'ASTM International']]
+                '@type' => 'Person',
+                'name' => SLAB_AUTHOR_NAME,
+                'url' => home_url('/authors/')
             ],
             'publisher' => [
                 '@id' => home_url('/#organization')
             ]
         ];
+        $citations = self::article_citations($post_id);
+        if ($citations) {
+            $schema['citation'] = $citations;
+        }
+        return $schema;
+    }
+
+    /** Only the standards that the article's own text names. */
+    private static function article_citations($post_id) {
+        $post = get_post($post_id);
+        if (!$post) {
+            return [];
+        }
+        $text = Slab_Post_Articles::body($post, (string) $post->post_content);
+        $known = [
+            '/ACI 302\.1R/' => ['ACI 302.1R: Guide for Concrete Floor and Slab Construction', 'American Concrete Institute'],
+            '/ASTM C94/'    => ['ASTM C94: Standard Specification for Ready-Mixed Concrete', 'ASTM International'],
+        ];
+        $out = [];
+        foreach ($known as $pattern => $c) {
+            if (preg_match($pattern, $text)) {
+                $out[] = ['@type' => 'CreativeWork', 'name' => $c[0], 'publisher' => ['@type' => 'Organization', 'name' => $c[1]]];
+            }
+        }
+        return $out;
     }
 
     /**

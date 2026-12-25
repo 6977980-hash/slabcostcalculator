@@ -23,7 +23,7 @@ $sd = Slab_Data::all();
           <h1 class="hero-title"><?php the_title(); ?></h1>
           <div class="trust-bar" style="margin: 1rem 0;">
             <div class="trust-item"><strong>Guide Type:</strong> <span>Step-by-Step Construction Guide</span></div>
-            <div class="trust-item"><strong>Standards:</strong> <span>ACI 302.1R Compliant</span></div>
+            <div class="trust-item"><strong>Reference:</strong> <span>Informed by ACI 302.1R</span></div>
             <div class="trust-item"><strong>Difficulty:</strong> <span>Intermediate DIY / Pro</span></div>
           </div>
         </header>

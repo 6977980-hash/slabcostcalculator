@@ -59,7 +59,7 @@ $fmt = function ($n, $dec = 2) {
   <div class="calc-header">
     <div class="calc-header-title">
       <h2>Concrete Slab Cost &amp; Volume Estimator</h2>
-      <p>Precision multi-layer project budgeting: Materials, Sub-Base, Reinforcement, Labor &amp; Equipment</p>
+      <p>Itemized project budget: Materials, Sub-Base, Reinforcement, Labor &amp; Equipment</p>
     </div>
 
     <!-- Unit System Toggle -->
@@ -81,8 +81,9 @@ $fmt = function ($n, $dec = 2) {
           <button type="button" class="preset-btn" data-preset="driveway" aria-pressed="false">Driveway (20x40)</button>
           <button type="button" class="preset-btn" data-preset="garage" aria-pressed="false">2-Car Garage (24x24)</button>
           <button type="button" class="preset-btn" data-preset="shed" aria-pressed="false">Shed Pad (10x10)</button>
-          <button type="button" class="preset-btn" data-preset="foundation" aria-pressed="false">Foundation (30x40)</button>
+          <button type="button" class="preset-btn" data-preset="foundation" aria-pressed="false">Foundation floor (30x40)</button>
         </div>
+        <p id="calc-foundation-note" class="calc-field-note"<?php echo $start_preset === 'foundation' ? '' : ' hidden'; ?>>This prices a flat rectangular floor slab. <strong>Footings and thickened edges are not included.</strong> Add them with the <a href="<?php echo esc_url(home_url('/concrete-footing-calculator/')); ?>">footing calculator</a><?php if (!is_page('foundation')) : ?>, or see <a href="<?php echo esc_url(home_url('/foundation/')); ?>">monolithic foundation costs</a><?php endif; ?>.</p>
       </div>
 
       <!-- Regional Price Index -->

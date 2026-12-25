@@ -18,7 +18,7 @@ slab_render_breadcrumbs();
     <header class="page-header" style="margin-bottom: 2.5rem;">
       <h1 class="hero-title">Concrete Estimating Guides &amp; Knowledgebase</h1>
       <p class="hero-subtitle">
-        Authoritative construction guides, thickness standards, sub-base preparation instructions, and cost analysis for concrete flatwork.
+        Construction guides, thickness standards, sub-base preparation instructions, and cost analysis for concrete flatwork.
       </p>
     </header>
 
@@ -32,7 +32,7 @@ slab_render_breadcrumbs();
                   <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
                 </h2>
                 <div class="trust-item" style="margin-bottom: 0.75rem; font-size: 0.8125rem; color: var(--slate-500);">
-                  <span>Published on <?php echo get_the_date('F j, Y'); ?></span> &bull; <span>By <?php the_author(); ?></span>
+                  <span>Published on <?php echo get_the_date('F j, Y'); ?></span> &bull; <span>By <?php echo esc_html(SLAB_AUTHOR_NAME); ?></span>
                 </div>
                 <div class="article-excerpt" style="color: var(--slate-600); margin-bottom: 1rem;">
                   <?php the_excerpt(); ?>

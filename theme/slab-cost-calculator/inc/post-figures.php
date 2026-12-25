@@ -25,11 +25,24 @@ class Slab_Post_Figures {
 
     public static function init() {
         add_filter('the_content', [__CLASS__, 'filter_content'], 999);
-        add_filter('get_the_excerpt', [__CLASS__, 'filter_content'], 999);
+        add_filter('get_the_excerpt', [__CLASS__, 'filter_excerpt'], 999, 2);
     }
 
     public static function filter_content($text) {
         $post = get_post();
+        if (!$post || $post->post_type !== 'post') {
+            return $text;
+        }
+        return self::fix($post->post_name, $text);
+    }
+
+    /**
+     * Listing pages (/knowledgebase/, /cost-guides/) ask for the excerpt of
+     * a listed post while the current post is something else, so use the post
+     * WordPress passes in, not the global one.
+     */
+    public static function filter_excerpt($text, $post = null) {
+        $post = get_post($post);
         if (!$post || $post->post_type !== 'post') {
             return $text;
         }
@@ -105,6 +118,10 @@ class Slab_Post_Figures {
             'concrete-cost-per-square-foot-pricing-matrix' => [
                 ['\$6\.00 to \$12\.00 per square foot', $L($m2($psf) . ' per square foot')],
             ],
+            'how-thick-should-a-concrete-slab-be' => [
+                // ACI 302.1R does not set slab thicknesses; the article says so.
+                ['ACI 302\.1R slab thickness standards', 'Slab thickness by use'],
+            ],
             'ready-mix-vs-bagged-concrete' => [
                 ['\$135 to \$175 per cubic yard', $L($m0($rm_range) . ' per cubic yard')],
                 ['~\$290 per cubic yard', $L('~' . Slab_Data::money($bag_yd, 0) . ' per cubic yard')],
@@ -165,6 +182,7 @@ class Slab_Post_Figures {
                 ['\$50 ' . $D . ' \$300', $L(Slab_Data::money_range($sd['permit']['flatwork'], 0, ' – '))],
             ],
             'best-time-of-year-to-pour-concrete' => [
+                ['is well defined by ACI standards', 'is well covered by the ACI cold- and hot-weather guides'],
                 ['many contractors treat 90°F ambient air temperature', $L('many contractors treat ' . $hot . '°F ambient air temperature')],
                 ['trending toward or above 90°F', $L('trending toward or above ' . $hot . '°F')],
             ],

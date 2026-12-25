@@ -230,7 +230,7 @@ class Slab_Data {
                 'driveway' => [40, 20, 5, 'Driveway (20x40, 5")'],
                 'garage' => [24, 24, 5, '2-Car Garage (24x24, 5")'],
                 'shed' => [10, 10, 4, 'Shed Pad (10x10, 4")'],
-                'foundation' => [30, 40, 6, 'Foundation (30x40, 6")'],
+                'foundation' => [30, 40, 6, 'Foundation floor (30x40, 6")'],
                 'pad' => [8, 8, 4, 'Equipment Pad (8x8, 4")'],
             ],
             'freeze_thaw_ft' => [36, 48],

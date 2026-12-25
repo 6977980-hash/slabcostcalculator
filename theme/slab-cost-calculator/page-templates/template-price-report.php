@@ -46,7 +46,7 @@ $sd = Slab_Data::all();
 
         <div class="callout callout-info">
           <div class="callout-title">What these numbers are</div>
-          <p>Modelled U.S. average estimates, not survey results. Our editors set a typical price for each item, and every installed cost here is calculated from those prices with the same line items as our calculator. Local prices can be well above or below them. <a href="#method">How the figures are derived</a>.</p>
+          <p>Modelled U.S. average estimates, not survey results. We set a typical price for each item, and every installed cost here is calculated from those prices with the same line items as our calculator. Local prices can be well above or below them. <a href="#method">How the figures are derived</a>.</p>
         </div>
 
         <h2 id="findings">Key Findings</h2>
@@ -120,9 +120,9 @@ $sd = Slab_Data::all();
 
         <h2 id="method">Method</h2>
         <ol>
-          <li><strong>Unit prices.</strong> Each item above has a typical U.S. price and a range, set by our editors and kept in one data file that every page and calculator on this site reads. They are editorial estimates of typical <?php echo esc_html(Slab_Price_Report::YEAR); ?> prices. They are not averages from a survey of contractors or suppliers, and no sample size applies.</li>
+          <li><strong>Unit prices.</strong> Each item above has a typical U.S. price and a range, set by us and kept in one data file that every page and calculator on this site reads. They are editorial estimates of typical <?php echo esc_html(Slab_Price_Report::YEAR); ?> prices. They are not averages from a survey of contractors or suppliers, and no sample size applies.</li>
           <li><strong>Installed costs.</strong> Slab costs are calculated, not collected. Concrete volume is length × width × thickness plus <?php echo (int) $sd['concrete']['waste_pct']; ?>% waste; the low end is a plain broom-finish slab with labor at <?php echo esc_html(Slab_Data::money($sd['labor']['sqft_range'][0], 2)); ?>/sq ft; the high end adds a vapor barrier and #4 rebar, labor at <?php echo esc_html(Slab_Data::money($sd['labor']['sqft_default'], 2)); ?>/sq ft and <?php echo (int) round($sd['overhead_profit'] * 100); ?>% contractor overhead and profit. Excavation, gravel base, pumping and permits are listed separately.</li>
-          <li><strong>Location.</strong> Each state and metro has one approximate location factor, set by our editors to reflect typical construction cost differences and weighted toward the state's main metro areas. It is applied to ready-mix and labor only, as in the calculator. It is not a measured price for each place.</li>
+          <li><strong>Location.</strong> Each state and metro has one approximate location factor, set by us to reflect typical construction cost differences and weighted toward the state's main metro areas. It is applied to ready-mix and labor only, as in the calculator. It is not a measured price for each place.</li>
           <li><strong>Updates.</strong> When a price in the data file changes, this report, the CSV, the calculator, the size pages and the state pages all change together. The date above is the last review.</li>
         </ol>
         <p>Formulas for volume, bags, rebar and joints are on the <a href="<?php echo esc_url(home_url('/methodology/')); ?>">methodology page</a>.</p>

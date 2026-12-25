@@ -14,6 +14,14 @@ if (!defined('ABSPATH')) {
 // someone actually changes the content. Update it when prices are revised.
 define('SLAB_CONTENT_UPDATED', '2026-10-12');
 
+// The person who creates and maintains the site: bylines, author box,
+// About and Authors pages, Article schema and oEmbed all use this name.
+define('SLAB_AUTHOR_NAME', 'Ali Ahmad');
+
+// Date the theme's About, Authors, Editorial Policy, Contact and Privacy
+// text was last revised (page-templates/template-trust-page.php).
+define('SLAB_POLICY_UPDATED', '2026-12-25');
+
 /**
  * True only on the real homepage. On the virtual hub routes (/calculators/,
  * /cost-guides/, /how-to/, /knowledgebase/) WordPress also reports
@@ -223,7 +231,7 @@ function slab_get_breadcrumb_trail() {
 // The site has a single admin account whose login slug ("6977980") was
 // exposed in three places: the public REST users endpoint, core's
 // /wp-sitemap-users-1.xml, and the /author/<slug>/ archive. None of these
-// serve readers (all content is credited to the team via /authors/), so
+// serve readers (all content is credited via /authors/), so
 // they are closed off here.
 
 // 6a. Drop the users provider from WordPress core's /wp-sitemap.xml.
@@ -240,7 +248,7 @@ add_filter('rest_endpoints', function ($endpoints) {
     return $endpoints;
 });
 
-// 6c. 301 author archives (and ?author=N enumeration) to the team page.
+// 6c. 301 author archives (and ?author=N enumeration) to the authors page.
 add_action('template_redirect', function () {
     if (is_author() || (isset($_GET['author']) && !is_admin())) {
         wp_safe_redirect(home_url('/authors/'), 301);
@@ -249,12 +257,25 @@ add_action('template_redirect', function () {
 });
 
 // 6d. oEmbed responses named the WordPress login and linked /author/<slug>/.
-// Credit the editorial team page instead, the same as the visible bylines.
+// Credit the author by name and link the authors page, like the visible bylines.
 add_filter('oembed_response_data', function ($data) {
-    $data['author_name'] = 'Slab Cost Calculator Editorial Team';
+    $data['author_name'] = SLAB_AUTHOR_NAME;
     $data['author_url'] = home_url('/authors/');
     return $data;
 });
+
+// 6e. The Authors page is stored in WordPress as "Authors & Review Board",
+// but there is no review board. Show an accurate name everywhere the title
+// is printed (H1, <title>, breadcrumbs, llms.txt).
+function slab_page_title_override($title, $post = null) {
+    $post = get_post($post);
+    if (!is_admin() && $post && $post->post_type === 'page' && $post->post_name === 'authors') {
+        return 'About the Author';
+    }
+    return $title;
+}
+add_filter('the_title', 'slab_page_title_override', 10, 2);
+add_filter('single_post_title', 'slab_page_title_override', 10, 2);
 
 // 7. Head cleanup and hardening
 //

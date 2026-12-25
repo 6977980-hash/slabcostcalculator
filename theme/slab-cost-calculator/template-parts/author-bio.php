@@ -1,6 +1,10 @@
 <?php
 /**
- * AUTHOR BIO & REVIEW BOARD TEMPLATE PART
+ * AUTHOR BOX TEMPLATE PART
+ *
+ * States only what is true and documented: who runs the site and where the
+ * numbers come from. Add a technical reviewer here only when a real, named
+ * person has reviewed the content and agreed to be listed.
  *
  * @package SlabCostCalculator
  */
@@ -12,13 +16,13 @@ if (!defined('ABSPATH')) {
 
 <div class="author-box">
   <div class="author-avatar" aria-hidden="true">
-    SC
+    AA
   </div>
   <div class="author-meta">
-    <h4>Slab Estimating &amp; Editorial Engineering Team</h4>
-    <div class="author-role">Construction Cost Estimators &amp; Civil Engineering Analysts</div>
+    <h4>Created and maintained by <?php echo esc_html(SLAB_AUTHOR_NAME); ?></h4>
+    <div class="author-role">Slab Cost Calculator</div>
     <div class="author-bio">
-      Our team specializes in structural flatwork estimating, concrete mix designs, and civil building codes (ACI 302.1R, ASTM C94). All calculators and cost guides are rigorously validated against live contractor material price sheets, regional aggregate indexes, and real-world project bids.
+      Prices on this site are modelled planning estimates, not contractor quotes or survey results, and no licensed engineer has reviewed the content. See <a href="<?php echo esc_url(home_url('/methodology/')); ?>">how the numbers are calculated</a> and <a href="<?php echo esc_url(home_url('/authors/')); ?>">who runs this site</a>.
     </div>
   </div>
 </div>

@@ -66,7 +66,7 @@ class Slab_Calculator_FAQ {
         if (strpos($slug, 'gravel') !== false) {
             return [
                 ['q' => 'How thick should the gravel base be under a concrete slab?', 'a' => Slab_Data::num($sd['site']['gravel_depth_in']) . ' inches of compacted crushed stone (#57 or similar dense-graded aggregate) is standard for most residential slabs; freeze-thaw climates or poor soil may call for 6 inches or more.'],
-                ['q' => 'Why does the calculator add a compaction factor?', 'a' => 'Loose crushed stone compacts down by roughly 12%-15% once run over with a plate compactor, so this calculator applies a ' . number_format($sd['site']['gravel_compaction'], 2) . ' multiplier to the loose volume to make sure enough material is delivered to reach full compacted depth.'],
+                ['q' => 'Why does the calculator add a compaction factor?', 'a' => 'Loose crushed stone loses volume when a plate compactor runs over it. This calculator orders ' . (int) round(($sd['site']['gravel_compaction'] - 1) * 100) . '% extra loose stone (the compacted volume × ' . number_format($sd['site']['gravel_compaction'], 2) . '), which covers about a ' . (int) round((1 - 1 / $sd['site']['gravel_compaction']) * 100) . '% volume loss. Real compaction varies by stone type and moisture, so ask your supplier what they recommend.'],
                 ['q' => 'How many tons of gravel is a cubic yard?', 'a' => 'Crushed stone weighs approximately ' . Slab_Data::num($sd['site']['gravel_tons_per_yd']) . ' tons per cubic yard (about ' . number_format($sd['site']['gravel_tons_per_yd'] * 2000) . ' lbs), though density varies somewhat by material type and moisture content.'],
             ];
         }

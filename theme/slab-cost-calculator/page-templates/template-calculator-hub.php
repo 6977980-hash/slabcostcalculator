@@ -91,7 +91,7 @@ slab_render_breadcrumbs();
 
       <div class="subcalc-card">
         <h3 class="subcalc-title"><a href="<?php echo esc_url(home_url('/gravel-base-calculator/')); ?>">Gravel Base Calculator</a></h3>
-        <p class="subcalc-desc">Calculate sub-base crushed gravel yardage and tonnage required beneath slabs with 15% compaction density factors.</p>
+        <p class="subcalc-desc">Calculate sub-base crushed gravel yardage and tonnage required beneath a slab, with 15% extra loose stone for compaction.</p>
         <a href="<?php echo esc_url(home_url('/gravel-base-calculator/')); ?>" style="font-weight: 700; font-size: 0.875rem;">Launch Calculator &rarr;</a>
       </div>
 

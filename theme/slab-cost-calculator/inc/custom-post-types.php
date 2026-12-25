@@ -258,6 +258,12 @@ class Slab_Architecture_Router {
             // Search Console 2026-11-22: dead URLs that still had impressions.
             'concrete-slab-cost-by-thickness' => 'how-thick-should-a-concrete-slab-be',
             'shed-concrete-pad-cost' => 'shed',
+            // Search Console 2026-12-24: old addresses still being looked up.
+            'how-much-concrete-do-i-need-for-a-slab' => 'how-to-calculate-concrete-for-a-slab',
+            'calculate-concrete-volume-for-a-slab' => 'concrete-volume-calculator',
+            'concrete-slab-labor-cost' => 'how-to-estimate-concrete-labor-cost',
+            'concrete-slab-material-cost' => 'concrete-price-report',
+            'driveway-concrete-slab-cost' => 'driveway',
         ];
 
         if (isset($legacy_redirects[$path])) {
