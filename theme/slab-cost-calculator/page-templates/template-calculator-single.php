@@ -122,7 +122,8 @@ $wt_demo = $vol_demo * $sd['concrete']['density_lb_ft3'];
               </div>
               <div class="calc-form-group">
                 <label for="bags-price" class="calc-label">Price / Bag ($)</label>
-                <input type="number" id="bags-price" class="calc-control" value="<?php echo esc_attr(number_format($sd['concrete']['bag_price_default'], 2)); ?>" step="0.25">
+                <input type="number" id="bags-price" class="calc-control" value="<?php echo esc_attr(number_format($sd['concrete']['bag_price_default'], 2)); ?>" min="0" step="0.25">
+                <p class="calc-field-note">Changing the bag size loads its typical price, unless you typed your own.</p>
               </div>
             </div>
 

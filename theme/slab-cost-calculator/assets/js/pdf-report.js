@@ -298,6 +298,12 @@
     doc.setTextColor.apply(doc, COLOR.ink);
   }
 
+  // A slab side or thickness: two decimals, or three when a converted size
+  // needs them (6.096 m), so the printed length x width gives the printed area.
+  function size(n) {
+    return num(n, Math.abs(n * 100 - Math.round(n * 100)) > 1e-6 ? 3 : 2);
+  }
+
   // ---------------------------------------------------------------------
   // SECTION 2 -- PROJECT INPUTS
   // ---------------------------------------------------------------------
@@ -313,9 +319,9 @@
 
     subHeading(ctx, 'Slab Dimensions');
     kvTable(ctx, [
-      ['Length', `${num(d.length, 2)} ${lenUnit}`],
-      ['Width', `${num(d.width, 2)} ${lenUnit}`],
-      ['Thickness', `${num(d.thickness, 2)} ${thickUnit}`],
+      ['Length', `${size(d.length)} ${lenUnit}`],
+      ['Width', `${size(d.width)} ${lenUnit}`],
+      ['Thickness', `${size(d.thickness)} ${thickUnit}`],
       ['Quantity (number of slabs)', `${d.quantity}`],
       ['Waste Allowance', pct(d.wastePercent)]
     ]);
@@ -414,15 +420,15 @@
 
     const qtyNote = d.quantity > 1 ? ` × ${d.quantity} slabs` : '';
     if (imp) {
-      calcStep(ctx, 'Surface Area', `${num(d.length, 2)} ft × ${num(d.width, 2)} ft${qtyNote}`, `${num(d.areaSqFt, 2)} sq ft  (${num(d.areaSqM, 2)} sq m)`);
-      calcStep(ctx, 'Perimeter (for formwork)', `2 × (${num(d.length, 2)} ft + ${num(d.width, 2)} ft)${qtyNote}`, `${num(d.perimeterFt, 2)} ft`);
-      calcStep(ctx, 'Thickness Conversion', `${num(d.thickness, 2)} in ÷ 12`, `${num(d.thicknessFt, 4)} ft`);
+      calcStep(ctx, 'Surface Area', `${size(d.length)} ft × ${size(d.width)} ft${qtyNote}`, `${num(d.areaSqFt, 2)} sq ft  (${num(d.areaSqM, 2)} sq m)`);
+      calcStep(ctx, 'Perimeter (for formwork)', `2 × (${size(d.length)} ft + ${size(d.width)} ft)${qtyNote}`, `${num(d.perimeterFt, 2)} ft`);
+      calcStep(ctx, 'Thickness Conversion', `${size(d.thickness)} in ÷ 12`, `${num(d.thicknessFt, 4)} ft`);
       calcStep(ctx, 'Net Concrete Volume', `${num(d.areaSqFt, 2)} sq ft × ${num(d.thicknessFt, 4)} ft`, `${num(d.netCubicFt, 2)} cu ft`);
       calcStep(ctx, 'Cubic Yard Conversion', `${num(d.netCubicFt, 2)} cu ft ÷ 27`, `${num(d.netCubicYds, 4)} cu yd`);
     } else {
-      calcStep(ctx, 'Surface Area', `${num(d.length, 2)} m × ${num(d.width, 2)} m${qtyNote}`, `${num(d.areaSqM, 2)} sq m  (${num(d.areaSqFt, 2)} sq ft)`);
-      calcStep(ctx, 'Perimeter (for formwork)', `2 × (${num(d.length, 2)} m + ${num(d.width, 2)} m)${qtyNote}`, `${num(d.perimeterM, 2)} m`);
-      calcStep(ctx, 'Thickness Conversion', `${num(d.thickness, 2)} cm ÷ 100`, `${num(d.thicknessM, 4)} m`);
+      calcStep(ctx, 'Surface Area', `${size(d.length)} m × ${size(d.width)} m${qtyNote}`, `${num(d.areaSqM, 2)} sq m  (${num(d.areaSqFt, 2)} sq ft)`);
+      calcStep(ctx, 'Perimeter (for formwork)', `2 × (${size(d.length)} m + ${size(d.width)} m)${qtyNote}`, `${num(d.perimeterM, 2)} m`);
+      calcStep(ctx, 'Thickness Conversion', `${size(d.thickness)} cm ÷ 100`, `${num(d.thicknessM, 4)} m`);
       calcStep(ctx, 'Net Concrete Volume', `${num(d.areaSqM, 2)} sq m × ${num(d.thicknessM, 4)} m`, `${num(d.netCubicM, 4)} cu m  (${num(d.netCubicFt, 2)} cu ft)`);
       calcStep(ctx, 'Cubic Yard Reference', `${num(d.netCubicFt, 2)} cu ft ÷ 27`, `${num(d.netCubicYds, 4)} cu yd (reference)`);
     }

@@ -524,6 +524,11 @@ select.calc-control {
   border-color: var(--slate-400);
 }
 
+.calc-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .calc-action-btn.btn-primary {
   background: var(--primary-600);
   color: #ffffff;
@@ -586,6 +591,30 @@ select.calc-control {
   color: var(--slate-500);
   margin: 0.35rem 0 0;
   line-height: 1.45;
+}
+
+.calc-field-error {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b91c1c;
+  margin: 0.35rem 0 0;
+  line-height: 1.4;
+}
+
+.calc-field-error.is-warning {
+  color: #b45309;
+}
+
+.calc-control[aria-invalid="true"] {
+  border-color: #dc2626;
+}
+
+.results-invalid-note {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #fecaca;
 }
 
 .calc-validation-msg {
