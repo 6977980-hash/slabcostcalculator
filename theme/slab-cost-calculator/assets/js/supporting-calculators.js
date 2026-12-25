@@ -17,6 +17,38 @@
     return Number.isFinite(v) ? Math.max(0, v) : def;
   }
 
+  // Field rules shared by the tools below (see assets/js/input-checks.js).
+  const Check = window.SlabInput;
+  const RULES = {
+    side: (label) => ({ label: label, min: 0.1, max: 10000, unit: 'ft' }),
+    area: (label) => ({ label: label, min: 0.1, max: 10000000, unit: 'sq ft' }),
+    // A slab that gets priced or formed: the main calculator's limits.
+    slabThick: { label: 'Thickness', min: 1, max: 48, unit: 'inches' },
+    // Volume-only tools also cover thin overlays and deep pours.
+    anyThick: { label: 'Thickness', min: 0.1, max: 120, unit: 'inches' },
+    waste: { label: 'Waste', max: 100, unit: '%' },
+    price: (label) => ({ label: label, money: true }),
+    count: (label, max) => ({ label: label, min: 1, max: max, int: true })
+  };
+
+  // Wraps a tool's calculation: it only runs when every field passes its
+  // rule. Otherwise each wrong field gets a message and all results show a
+  // dash, so nothing on the page looks like an answer. getPairs returns
+  // [field, rule] pairs; `keep` lists result ids that never change.
+  function guarded(el, getPairs, calc, keep) {
+    const outputs = Array.from(el.querySelectorAll('[id*="-out-"]')).filter(o => !keep || keep.indexOf(o.id) === -1);
+    return () => {
+      if (!Check.checkFields(getPairs()).length) {
+        calc();
+        return;
+      }
+      outputs.forEach(o => {
+        o.textContent = o.classList.contains('quantity-card-value') ? '–' : '';
+        o.classList.remove('calc-field-warn');
+      });
+    };
+  }
+
   // Whole-unit round up without float noise (52.8 / 0.6 = 88.00000000000001).
   function ceilCount(x) {
     return Math.ceil(parseFloat(x.toFixed(6)));
@@ -99,14 +131,17 @@
       if (outCuYd) outCuYd.textContent = cuyd.toFixed(2) + ' yd³';
       if (outCuM) outCuM.textContent = cum.toFixed(2) + ' m³';
     }
+    const update = guarded(el, () => [
+      [len, RULES.side('Length')], [wid, RULES.side('Width')], [thk, RULES.anyThick]
+    ], calc);
 
     [len, wid, thk, unit].forEach(inp => {
       if (inp) {
-        inp.addEventListener('input', calc);
-        inp.addEventListener('change', calc);
+        inp.addEventListener('input', update);
+        inp.addEventListener('change', update);
       }
     });
-    calc();
+    update();
   }
 
   // 2. BAGS CALCULATOR
@@ -121,6 +156,16 @@
     const outBags = el.querySelector('#bags-out-total');
     const outCost = el.querySelector('#bags-out-cost');
     const bagPrice = el.querySelector('#bags-price');
+
+    // Picking a bag size loads its typical price, unless the visitor typed one.
+    let priceTyped = false;
+    if (bagPrice && bagSize) {
+      bagPrice.addEventListener('input', () => { priceTyped = bagPrice.value !== ''; });
+      bagSize.addEventListener('change', () => {
+        const typical = sd('bagPrices', {})[bagSize.value];
+        if (!priceTyped && typical) bagPrice.value = Number(typical).toFixed(2);
+      });
+    }
 
     function calc() {
       const area = numOr(sqft, 0);
@@ -140,14 +185,17 @@
       if (outBags) outBags.textContent = `${count} bags (${size} lbs each)`;
       if (outCost) outCost.textContent = `$${cost.toFixed(2)}`;
     }
+    const update = guarded(el, () => [
+      [sqft, RULES.area('Surface area')], [thk, RULES.anyThick], [waste, RULES.waste], [bagPrice, RULES.price('Price per bag')]
+    ], calc);
 
     [sqft, thk, bagSize, waste, bagPrice].forEach(inp => {
       if (inp) {
-        inp.addEventListener('input', calc);
-        inp.addEventListener('change', calc);
+        inp.addEventListener('input', update);
+        inp.addEventListener('change', update);
       }
     });
-    calc();
+    update();
   }
 
   // 3. REBAR & WIRE MESH CALCULATOR
@@ -203,14 +251,15 @@
       if (outPieces) outPieces.textContent = `${pieces} bars (${bLen}ft sticks)`;
       if (outChairs) outChairs.textContent = `${chairs} rebar chairs`;
     }
+    const update = guarded(el, () => [[len, RULES.side('Length')], [wid, RULES.side('Width')]], calc);
 
     [len, wid, spacing, barLen].forEach(inp => {
       if (inp) {
-        inp.addEventListener('input', calc);
-        inp.addEventListener('change', calc);
+        inp.addEventListener('input', update);
+        inp.addEventListener('change', update);
       }
     });
-    calc();
+    update();
   }
 
   // 4. FOOTING CALCULATOR
@@ -232,7 +281,7 @@
       const l = numOr(len, 0);
       const w = numOr(wid, 0) / 12; // in feet
       const d = numOr(dep, 0) / 12; // in feet
-      const count = Math.max(1, parseInt(qty ? qty.value : 1, 10) || 1);
+      const count = qty ? numOr(qty, 1) : 1;
       // Optional wastage allowance input (default 10% if the field isn't present)
       const wastePct = waste ? numOr(waste, 0) : 10;
       const wasteFactor = 1 + (wastePct / 100);
@@ -251,14 +300,21 @@
       if (outYards) outYards.textContent = `${cuyds.toFixed(2)} cu. yds (w/ ${wastePct}% waste)`;
       if (outBags) outBags.textContent = `${bags80} bags (80 lb)`;
     }
+    const update = guarded(el, () => [
+      [qty, RULES.count('Quantity', 1000)],
+      // Piers have no run length, so that field is not checked for them.
+      [len, fType && fType.value === 'pier' ? { label: 'Run length', min: -Infinity, blank: 0 } : RULES.side('Run length')],
+      [wid, { label: 'Width / diameter', min: 1, max: 240, unit: 'inches' }],
+      [dep, { label: 'Depth / height', min: 1, max: 240, unit: 'inches' }]
+    ], calc);
 
     [fType, len, wid, dep, qty, waste].forEach(inp => {
       if (inp) {
-        inp.addEventListener('input', calc);
-        inp.addEventListener('change', calc);
+        inp.addEventListener('input', update);
+        inp.addEventListener('change', update);
       }
     });
-    calc();
+    update();
   }
 
   // 4b. WEIGHT CALCULATOR
@@ -303,14 +359,17 @@
       if (outKg) outKg.textContent = `${Math.round(wetKg).toLocaleString('en-US')} kg`;
       if (outTonnes) outTonnes.textContent = `${wetTonnes.toFixed(2)} metric tonnes`;
     }
+    const update = guarded(el, () => [
+      [len, RULES.side('Length')], [wid, RULES.side('Width')], [thk, RULES.anyThick]
+    ], calc);
 
     [len, wid, thk].forEach(inp => {
       if (inp) {
-        inp.addEventListener('input', calc);
-        inp.addEventListener('change', calc);
+        inp.addEventListener('input', update);
+        inp.addEventListener('change', update);
       }
     });
-    calc();
+    update();
   }
 
   // 5. GRAVEL BASE CALCULATOR
@@ -336,14 +395,17 @@
       if (outYards) outYards.textContent = `${cuyds.toFixed(2)} cubic yards`;
       if (outTons) outTons.textContent = `${tons.toFixed(2)} tons crushed gravel`;
     }
+    const update = guarded(el, () => [
+      [sqft, RULES.area('Surface area')], [depth, { label: 'Gravel depth', min: 0.5, max: 120, unit: 'inches' }]
+    ], calc);
 
     [sqft, depth].forEach(inp => {
       if (inp) {
-        inp.addEventListener('input', calc);
-        inp.addEventListener('change', calc);
+        inp.addEventListener('input', update);
+        inp.addEventListener('change', update);
       }
     });
-    calc();
+    update();
   }
 
   // 6. REMOVAL / DEMO CALCULATOR
@@ -374,14 +436,15 @@
       if (outCost) outCost.textContent = `$${totalCost.toFixed(2)} ($${ratePerSqFt.toFixed(2)}/sq ft)`;
       if (outWeight) outWeight.textContent = `${tons.toFixed(1)} tons demo debris`;
     }
+    const update = guarded(el, () => [[sqft, RULES.area('Demolition area')], [thick, RULES.slabThick]], calc);
 
     [sqft, thick, rebar].forEach(inp => {
       if (inp) {
-        inp.addEventListener('input', calc);
-        inp.addEventListener('change', calc);
+        inp.addEventListener('input', update);
+        inp.addEventListener('change', update);
       }
     });
-    calc();
+    update();
   }
 
   // 7. LABOR CALCULATOR
@@ -415,14 +478,15 @@
       if (outCost) outCost.textContent = `$${totalLabor.toFixed(2)} ($${rate.toFixed(2)}/sq ft)`;
       if (outHours) outHours.textContent = `~${hours} total crew hours`;
     }
+    const update = guarded(el, () => [[sqft, RULES.area('Slab area')]], calc);
 
     [sqft, complexity].forEach(inp => {
       if (inp) {
-        inp.addEventListener('input', calc);
-        inp.addEventListener('change', calc);
+        inp.addEventListener('input', update);
+        inp.addEventListener('change', update);
       }
     });
-    calc();
+    update();
   }
 
   /* ---------------- Single-purpose tools (Phase 5) ----------------
@@ -448,7 +512,7 @@
     if (!el) return;
     const q = (id) => el.querySelector('#' + id);
     const inputs = [q('yd-length'), q('yd-width'), q('yd-thick'), q('yd-waste')];
-    bind(inputs, () => {
+    bind(inputs, guarded(el, () => [[inputs[0], RULES.side('Length')], [inputs[1], RULES.side('Width')], [inputs[2], RULES.anyThick]], () => {
       const net = numOr(inputs[0], 0) * numOr(inputs[1], 0) * numOr(inputs[2], 0) / 12 / 27;
       const withWaste = net * (1 + numOr(inputs[3], 0) / 100);
       const order = roundUpStep(withWaste, sd('orderStepYd', 0.25));
@@ -459,7 +523,7 @@
       setText(q('yd-out-trucks'), String(Math.max(order > 0 ? 1 : 0, Math.ceil(order / cap[0] - 1e-9))));
       const min = sd('commonMinYd', [5, 6]);
       setText(q('yd-out-note'), order > 0 && order < min[0] ? 'Under ' + min[0] + ' yd³: many plants add a short-load fee. Compare with bags.' : '');
-    });
+    }));
   }
 
   function initReadyMixCalculator() {
@@ -467,7 +531,9 @@
     if (!el) return;
     const q = (id) => el.querySelector('#' + id);
     const inputs = [q('rm-length'), q('rm-width'), q('rm-thick'), q('rm-psi'), q('rm-waste')];
-    bind(inputs, () => {
+    bind(inputs, guarded(el, () => [
+      [inputs[0], RULES.side('Length')], [inputs[1], RULES.side('Width')], [inputs[2], RULES.slabThick], [inputs[4], RULES.waste]
+    ], () => {
       const net = numOr(inputs[0], 0) * numOr(inputs[1], 0) * numOr(inputs[2], 0) / 12 / 27;
       const order = roundUpStep(net * (1 + numOr(inputs[4], 0) / 100), sd('orderStepYd', 0.25));
       const prices = sd('psiPrices', {});
@@ -485,7 +551,7 @@
       setText(q('rm-out-trucks'), trucks + (trucks === 1 ? ' truck' : ' trucks'));
       setText(q('rm-out-price'), moneyRange(price[0], price[1]));
       setText(q('rm-out-note'), shortFee[1] ? 'Below the usual ' + min[0] + '–' + min[1] + ' yd³ minimum: a short-load fee of ' + moneyRange(shortFee[0], shortFee[1]) + ' is included.' : '');
-    });
+    }));
   }
 
   function initMixCalculator() {
@@ -493,7 +559,9 @@
     if (!el) return;
     const q = (id) => el.querySelector('#' + id);
     const inputs = [q('mix-length'), q('mix-width'), q('mix-thick'), q('mix-ratio'), q('mix-waste')];
-    bind(inputs, () => {
+    bind(inputs, guarded(el, () => [
+      [inputs[0], RULES.side('Length')], [inputs[1], RULES.side('Width')], [inputs[2], RULES.anyThick], [inputs[4], RULES.waste]
+    ], () => {
       const parts = inputs[3].value.split(':').map(parseFloat);
       const sum = parts.reduce((a, b) => a + b, 0) || 1;
       const wet = numOr(inputs[0], 0) * numOr(inputs[1], 0) * numOr(inputs[2], 0) / 12 * (1 + numOr(inputs[4], 0) / 100);
@@ -509,7 +577,7 @@
       setText(q('mix-out-stone'), (stoneYd * sd('gravelTonsPerYard', 1.4)).toFixed(2) + ' tons');
       setText(q('mix-out-stone-yd'), stoneYd.toFixed(2) + ' yd³');
       setText(q('mix-out-water'), Math.round(cementLb * sd('waterCementRatio', 0.5) / 8.34) + ' gallons');
-    });
+    }));
   }
 
   function initWasteCalculator() {
@@ -517,7 +585,9 @@
     if (!el) return;
     const q = (id) => el.querySelector('#' + id);
     const inputs = [q('wst-length'), q('wst-width'), q('wst-thick'), q('wst-level'), q('wst-price')];
-    bind(inputs, () => {
+    bind(inputs, guarded(el, () => [
+      [inputs[0], RULES.side('Length')], [inputs[1], RULES.side('Width')], [inputs[2], RULES.anyThick], [inputs[4], RULES.price('Ready-mix price')]
+    ], () => {
       const netFt3 = numOr(inputs[0], 0) * numOr(inputs[1], 0) * numOr(inputs[2], 0) / 12;
       const orderFt3 = netFt3 * (1 + numOr(inputs[3], 0) / 100);
       const extraYd = (orderFt3 - netFt3) / 27;
@@ -527,7 +597,7 @@
       setText(q('wst-out-extra'), extraYd.toFixed(2) + ' yd³');
       setText(q('wst-out-extra-cost'), 'Costs about ' + money0(extraYd * numOr(inputs[4], sd('readyMixPerYard', 150))));
       setText(q('wst-out-bags'), ceilCount(orderFt3 / yields['80']) + ' bags');
-    });
+    }, ['wst-out-short']));
   }
 
   function initMeshCalculator() {
@@ -535,7 +605,7 @@
     if (!el) return;
     const q = (id) => el.querySelector('#' + id);
     const inputs = [q('mesh-length'), q('mesh-width'), q('mesh-type')];
-    bind(inputs, () => {
+    bind(inputs, guarded(el, () => [[inputs[0], RULES.side('Length')], [inputs[1], RULES.side('Width')]], () => {
       const l = numOr(inputs[0], 0);
       const w = numOr(inputs[1], 0);
       const lap = sd('meshOverlapIn', 6) / 12;
@@ -561,7 +631,7 @@
       setText(q('mesh-out-count'), count + ' ' + unit);
       setText(q('mesh-out-chairs'), chairs + ' chairs');
       setText(q('mesh-out-cost'), moneyRange(count * price[0], count * price[1]));
-    });
+    }));
   }
 
   function initFormCalculator() {
@@ -569,7 +639,7 @@
     if (!el) return;
     const q = (id) => el.querySelector('#' + id);
     const inputs = [q('form-length'), q('form-width'), q('form-thick'), q('form-board-len'), q('form-stake')];
-    bind(inputs, () => {
+    bind(inputs, guarded(el, () => [[inputs[0], RULES.side('Length')], [inputs[1], RULES.side('Width')], [inputs[2], RULES.slabThick]], () => {
       const l = numOr(inputs[0], 0);
       const w = numOr(inputs[1], 0);
       const t = numOr(inputs[2], 0);
@@ -593,7 +663,7 @@
       setText(q('form-out-stakes'), stakes + ' stakes');
       setText(q('form-out-screws'), (stakes * 2) + ' screws');
       setText(q('form-out-cost'), money0(perim * sd('forms', 2.20)));
-    });
+    }));
   }
 
   /* ---------------- Phase 6 tools ----------------
@@ -648,19 +718,21 @@
       if (s[1] === 'rect') return s[2][0] * s[2][1];
       return s[2] * s[2];
     };
+    const heightRule = { label: 'Fence height', min: 1, max: 30, unit: 'ft' };
     // Suggested hole for the post and fence height (Slab_Data::post_hole_diameter()).
     function suggest() {
+      if (Check.problem(Check.read(q('fp-height')), heightRule)) return;
       const key = q('fp-post').value;
       const chain = P.chain_link_hole_in || {};
       q('fp-dia').value = chain[key] || Math.max(6, Math.round(postW(key) * P.hole_factor / 2) * 2);
       const h = numOr(q('fp-height'), 6);
       q('fp-depth').value = Math.round(h * 12 * P.depth_fraction[0] / 6) * 6 + P.gravel_in;
     }
-    q('fp-post').addEventListener('change', () => { suggest(); calc(); });
-    q('fp-height').addEventListener('input', () => { suggest(); calc(); });
+    q('fp-post').addEventListener('change', () => { suggest(); update(); });
+    q('fp-height').addEventListener('input', () => { suggest(); update(); });
     function calc() {
       const key = q('fp-post').value;
-      const count = Math.max(0, Math.round(numOr(q('fp-count'), 0)));
+      const count = numOr(q('fp-count'), 0);
       const dia = numOr(q('fp-dia'), 0);
       const depth = numOr(q('fp-depth'), 0);
       const mix = q('fp-mix').value;
@@ -680,7 +752,13 @@
       const w = postW(key);
       setText(q('fp-out-note'), dia > 0 && dia < w + 4 ? 'The hole is barely wider than the post: aim for about ' + P.hole_factor + ' × the post width so there is concrete all around it.' : (s && fill <= 0 ? 'The hole is no deeper than the gravel layer.' : ''));
     }
-    bind([q('fp-count'), q('fp-dia'), q('fp-depth'), q('fp-mix')], calc);
+    const update = guarded(el, () => [
+      [q('fp-count'), RULES.count('Number of posts', 10000)],
+      [q('fp-height'), heightRule],
+      [q('fp-dia'), { label: 'Hole diameter', min: 2, max: 60, unit: 'inches' }],
+      [q('fp-depth'), { label: 'Hole depth', min: 6, max: 240, unit: 'inches' }]
+    ], calc);
+    bind([q('fp-count'), q('fp-dia'), q('fp-depth'), q('fp-mix')], update);
   }
 
   function initStepsCalculator() {
@@ -691,8 +769,14 @@
     if (!ST) return;
     const inputs = [q('st-count'), q('st-width'), q('st-landing'), q('st-rise'), q('st-tread')];
     const yields = sd('bagYields', { '80': 0.6, '60': 0.45 });
-    bind(inputs, () => {
-      const n = Math.max(0, Math.round(numOr(inputs[0], 0)));
+    bind(inputs, guarded(el, () => [
+      [inputs[0], RULES.count('Number of steps', 20)],
+      [inputs[1], { label: 'Width', min: 1, max: 100, unit: 'ft' }],
+      [inputs[2], { label: 'Landing depth', max: 100, unit: 'ft' }],
+      [inputs[3], { label: 'Rise', min: 1, max: 24, unit: 'inches' }],
+      [inputs[4], { label: 'Tread', min: 1, max: 60, unit: 'inches' }]
+    ], () => {
+      const n = numOr(inputs[0], 0);
       const w = numOr(inputs[1], 0);
       const landing = numOr(inputs[2], 0);
       const rise = numOr(inputs[3], 0);
@@ -724,7 +808,7 @@
           : 'Meets IRC limits: rise ≤ ' + ST.riser_max_in + ' in, tread ≥ ' + ST.tread_min_in + ' in, width ≥ ' + ST.width_min_in + ' in.' + (n >= 4 ? ' Four or more risers need a handrail.' : '');
         note.classList.toggle('calc-field-warn', issues.length > 0);
       }
-    });
+    }));
   }
 
   function initBreakEvenCalculator() {
@@ -739,7 +823,12 @@
       if (p) q('be-bag-price').value = Number(p).toFixed(2);
     });
     const inputs = ['be-length', 'be-width', 'be-thick', 'be-bag', 'be-bag-price', 'be-mixer', 'be-rm-price', 'be-fee', 'be-short', 'be-min'].map(q);
-    bind(inputs, () => {
+    bind(inputs, guarded(el, () => [
+      [inputs[0], RULES.side('Length')], [inputs[1], RULES.side('Width')], [inputs[2], RULES.slabThick],
+      [inputs[4], RULES.price('Price per bag')], [inputs[5], RULES.price('Mixer rental')],
+      [inputs[6], RULES.price('Ready-mix price')], [inputs[7], RULES.price('Delivery fee')],
+      [inputs[8], RULES.price('Short-load fee')], [inputs[9], { label: 'Plant minimum', max: 100, unit: 'yd³' }]
+    ], () => {
       const net = numOr(inputs[0], 0) * numOr(inputs[1], 0) * numOr(inputs[2], 0) / 12 / 27;
       const o = {
         bagYield: yields[inputs[3].value] || 0.6,
@@ -769,7 +858,7 @@
           : 'With these prices bags stay cheaper up to 10 yd³.';
       }
       drawChart(q('be-chart'), net, even, o);
-    });
+    }));
   }
 
   // Bag and truck cost against volume, with the user's pour marked.
@@ -795,7 +884,9 @@
       grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(c) + '" y2="' + y(c) + '" stroke="#e2e8f0"/>'
         + '<text x="' + (L - 6) + '" y="' + (y(c) + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + money0(c) + '</text>';
     }
-    for (let v = 0; v <= maxYd; v += maxYd > 6 ? 2 : 1) {
+    // About ten labels at most, whatever the pour size.
+    const labelStep = maxYd > 20 ? Math.ceil(maxYd / 10) : (maxYd > 6 ? 2 : 1);
+    for (let v = 0; v <= maxYd; v += labelStep) {
       grid += '<text x="' + x(v) + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="11" fill="#64748b">' + v + '</text>';
     }
     grid += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="#64748b">cubic yards (net)</text>';
@@ -890,8 +981,11 @@
       const quotes = cards.map(readQuote).filter(x => x.total > 0);
       const box = q('qc-result');
       if (!box) return;
-      if (!(l > 0 && w > 0 && t > 0)) {
-        box.innerHTML = '<p class="calc-field-note">Enter the slab size above zero.</p>';
+      const problems = Check.checkFields([
+        [q('qc-length'), RULES.side('Length')], [q('qc-width'), RULES.side('Width')], [q('qc-thick'), RULES.slabThick]
+      ].concat(cards.map((card, i) => [card.querySelector('.qc-total'), { label: 'Quote ' + (i + 1), money: true, blank: 0 }])));
+      if (problems.length) {
+        box.innerHTML = '<p class="calc-field-note">' + esc(problems[0]) + '</p>';
         return;
       }
       if (quotes.length < 2) {

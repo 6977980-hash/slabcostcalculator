@@ -9,11 +9,12 @@
 
   // Constants & Standards
   const YIELD_CUBIC_FEET_PER_YARD = 27;
-  const CUBIC_FEET_TO_CUBIC_METERS = 0.0283168466;
-  const CUBIC_METERS_TO_CUBIC_YARDS = 1.30795;
+  const CUBIC_FEET_TO_CUBIC_METERS = 0.028316846592;
+  const CUBIC_METERS_TO_CUBIC_YARDS = 1 / (27 * CUBIC_FEET_TO_CUBIC_METERS); // 1.30795
+  const SQ_FT_TO_SQ_M = 0.09290304;
+  const INCHES_TO_CM = 2.54;
   const FEET_TO_METERS = 0.3048;
   const INCHES_TO_FEET = 1 / 12;
-  const CM_TO_METERS = 0.01;
   const DENSITY_CONCRETE_LBS_PER_CUFT = (window.SLAB_DATA && window.SLAB_DATA.densityLbFt3) || 145; // ~3,915 lbs per cubic yard
   const DENSITY_CONCRETE_KG_PER_CUM = 2322;
 
@@ -31,6 +32,27 @@
     '40': 0.30
   });
 
+  // Typical price per bag for each size, the same figures as the price report.
+  const BAG_PRICES = sd('bagPrices', { '80': 6.50, '60': 5.25, '50': 4.75, '40': 3.95 });
+
+  // Shared number-field rules and messages (assets/js/input-checks.js).
+  const Check = window.SlabInput;
+
+  // Limits the calculator accepts. Thickness, quantity, markup and
+  // contingency are the limits the form has always stated; the 1,000 ft side
+  // is far beyond any slab priced here and keeps the blueprint responsive.
+  const LIMITS = {
+    sideFt: [0.1, 1000],
+    thicknessIn: [1, 48],
+    quantity: [1, 100],
+    gravelDepthIn: [0, 120],
+    laborHours: [0, 100000],
+    markupPercent: 100,
+    contingencyPercent: 50
+  };
+  // #4 bars need cover above and below; under this we ask for an engineer.
+  const THIN_REBAR_SLAB_IN = 4;
+
   // Finish adders in $/sq ft
   const FINISH_RATES = {
     broom: SD_FINISH.broom !== undefined ? SD_FINISH.broom : 0.75,
@@ -40,19 +62,20 @@
   };
 
   // Default inputs. Reset restores every key from here.
+  // Sizes, gravel depth and the ready-mix price are always kept in imperial
+  // units and unrounded; the metric view only changes how they are shown, so
+  // switching units never changes the slab or its price.
   const DEFAULTS = {
     unitSystem: 'imperial', // 'imperial' or 'metric'
-    length: 20,
-    width: 20,
-    thickness: 4, // inches or cm
+    lengthFt: 20,
+    widthFt: 20,
+    thicknessIn: 4,
     quantity: 1,
     wastePercent: sd('wastePct', 10),
     materialType: 'readymix', // 'readymix' or 'bagged'
     bagSize: '80',
     bagPrice: sd('bagPrice', 6.50),
     readyMixPricePerYard: sd('readyMixPerYard', 150.00),
-    // Per-yard price x 1.30795 yd³ per m³, so both unit modes price the same pour alike
-    readyMixPricePerM3: Math.round(sd('readyMixPerYard', 150.00) * CUBIC_METERS_TO_CUBIC_YARDS * 100) / 100,
 
     // Site Preparation
     enableSitePrep: false,
@@ -84,7 +107,7 @@
     // which at the default crew rate is close to the per-sq-ft labor.
     laborHourlyRate: sd('crewHour', 140.00),
     laborEstimatedHours: Math.round(400 * sd('crewHoursPerSqFt', 0.035)),
-    laborFlatCost: 0,
+    laborFlatCost: sd('laborFlat', 1500),
 
     // Delivery & Equipment
     enableDeliveryFee: true,
@@ -113,10 +136,40 @@
     return Math.ceil(parseFloat(x.toFixed(6)));
   }
 
-  // Reads a number field: blank or invalid gives 0, negatives clamp to 0.
-  function readNum(el) {
-    const v = parseFloat(el.value);
-    return Number.isFinite(v) ? Math.max(0, v) : 0;
+  // Reads a number field as typed: null when blank. Out-of-range values are
+  // kept so findIssues() can explain them.
+  const readNum = Check.read;
+
+  // The text last written to (or read from) the fields whose shown value is
+  // rounded or converted. While a field still holds that text the visitor has
+  // not edited it, so the exact stored value stays in use.
+  const shown = {};
+
+  function writeShown(el, key, value) {
+    if (!el) return;
+    el.value = value === null ? '' : value;
+    shown[key] = el.value;
+  }
+
+  function readShown(el, key, current, toStored) {
+    if (!el || el.value === shown[key]) return current;
+    shown[key] = el.value;
+    const v = readNum(el);
+    return v === null ? null : toStored(v);
+  }
+
+  const trim = (n, decimals) => (n === null ? null : parseFloat(n.toFixed(decimals)));
+
+  // Slab size in the units on screen: to the millimetre / 0.001 ft, so the
+  // printed length x width still gives the printed area.
+  function shownSize(st) {
+    const metric = st.unitSystem === 'metric';
+    const conv = (v, factor, decimals) => (v === null ? null : trim(metric ? v * factor : v, decimals));
+    return {
+      length: conv(st.lengthFt, FEET_TO_METERS, 3),
+      width: conv(st.widthFt, FEET_TO_METERS, 3),
+      thickness: conv(st.thicknessIn, INCHES_TO_CM, metric ? 2 : 3)
+    };
   }
 
   // Project Type Presets (Length, Width, Thickness in standard Imperial)
@@ -224,6 +277,8 @@
       outTotalBags: root.querySelector('#out-total-bags'),
       outBagNote: root.querySelector('#out-bag-note'),
       validationMsg: root.querySelector('#calc-validation-msg'),
+      invalidNote: root.querySelector('#out-invalid-note'),
+      thinNote: root.querySelector('#calc-thin-note'),
       outAreaSqFt: root.querySelector('#out-area-sqft'),
       outPerimeterFt: root.querySelector('#out-perimeter-ft'),
       outTotalWeight: root.querySelector('#out-total-weight'),
@@ -351,24 +406,8 @@
   }
 
   function setUnitSystem(newUnit) {
-    if (newUnit === 'metric') {
-      // Convert Imperial to Metric
-      state.length = parseFloat((state.length * FEET_TO_METERS).toFixed(2));
-      state.width = parseFloat((state.width * FEET_TO_METERS).toFixed(2));
-      state.thickness = parseFloat((state.thickness * 2.54).toFixed(1)); // in -> cm
-      state.readyMixPricePerM3 = parseFloat((state.readyMixPricePerYard * CUBIC_METERS_TO_CUBIC_YARDS).toFixed(2));
-      state.unitSystem = 'metric';
-    } else {
-      // Convert Metric to Imperial. One decimal, so a round trip brings
-      // 20 ft back as 20 ft instead of 20.01 ft (6.10 m / 0.3048).
-      state.length = parseFloat((state.length / FEET_TO_METERS).toFixed(1));
-      state.width = parseFloat((state.width / FEET_TO_METERS).toFixed(1));
-      state.thickness = parseFloat((state.thickness / 2.54).toFixed(1)); // cm -> in
-      state.readyMixPricePerYard = parseFloat((state.readyMixPricePerM3 / CUBIC_METERS_TO_CUBIC_YARDS).toFixed(2));
-      state.unitSystem = 'imperial';
-    }
-
-    // Update labels and placeholders in DOM
+    // Only the display changes: every stored size and price stays as it is.
+    state.unitSystem = newUnit === 'metric' ? 'metric' : 'imperial';
     updateUnitLabels();
     syncDOMFromState();
     recalculate();
@@ -386,6 +425,17 @@
     dom.root.querySelectorAll('.unit-thick-label').forEach(el => el.textContent = isImp ? 'inches' : 'cm');
     dom.root.querySelectorAll('.unit-area-label').forEach(el => el.textContent = isImp ? 'sq. ft.' : 'm²');
     dom.root.querySelectorAll('.unit-vol-label').forEach(el => el.textContent = isImp ? 'cu. yds' : 'm³');
+
+    // Keep the fields' own limits in the units they are shown in.
+    const limit = (el, range, factor) => {
+      if (!el) return;
+      el.min = trim(range[0] * (isImp ? 1 : factor), 3);
+      el.max = trim(range[1] * (isImp ? 1 : factor), 3);
+    };
+    limit(dom.inputLength, LIMITS.sideFt, FEET_TO_METERS);
+    limit(dom.inputWidth, LIMITS.sideFt, FEET_TO_METERS);
+    limit(dom.inputThickness, LIMITS.thicknessIn, INCHES_TO_CM);
+    limit(dom.inputGravelDepth, LIMITS.gravelDepthIn, INCHES_TO_CM);
   }
 
   function applyPreset(key) {
@@ -395,15 +445,9 @@
     activePresetKey = key;
     activePresetName = p.name;
 
-    if (state.unitSystem === 'imperial') {
-      state.length = p.l;
-      state.width = p.w;
-      state.thickness = p.t;
-    } else {
-      state.length = parseFloat((p.l * FEET_TO_METERS).toFixed(2));
-      state.width = parseFloat((p.w * FEET_TO_METERS).toFixed(2));
-      state.thickness = parseFloat((p.t * 2.54).toFixed(1));
-    }
+    state.lengthFt = p.l;
+    state.widthFt = p.w;
+    state.thicknessIn = p.t;
 
     syncDOMFromState();
     recalculate();
@@ -417,34 +461,27 @@
     activePresetKey = null;
     activePresetName = null;
 
-    state.length = readNum(dom.inputLength);
-    state.width = readNum(dom.inputWidth);
-    state.thickness = readNum(dom.inputThickness);
-    state.quantity = Math.max(1, parseInt(dom.inputQuantity.value, 10) || 1);
-    state.wastePercent = readNum(dom.inputWaste);
+    const metric = state.unitSystem === 'metric';
+    const toFt = (v) => (metric ? v / FEET_TO_METERS : v);
+    const toIn = (v) => (metric ? v / INCHES_TO_CM : v);
+    state.lengthFt = readShown(dom.inputLength, 'length', state.lengthFt, toFt);
+    state.widthFt = readShown(dom.inputWidth, 'width', state.widthFt, toFt);
+    state.thicknessIn = readShown(dom.inputThickness, 'thickness', state.thicknessIn, toIn);
+    state.quantity = readNum(dom.inputQuantity);
+    state.wastePercent = readNum(dom.inputWaste) || 0;
 
     // Materials
     state.materialType = dom.selectMaterialType ? dom.selectMaterialType.value : 'readymix';
-    // The price box is labelled /yd³ or /m³ by the unit toggle, so store it
-    // in the matching field: computeEstimate() prices metric pours with
-    // readyMixPricePerM3, which used to never receive the typed value.
-    if (dom.inputReadyMixPrice) {
-      const price = readNum(dom.inputReadyMixPrice);
-      if (state.unitSystem === 'imperial') state.readyMixPricePerYard = price;
-      else state.readyMixPricePerM3 = price;
-    }
-    if (dom.selectBagSize) state.bagSize = dom.selectBagSize.value;
-    if (dom.inputBagPrice) state.bagPrice = readNum(dom.inputBagPrice);
+    // The price box is labelled /yd³ or /m³ by the unit toggle; the price is
+    // stored per yard either way.
+    state.readyMixPricePerYard = readShown(dom.inputReadyMixPrice, 'readyMix', state.readyMixPricePerYard,
+      (v) => (metric ? v / CUBIC_METERS_TO_CUBIC_YARDS : v));
+    syncBagPrice();
 
     // Site Prep
     if (dom.chkSitePrep) state.enableSitePrep = dom.chkSitePrep.checked;
     if (dom.inputExcavationCost) state.excavationCostPerSqFt = readNum(dom.inputExcavationCost);
-    // Gravel depth is shown in inches or cm with the unit toggle but kept
-    // in inches in state, which is what computeEstimate() and the PDF use.
-    if (dom.inputGravelDepth) {
-      const depth = readNum(dom.inputGravelDepth);
-      state.gravelDepthInches = state.unitSystem === 'imperial' ? depth : parseFloat((depth / 2.54).toFixed(2));
-    }
+    state.gravelDepthInches = readShown(dom.inputGravelDepth, 'gravelDepth', state.gravelDepthInches, toIn);
     if (dom.inputGravelPrice) state.gravelPricePerYard = readNum(dom.inputGravelPrice);
     if (dom.chkForms) state.enableForms = dom.chkForms.checked;
     if (dom.inputFormCost) state.formCostPerLinearFt = readNum(dom.inputFormCost);
@@ -482,15 +519,38 @@
     if (dom.inputContingency) state.contingencyPercent = readNum(dom.inputContingency);
   }
 
+  // Picking a bag size loads its typical price. A price the visitor typed is
+  // kept, until they clear the field or press Reset.
+  let bagPriceTyped = false;
+
+  function syncBagPrice() {
+    const el = dom.inputBagPrice;
+    if (!el || !dom.selectBagSize) return;
+    if (shown.bagPrice === undefined) shown.bagPrice = el.defaultValue;
+    if (el.value !== shown.bagPrice) {
+      shown.bagPrice = el.value;
+      bagPriceTyped = el.value !== '';
+    }
+    const size = dom.selectBagSize.value;
+    if (size !== state.bagSize && !bagPriceTyped && BAG_PRICES[size]) {
+      writeShown(el, 'bagPrice', Number(BAG_PRICES[size]).toFixed(2));
+    }
+    state.bagSize = size;
+    state.bagPrice = readNum(el);
+  }
+
   function syncDOMFromState() {
-    if (dom.inputLength) dom.inputLength.value = state.length;
-    if (dom.inputWidth) dom.inputWidth.value = state.width;
-    if (dom.inputThickness) dom.inputThickness.value = state.thickness;
-    if (dom.inputQuantity) dom.inputQuantity.value = state.quantity;
+    const metric = state.unitSystem === 'metric';
+    const size = shownSize(state);
+    writeShown(dom.inputLength, 'length', size.length);
+    writeShown(dom.inputWidth, 'width', size.width);
+    writeShown(dom.inputThickness, 'thickness', size.thickness);
+    if (dom.inputQuantity) dom.inputQuantity.value = state.quantity === null ? '' : state.quantity;
     if (dom.inputWaste) dom.inputWaste.value = state.wastePercent;
-    const isImp = state.unitSystem === 'imperial';
-    if (dom.inputReadyMixPrice) dom.inputReadyMixPrice.value = (isImp ? state.readyMixPricePerYard : state.readyMixPricePerM3).toFixed(2);
-    if (dom.inputGravelDepth) dom.inputGravelDepth.value = isImp ? state.gravelDepthInches : parseFloat((state.gravelDepthInches * 2.54).toFixed(1));
+    const price = state.readyMixPricePerYard;
+    writeShown(dom.inputReadyMixPrice, 'readyMix', price === null ? null : (metric ? price * CUBIC_METERS_TO_CUBIC_YARDS : price).toFixed(2));
+    const depth = state.gravelDepthInches;
+    writeShown(dom.inputGravelDepth, 'gravelDepth', depth === null ? null : trim(metric ? depth * INCHES_TO_CM : depth, 2));
   }
 
   // Writes every remaining field (selects, checkboxes, rates) from state.
@@ -501,7 +561,8 @@
     const check = (el, v) => { if (el) el.checked = v; };
     set(dom.selectMaterialType, state.materialType);
     set(dom.selectBagSize, state.bagSize);
-    set(dom.inputBagPrice, state.bagPrice.toFixed(2));
+    writeShown(dom.inputBagPrice, 'bagPrice', state.bagPrice.toFixed(2));
+    bagPriceTyped = false;
     check(dom.chkSitePrep, state.enableSitePrep);
     set(dom.inputExcavationCost, state.excavationCostPerSqFt.toFixed(2));
     set(dom.inputGravelPrice, state.gravelPricePerYard.toFixed(2));
@@ -552,9 +613,87 @@
   }
 
   /**
+   * Every problem with the current inputs, as { el, message, warning }.
+   * Errors block the estimate, the bid check and all exports; warnings only
+   * explain a limit that was applied. Only fields that the chosen scope uses
+   * are checked, so a hidden price row never blocks anything.
+   */
+  function findIssues() {
+    const metric = state.unitSystem === 'metric';
+    const issues = [];
+    const add = (el, value, rule) => {
+      const message = Check.problem(value, rule);
+      if (message) issues.push({ el: el, message: message, warning: false });
+      return !message;
+    };
+    // Sizes are checked in the units on screen so the message matches them.
+    const size = (el, value, label, range, factor, units) => {
+      const k = metric ? factor : 1;
+      add(el, value === null ? null : value * k, { label: label, min: range[0] * k, max: range[1] * k, unit: units[metric ? 1 : 0] });
+    };
+    const price = (el, value, label) => add(el, value, { label: label, money: true });
+
+    size(dom.inputLength, state.lengthFt, 'Length', LIMITS.sideFt, FEET_TO_METERS, ['ft', 'm']);
+    size(dom.inputWidth, state.widthFt, 'Width', LIMITS.sideFt, FEET_TO_METERS, ['ft', 'm']);
+    size(dom.inputThickness, state.thicknessIn, 'Thickness', LIMITS.thicknessIn, INCHES_TO_CM, ['inches', 'cm']);
+    add(dom.inputQuantity, state.quantity, { label: 'Quantity', min: LIMITS.quantity[0], max: LIMITS.quantity[1], int: true });
+
+    if (state.materialType === 'bagged') price(dom.inputBagPrice, state.bagPrice, 'Price per bag');
+    else price(dom.inputReadyMixPrice, state.readyMixPricePerYard, 'Ready-mix price');
+
+    if (state.enableSitePrep) {
+      price(dom.inputExcavationCost, state.excavationCostPerSqFt, 'Excavation rate');
+      size(dom.inputGravelDepth, state.gravelDepthInches, 'Gravel depth', LIMITS.gravelDepthIn, INCHES_TO_CM, ['inches', 'cm']);
+      if (state.gravelDepthInches > 0) price(dom.inputGravelPrice, state.gravelPricePerYard, 'Gravel price');
+    }
+    if (state.enableForms) price(dom.inputFormCost, state.formCostPerLinearFt, 'Formwork cost');
+    if (state.enableVaporBarrier) price(dom.inputVaporCost, state.vaporBarrierCostPerSqFt, 'Vapor barrier cost');
+    if (state.enableDemoRemoval) price(dom.inputDemoCost, state.demoCostPerSqFt, 'Demolition rate');
+    if (state.reinforcementType === 'custom') price(dom.inputReinforceCost, state.customReinforceCost, 'Custom reinforcement cost');
+    if (state.finishType === 'custom') price(dom.inputFinishCost, state.finishCostPerSqFt, 'Custom finish rate');
+
+    if (state.laborMode === 'sqft') price(dom.inputLaborSqft, state.laborRatePerSqFt, 'Labor rate');
+    if (state.laborMode === 'hourly') {
+      price(dom.inputLaborHourlyRate, state.laborHourlyRate, 'Crew rate');
+      add(dom.inputLaborHours, state.laborEstimatedHours, { label: 'Labor hours', min: LIMITS.laborHours[0], max: LIMITS.laborHours[1] });
+    }
+    if (state.laborMode === 'flat') price(dom.inputLaborFlat, state.laborFlatCost, 'Flat labor quote');
+
+    if (state.enableDeliveryFee && state.materialType === 'readymix') price(dom.inputDeliveryFee, state.deliveryFee, 'Delivery fee');
+    if (state.enablePumpRental) price(dom.inputPumpCost, state.pumpCost, 'Pump cost');
+    if (state.enableEquipmentRental) price(dom.inputEquipmentCost, state.equipmentRentalCost, 'Equipment cost');
+
+    // A blank percentage means none. Above the stated limit it is capped.
+    [[dom.inputMarkup, state.markupPercent, 'Markup', LIMITS.markupPercent],
+      [dom.inputContingency, state.contingencyPercent, 'Contingency', LIMITS.contingencyPercent]].forEach(([el, value, label, max]) => {
+      if (add(el, value, { label: label, blank: 0 }) && value > max) {
+        issues.push({ el: el, message: `${label} is limited to ${max}%, so the estimate uses ${max}%.`, warning: true });
+      }
+    });
+    return issues;
+  }
+
+  // A copy of the inputs that is always safe to calculate with: blank and
+  // negative numbers become 0 and percentages stop at their limits.
+  function usableInputs(hasErrors) {
+    const st = Object.assign({}, state);
+    Object.keys(st).forEach(key => {
+      if (st[key] === null || (typeof st[key] === 'number' && st[key] < 0)) st[key] = 0;
+    });
+    st.markupPercent = Math.min(st.markupPercent, LIMITS.markupPercent);
+    st.contingencyPercent = Math.min(st.contingencyPercent, LIMITS.contingencyPercent);
+    st.readyMixPricePerM3 = st.readyMixPricePerYard * CUBIC_METERS_TO_CUBIC_YARDS;
+    // Nothing is priced or measured until every error is fixed.
+    if (hasErrors) st.lengthFt = st.widthFt = st.thicknessIn = st.quantity = 0;
+    return st;
+  }
+
+  /**
    * SINGLE SOURCE OF TRUTH FOR ALL CALCULATIONS.
    *
-   * Pure function: reads `state`, returns one structured result object, and
+   * Pure function: reads `state` (through usableInputs(), which zeroes or
+   * caps anything findIssues() reports), returns one structured result
+   * object, and
    * touches nothing in the DOM. This is the exact same math the calculator
    * has always run (no formula was changed by this refactor -- see the
    * PDF-report delivery notes for the audit that confirmed that). The only
@@ -571,52 +710,31 @@
    * recomputes a figure independently.
    */
   function computeEstimate() {
-    const isImp = state.unitSystem === 'imperial';
+    const issues = findIssues();
+    const hasErrors = issues.some(it => !it.warning);
+    const st = usableInputs(hasErrors);
+    const isImp = st.unitSystem === 'imperial';
+    const size = shownSize(st);
 
     // 1. Area & Perimeter
-    let areaSqFt = 0;
-    let areaSqM = 0;
-    let perimeterFt = 0;
-    let perimeterM = 0;
-
-    if (isImp) {
-      areaSqFt = state.length * state.width * state.quantity;
-      areaSqM = areaSqFt * 0.092903;
-      perimeterFt = 2 * (state.length + state.width) * state.quantity;
-      perimeterM = perimeterFt * FEET_TO_METERS;
-    } else {
-      areaSqM = state.length * state.width * state.quantity;
-      areaSqFt = areaSqM / 0.092903;
-      perimeterM = 2 * (state.length + state.width) * state.quantity;
-      perimeterFt = perimeterM / FEET_TO_METERS;
-    }
+    const areaSqFt = st.lengthFt * st.widthFt * st.quantity;
+    const areaSqM = areaSqFt * SQ_FT_TO_SQ_M;
+    const perimeterFt = 2 * (st.lengthFt + st.widthFt) * st.quantity;
+    const perimeterM = perimeterFt * FEET_TO_METERS;
 
     // 2. Net Volume Calculations
-    let netCubicFt = 0;
-    let netCubicYds = 0;
-    let netCubicM = 0;
-    let thicknessFt = 0;
-    let thicknessM = 0;
+    const thicknessFt = st.thicknessIn * INCHES_TO_FEET;
+    const thicknessM = thicknessFt * FEET_TO_METERS;
+    const netCubicFt = areaSqFt * thicknessFt;
+    const netCubicYds = netCubicFt / YIELD_CUBIC_FEET_PER_YARD;
+    const netCubicM = netCubicFt * CUBIC_FEET_TO_CUBIC_METERS;
 
-    if (isImp) {
-      thicknessFt = state.thickness * INCHES_TO_FEET;
-      netCubicFt = areaSqFt * thicknessFt;
-      netCubicYds = netCubicFt / YIELD_CUBIC_FEET_PER_YARD;
-      netCubicM = netCubicFt * CUBIC_FEET_TO_CUBIC_METERS;
-    } else {
-      thicknessM = state.thickness * CM_TO_METERS;
-      netCubicM = areaSqM * thicknessM;
-      netCubicFt = netCubicM / CUBIC_FEET_TO_CUBIC_METERS;
-      netCubicYds = netCubicFt / YIELD_CUBIC_FEET_PER_YARD;
-    }
-
-    // A slab needs a length, width and thickness above zero. Without them
-    // no line item is priced (lump sums like delivery would otherwise still
-    // show up as a total for a slab that doesn't exist).
-    const valid = areaSqFt > 0 && netCubicFt > 0;
+    // While any input is unusable no line item is priced (lump sums like
+    // delivery would otherwise still show up as a total).
+    const valid = !hasErrors && netCubicFt > 0;
 
     // 3. Waste-Adjusted Volume
-    const wasteFactor = 1 + (state.wastePercent / 100);
+    const wasteFactor = 1 + (st.wastePercent / 100);
     const orderCubicYds = netCubicYds * wasteFactor;
     const orderCubicM = netCubicM * wasteFactor;
     const orderCubicFt = netCubicFt * wasteFactor;
@@ -628,7 +746,7 @@
     const weightKg = orderCubicM * DENSITY_CONCRETE_KG_PER_CUM;
 
     // 5. Bag Quantities
-    const bagYieldCuFt = BAG_YIELDS[state.bagSize] || 0.60;
+    const bagYieldCuFt = BAG_YIELDS[st.bagSize] || 0.60;
     const totalBags = ceilCount(orderCubicFt / bagYieldCuFt);
 
     // ================= LINE-ITEM COSTS =================
@@ -640,28 +758,28 @@
     let concreteUnitRate = 0;
     let concreteQty = 0;
     let concreteUnit = '';
-    if (state.materialType === 'readymix') {
+    if (st.materialType === 'readymix') {
       if (isImp) {
-        concreteCost = orderCubicYds * state.readyMixPricePerYard;
-        concreteUnitRate = state.readyMixPricePerYard;
+        concreteCost = orderCubicYds * st.readyMixPricePerYard;
+        concreteUnitRate = st.readyMixPricePerYard;
         concreteQty = orderCubicYds;
         concreteUnit = 'yd³';
         items.push({
           category: 'material',
-          name: `Ready-Mix Concrete (${orderCubicYds.toFixed(2)} yd³ @ $${state.readyMixPricePerYard.toFixed(2)}/yd³)`,
+          name: `Ready-Mix Concrete (${orderCubicYds.toFixed(2)} yd³ @ $${st.readyMixPricePerYard.toFixed(2)}/yd³)`,
           cost: concreteCost,
           qty: concreteQty,
           unit: concreteUnit,
           rate: concreteUnitRate
         });
       } else {
-        concreteCost = orderCubicM * state.readyMixPricePerM3;
-        concreteUnitRate = state.readyMixPricePerM3;
+        concreteCost = orderCubicYds * st.readyMixPricePerYard;
+        concreteUnitRate = st.readyMixPricePerM3;
         concreteQty = orderCubicM;
         concreteUnit = 'm³';
         items.push({
           category: 'material',
-          name: `Ready-Mix Concrete (${orderCubicM.toFixed(2)} m³ @ $${state.readyMixPricePerM3.toFixed(2)}/m³)`,
+          name: `Ready-Mix Concrete (${orderCubicM.toFixed(2)} m³ @ $${st.readyMixPricePerM3.toFixed(2)}/m³)`,
           cost: concreteCost,
           qty: concreteQty,
           unit: concreteUnit,
@@ -669,13 +787,13 @@
         });
       }
     } else {
-      concreteCost = totalBags * state.bagPrice;
-      concreteUnitRate = state.bagPrice;
+      concreteCost = totalBags * st.bagPrice;
+      concreteUnitRate = st.bagPrice;
       concreteQty = totalBags;
       concreteUnit = 'bags';
       items.push({
         category: 'material',
-        name: `Bagged Concrete (${totalBags} bags of ${state.bagSize}lb @ $${state.bagPrice.toFixed(2)}/bag)`,
+        name: `Bagged Concrete (${totalBags} bags of ${st.bagSize}lb @ $${st.bagPrice.toFixed(2)}/bag)`,
         cost: concreteCost,
         qty: concreteQty,
         unit: concreteUnit,
@@ -683,17 +801,17 @@
       });
     }
     detail.concrete = {
-      materialType: state.materialType,
+      materialType: st.materialType,
       orderCubicYds: orderCubicYds,
       orderCubicM: orderCubicM,
       unitRate: concreteUnitRate,
       qty: concreteQty,
       unit: concreteUnit,
       cost: concreteCost,
-      bagSize: state.bagSize,
+      bagSize: st.bagSize,
       bagYieldCuFt: bagYieldCuFt,
       totalBags: totalBags,
-      bagPrice: state.bagPrice
+      bagPrice: st.bagPrice
     };
 
     // Site Prep: Excavation / Grading
@@ -702,108 +820,108 @@
     let gravelYards = 0;
     let gravelVolCuFt = 0;
     const gravelCompactionFactor = 1.15;
-    if (state.enableSitePrep) {
-      excavationCost = areaSqFt * state.excavationCostPerSqFt;
+    if (st.enableSitePrep) {
+      excavationCost = areaSqFt * st.excavationCostPerSqFt;
       items.push({
         category: 'base',
         name: `Site Excavation & Grading (${areaSqFt.toFixed(0)} sq ft)`,
         cost: excavationCost,
         qty: areaSqFt,
         unit: 'sq ft',
-        rate: state.excavationCostPerSqFt
+        rate: st.excavationCostPerSqFt
       });
 
       // Gravel Base
-      if (state.gravelDepthInches > 0) {
-        gravelVolCuFt = areaSqFt * (state.gravelDepthInches * INCHES_TO_FEET);
+      if (st.gravelDepthInches > 0) {
+        gravelVolCuFt = areaSqFt * (st.gravelDepthInches * INCHES_TO_FEET);
         gravelYards = (gravelVolCuFt / 27) * gravelCompactionFactor; // 15% compaction factor
-        gravelCost = gravelYards * state.gravelPricePerYard;
+        gravelCost = gravelYards * st.gravelPricePerYard;
         items.push({
           category: 'base',
           name: isImp
-            ? `Compacted Gravel Sub-Base (${state.gravelDepthInches}" depth, ${gravelYards.toFixed(1)} yd³)`
-            : `Compacted Gravel Sub-Base (${(state.gravelDepthInches * 2.54).toFixed(1)} cm depth, ${(gravelYards * 27 * CUBIC_FEET_TO_CUBIC_METERS).toFixed(1)} m³)`,
+            ? `Compacted Gravel Sub-Base (${trim(st.gravelDepthInches, 2)}" depth, ${gravelYards.toFixed(1)} yd³)`
+            : `Compacted Gravel Sub-Base (${(st.gravelDepthInches * 2.54).toFixed(1)} cm depth, ${(gravelYards * 27 * CUBIC_FEET_TO_CUBIC_METERS).toFixed(1)} m³)`,
           cost: gravelCost,
           qty: gravelYards,
           unit: 'yd³',
-          rate: state.gravelPricePerYard
+          rate: st.gravelPricePerYard
         });
       }
     }
     detail.excavation = {
-      enabled: state.enableSitePrep,
+      enabled: st.enableSitePrep,
       areaSqFt: areaSqFt,
-      rate: state.excavationCostPerSqFt,
+      rate: st.excavationCostPerSqFt,
       cost: excavationCost
     };
     detail.gravel = {
-      enabled: state.enableSitePrep && state.gravelDepthInches > 0,
+      enabled: st.enableSitePrep && st.gravelDepthInches > 0,
       areaSqFt: areaSqFt,
-      depthInches: state.gravelDepthInches,
+      depthInches: st.gravelDepthInches,
       rawVolCuFt: gravelVolCuFt,
       compactionFactor: gravelCompactionFactor,
       gravelYards: gravelYards,
-      rate: state.gravelPricePerYard,
+      rate: st.gravelPricePerYard,
       cost: gravelCost
     };
 
     // Formwork
     let formCost = 0;
-    if (state.enableForms) {
-      formCost = perimeterFt * state.formCostPerLinearFt;
+    if (st.enableForms) {
+      formCost = perimeterFt * st.formCostPerLinearFt;
       items.push({
         category: 'forms',
         name: `Lumber Formwork & Staking (${perimeterFt.toFixed(0)} lin ft)`,
         cost: formCost,
         qty: perimeterFt,
         unit: 'lin ft',
-        rate: state.formCostPerLinearFt
+        rate: st.formCostPerLinearFt
       });
     }
     detail.forms = {
-      enabled: state.enableForms,
+      enabled: st.enableForms,
       perimeterFt: perimeterFt,
-      rate: state.formCostPerLinearFt,
+      rate: st.formCostPerLinearFt,
       cost: formCost
     };
 
     // Vapor Barrier
     let vaporCost = 0;
-    if (state.enableVaporBarrier) {
-      vaporCost = areaSqFt * state.vaporBarrierCostPerSqFt;
+    if (st.enableVaporBarrier) {
+      vaporCost = areaSqFt * st.vaporBarrierCostPerSqFt;
       items.push({
         category: 'base',
         name: `Vapor Barrier (10-15 mil Under-Slab Poly Sheet)`,
         cost: vaporCost,
         qty: areaSqFt,
         unit: 'sq ft',
-        rate: state.vaporBarrierCostPerSqFt
+        rate: st.vaporBarrierCostPerSqFt
       });
     }
     detail.vaporBarrier = {
-      enabled: state.enableVaporBarrier,
+      enabled: st.enableVaporBarrier,
       areaSqFt: areaSqFt,
-      rate: state.vaporBarrierCostPerSqFt,
+      rate: st.vaporBarrierCostPerSqFt,
       cost: vaporCost
     };
 
     // Demolition / Existing Concrete Removal
     let demoCost = 0;
-    if (state.enableDemoRemoval) {
-      demoCost = areaSqFt * state.demoCostPerSqFt;
+    if (st.enableDemoRemoval) {
+      demoCost = areaSqFt * st.demoCostPerSqFt;
       items.push({
         category: 'other',
         name: `Existing Slab Demolition & Disposal`,
         cost: demoCost,
         qty: areaSqFt,
         unit: 'sq ft',
-        rate: state.demoCostPerSqFt
+        rate: st.demoCostPerSqFt
       });
     }
     detail.demolition = {
-      enabled: state.enableDemoRemoval,
+      enabled: st.enableDemoRemoval,
       areaSqFt: areaSqFt,
-      rate: state.demoCostPerSqFt,
+      rate: st.demoCostPerSqFt,
       cost: demoCost
     };
 
@@ -811,26 +929,26 @@
     let reinforceCost = 0;
     let reinforceLabel = 'None (Plain concrete)';
     let reinforceBasis = null;
-    if (state.reinforcementType === 'mesh') {
-      reinforceCost = areaSqFt * state.meshCostPerSqFt;
+    if (st.reinforcementType === 'mesh') {
+      reinforceCost = areaSqFt * st.meshCostPerSqFt;
       reinforceLabel = 'Welded Wire Mesh (6x6 W1.4/W2.9 sheets + chairs)';
-      reinforceBasis = { qty: areaSqFt, unit: 'sq ft', rate: state.meshCostPerSqFt };
-      items.push({ category: 'reinforce', name: reinforceLabel, cost: reinforceCost, qty: areaSqFt, unit: 'sq ft', rate: state.meshCostPerSqFt });
-    } else if (state.reinforcementType === 'rebar') {
-      const spacingIn = state.rebarSpacingIn > 0 ? state.rebarSpacingIn : REBAR_BASE_SPACING_IN;
-      const rebarRate = state.rebarCostPerSqFt * REBAR_BASE_SPACING_IN / spacingIn;
+      reinforceBasis = { qty: areaSqFt, unit: 'sq ft', rate: st.meshCostPerSqFt };
+      items.push({ category: 'reinforce', name: reinforceLabel, cost: reinforceCost, qty: areaSqFt, unit: 'sq ft', rate: st.meshCostPerSqFt });
+    } else if (st.reinforcementType === 'rebar') {
+      const spacingIn = st.rebarSpacingIn > 0 ? st.rebarSpacingIn : REBAR_BASE_SPACING_IN;
+      const rebarRate = st.rebarCostPerSqFt * REBAR_BASE_SPACING_IN / spacingIn;
       reinforceCost = areaSqFt * rebarRate;
       reinforceLabel = `#4 (1/2") Steel Rebar Grid @ ${spacingIn} in o.c. & Support Chairs`;
       reinforceBasis = { qty: areaSqFt, unit: 'sq ft', rate: rebarRate };
       items.push({ category: 'reinforce', name: reinforceLabel, cost: reinforceCost, qty: areaSqFt, unit: 'sq ft', rate: rebarRate });
-    } else if (state.reinforcementType === 'custom') {
-      reinforceCost = state.customReinforceCost;
+    } else if (st.reinforcementType === 'custom') {
+      reinforceCost = st.customReinforceCost;
       reinforceLabel = 'Custom Reinforcement Specification';
-      reinforceBasis = { qty: 1, unit: 'lump sum', rate: state.customReinforceCost };
-      items.push({ category: 'reinforce', name: reinforceLabel, cost: reinforceCost, qty: 1, unit: 'lump sum', rate: state.customReinforceCost });
+      reinforceBasis = { qty: 1, unit: 'lump sum', rate: st.customReinforceCost };
+      items.push({ category: 'reinforce', name: reinforceLabel, cost: reinforceCost, qty: 1, unit: 'lump sum', rate: st.customReinforceCost });
     }
     detail.reinforcement = {
-      type: state.reinforcementType,
+      type: st.reinforcementType,
       label: reinforceLabel,
       basis: reinforceBasis,
       cost: reinforceCost
@@ -840,34 +958,34 @@
     let finishCost = 0;
     let finishLabel = 'Basic Float Only';
     let finishRate = 0;
-    if (state.finishType === 'broom') {
+    if (st.finishType === 'broom') {
       finishRate = FINISH_RATES.broom;
       finishCost = areaSqFt * finishRate;
       finishLabel = 'Broom Finish (Standard Non-Slip)';
       items.push({ category: 'other', name: finishLabel, cost: finishCost, qty: areaSqFt, unit: 'sq ft', rate: finishRate });
-    } else if (state.finishType === 'trowel') {
+    } else if (st.finishType === 'trowel') {
       finishRate = FINISH_RATES.trowel;
       finishCost = areaSqFt * finishRate;
       finishLabel = 'Smooth Hard Trowel Finish (Interior/Garage)';
       items.push({ category: 'other', name: finishLabel, cost: finishCost, qty: areaSqFt, unit: 'sq ft', rate: finishRate });
-    } else if (state.finishType === 'exposed') {
+    } else if (st.finishType === 'exposed') {
       finishRate = FINISH_RATES.exposed;
       finishCost = areaSqFt * finishRate;
       finishLabel = 'Exposed Aggregate Decorative Finish';
       items.push({ category: 'other', name: finishLabel, cost: finishCost, qty: areaSqFt, unit: 'sq ft', rate: finishRate });
-    } else if (state.finishType === 'stamped') {
+    } else if (st.finishType === 'stamped') {
       finishRate = FINISH_RATES.stamped;
       finishCost = areaSqFt * finishRate;
       finishLabel = 'Stamped Concrete Pattern & Color Release';
       items.push({ category: 'other', name: finishLabel, cost: finishCost, qty: areaSqFt, unit: 'sq ft', rate: finishRate });
-    } else if (state.finishType === 'custom') {
-      finishRate = state.finishCostPerSqFt;
+    } else if (st.finishType === 'custom') {
+      finishRate = st.finishCostPerSqFt;
       finishCost = finishRate * areaSqFt;
       finishLabel = 'Custom Concrete Surface Finish';
       items.push({ category: 'other', name: finishLabel, cost: finishCost, qty: areaSqFt, unit: 'sq ft', rate: finishRate });
     }
     detail.finishing = {
-      type: state.finishType,
+      type: st.finishType,
       label: finishLabel,
       areaSqFt: areaSqFt,
       rate: finishRate,
@@ -877,19 +995,19 @@
     // Labor
     let laborCost = 0;
     let laborLabel = '';
-    if (state.laborMode === 'sqft') {
-      laborCost = areaSqFt * state.laborRatePerSqFt;
-      laborLabel = `Pouring & Finishing Labor ($${state.laborRatePerSqFt.toFixed(2)}/sq ft)`;
-      items.push({ category: 'labor', name: laborLabel, cost: laborCost, qty: areaSqFt, unit: 'sq ft', rate: state.laborRatePerSqFt });
-    } else if (state.laborMode === 'hourly') {
-      laborCost = state.laborHourlyRate * state.laborEstimatedHours;
-      laborLabel = `Crew Labor (${state.laborEstimatedHours} hrs @ $${state.laborHourlyRate.toFixed(2)}/hr)`;
-      items.push({ category: 'labor', name: laborLabel, cost: laborCost, qty: state.laborEstimatedHours, unit: 'hrs', rate: state.laborHourlyRate });
-    } else if (state.laborMode === 'flat') {
-      laborCost = state.laborFlatCost;
+    if (st.laborMode === 'sqft') {
+      laborCost = areaSqFt * st.laborRatePerSqFt;
+      laborLabel = `Pouring & Finishing Labor ($${st.laborRatePerSqFt.toFixed(2)}/sq ft)`;
+      items.push({ category: 'labor', name: laborLabel, cost: laborCost, qty: areaSqFt, unit: 'sq ft', rate: st.laborRatePerSqFt });
+    } else if (st.laborMode === 'hourly') {
+      laborCost = st.laborHourlyRate * st.laborEstimatedHours;
+      laborLabel = `Crew Labor (${st.laborEstimatedHours} hrs @ $${st.laborHourlyRate.toFixed(2)}/hr)`;
+      items.push({ category: 'labor', name: laborLabel, cost: laborCost, qty: st.laborEstimatedHours, unit: 'hrs', rate: st.laborHourlyRate });
+    } else if (st.laborMode === 'flat') {
+      laborCost = st.laborFlatCost;
       laborLabel = `Contractor Flat Labor Estimate`;
-      items.push({ category: 'labor', name: laborLabel, cost: laborCost, qty: 1, unit: 'lump sum', rate: state.laborFlatCost });
-    } else if (state.laborMode === 'diy') {
+      items.push({ category: 'labor', name: laborLabel, cost: laborCost, qty: 1, unit: 'lump sum', rate: st.laborFlatCost });
+    } else if (st.laborMode === 'diy') {
       // No cost, but still list it so the BOQ table doesn't silently drop
       // the labor line the user explicitly selected.
       laborLabel = `DIY / Self-Performed Labor (no contractor cost)`;
@@ -903,39 +1021,39 @@
       });
     }
     detail.labor = {
-      mode: state.laborMode,
+      mode: st.laborMode,
       label: laborLabel,
       areaSqFt: areaSqFt,
-      ratePerSqFt: state.laborRatePerSqFt,
-      hourlyRate: state.laborHourlyRate,
-      hours: state.laborEstimatedHours,
-      flatCost: state.laborFlatCost,
+      ratePerSqFt: st.laborRatePerSqFt,
+      hourlyRate: st.laborHourlyRate,
+      hours: st.laborEstimatedHours,
+      flatCost: st.laborFlatCost,
       cost: laborCost
     };
 
     // Delivery & Equipment
     // The truck delivery / short-load fee only applies to ready-mix.
     let deliveryCost = 0;
-    const deliveryOn = state.enableDeliveryFee && state.deliveryFee > 0 && state.materialType === 'readymix';
+    const deliveryOn = st.enableDeliveryFee && st.deliveryFee > 0 && st.materialType === 'readymix';
     if (deliveryOn) {
-      deliveryCost = state.deliveryFee;
+      deliveryCost = st.deliveryFee;
       items.push({ category: 'other', name: `Ready-Mix Truck Delivery / Short-Load Fee`, cost: deliveryCost, qty: 1, unit: 'lump sum', rate: deliveryCost });
     }
     detail.delivery = { enabled: deliveryOn, cost: deliveryCost };
 
     let pumpCost = 0;
-    if (state.enablePumpRental && state.pumpCost > 0) {
-      pumpCost = state.pumpCost;
+    if (st.enablePumpRental && st.pumpCost > 0) {
+      pumpCost = st.pumpCost;
       items.push({ category: 'other', name: `Concrete Pump Truck Rental (Line/Boom)`, cost: pumpCost, qty: 1, unit: 'lump sum', rate: pumpCost });
     }
-    detail.pump = { enabled: state.enablePumpRental && state.pumpCost > 0, cost: pumpCost };
+    detail.pump = { enabled: st.enablePumpRental && st.pumpCost > 0, cost: pumpCost };
 
     let equipCost = 0;
-    if (state.enableEquipmentRental && state.equipmentRentalCost > 0) {
-      equipCost = state.equipmentRentalCost;
+    if (st.enableEquipmentRental && st.equipmentRentalCost > 0) {
+      equipCost = st.equipmentRentalCost;
       items.push({ category: 'other', name: `Vibrator, Power Trowel & Buggy Rental`, cost: equipCost, qty: 1, unit: 'lump sum', rate: equipCost });
     }
-    detail.equipment = { enabled: state.enableEquipmentRental && state.equipmentRentalCost > 0, cost: equipCost };
+    detail.equipment = { enabled: st.enableEquipmentRental && st.equipmentRentalCost > 0, cost: equipCost };
 
     if (!valid) items.length = 0;
 
@@ -961,8 +1079,8 @@
     // calculator's actual, pre-existing behavior -- unchanged by this
     // refactor -- and the PDF's markup/contingency section documents it
     // exactly this way rather than assuming either order.
-    const markupCost = directSubtotal * (state.markupPercent / 100);
-    const contingencyCost = (directSubtotal + markupCost) * (state.contingencyPercent / 100);
+    const markupCost = directSubtotal * (st.markupPercent / 100);
+    const contingencyCost = (directSubtotal + markupCost) * (st.contingencyPercent / 100);
     const totalEstimatedCost = directSubtotal + markupCost + contingencyCost;
 
     const costPerSqFt = areaSqFt > 0 ? (totalEstimatedCost / areaSqFt) : 0;
@@ -971,21 +1089,27 @@
     return {
       meta: {
         generatedAt: new Date(),
-        unitSystem: state.unitSystem,
+        unitSystem: st.unitSystem,
         presetKey: activePresetKey,
         presetName: activePresetName,
         // Set by assets/js/calculator-tools.js when a region is picked.
         region: window.SlabCalculatorRegion || null
       },
-      inputsSnapshot: JSON.parse(JSON.stringify(state)),
+      inputsSnapshot: JSON.parse(JSON.stringify(st)),
       isImperial: isImp,
       valid: valid,
+      issues: issues,
       dimensions: {
-        length: state.length,
-        width: state.width,
-        thickness: state.thickness,
-        quantity: state.quantity,
-        wastePercent: state.wastePercent,
+        // As shown on screen (ft/in or m/cm) ...
+        length: size.length,
+        width: size.width,
+        thickness: size.thickness,
+        // ... and exact, for anything that draws or compares.
+        lengthFt: st.lengthFt,
+        widthFt: st.widthFt,
+        thicknessIn: st.thicknessIn,
+        quantity: st.quantity,
+        wastePercent: st.wastePercent,
         areaSqFt: areaSqFt,
         areaSqM: areaSqM,
         perimeterFt: perimeterFt,
@@ -1009,9 +1133,9 @@
       categoryTotals: categoryTotals,
       costs: {
         directSubtotal: directSubtotal,
-        markupPercent: state.markupPercent,
+        markupPercent: st.markupPercent,
         markupCost: markupCost,
-        contingencyPercent: state.contingencyPercent,
+        contingencyPercent: st.contingencyPercent,
         contingencyCost: contingencyCost,
         totalEstimatedCost: totalEstimatedCost
       },
@@ -1022,8 +1146,8 @@
       bags: {
         bagYieldCuFt: bagYieldCuFt,
         totalBags: totalBags,
-        bagSize: state.bagSize,
-        bagPrice: state.bagPrice
+        bagSize: st.bagSize,
+        bagPrice: st.bagPrice
       }
     };
   }
@@ -1040,23 +1164,22 @@
     const u = result.unitCosts;
     const isImp = result.isImperial;
 
-    if (dom.outTotalCost) dom.outTotalCost.textContent = `$${formatNumber(c.totalEstimatedCost, 2)}`;
-    if (dom.outCostPerSqFt) dom.outCostPerSqFt.textContent = `$${formatNumber(u.costPerSqFt, 2)}`;
-    if (dom.outCostPerSqM) dom.outCostPerSqM.textContent = `$${formatNumber(u.costPerSqM, 2)}`;
+    // Without a usable slab every figure is a dash, so no two of them can
+    // contradict each other.
+    const show = (el, text) => { if (el) el.textContent = result.valid ? text : '–'; };
+    show(dom.outTotalCost, `$${formatNumber(c.totalEstimatedCost, 2)}`);
+    show(dom.outCostPerSqFt, `$${formatNumber(u.costPerSqFt, 2)}`);
+    show(dom.outCostPerSqM, `$${formatNumber(u.costPerSqM, 2)}`);
+    showIssues(result);
 
-    if (dom.validationMsg) {
-      dom.validationMsg.hidden = result.valid;
-      dom.validationMsg.textContent = result.valid ? '' : 'Enter a length, width and thickness greater than zero to see an estimate.';
-    }
-
-    if (dom.outNetCubicYards) dom.outNetCubicYards.textContent = `Net: ${d.netCubicYds.toFixed(2)} yd³`;
-    if (dom.outWasteCubicYards) dom.outWasteCubicYards.textContent = `${d.orderCubicYds.toFixed(2)} yd³`;
-    if (dom.outNetCubicMeters) dom.outNetCubicMeters.textContent = `Order volume: ${d.orderCubicM.toFixed(2)} m³`;
-    if (dom.outTotalBags) dom.outTotalBags.textContent = `${result.bags.totalBags} bags`;
+    show(dom.outNetCubicYards, `Net: ${d.netCubicYds.toFixed(2)} yd³`);
+    show(dom.outWasteCubicYards, `${d.orderCubicYds.toFixed(2)} yd³`);
+    show(dom.outNetCubicMeters, `Order volume: ${d.orderCubicM.toFixed(2)} m³`);
+    show(dom.outTotalBags, `${result.bags.totalBags} bags`);
     if (dom.outBagNote) dom.outBagNote.textContent = `${result.bags.bagSize}-lb pre-mix bags`;
-    if (dom.outAreaSqFt) dom.outAreaSqFt.textContent = `${d.areaSqFt.toFixed(0)} sq ft (${d.areaSqM.toFixed(1)} m²)`;
-    if (dom.outPerimeterFt) dom.outPerimeterFt.textContent = `Perimeter: ${d.perimeterFt.toFixed(0)} ft`;
-    if (dom.outTotalWeight) dom.outTotalWeight.textContent = isImp ? `${formatNumber(d.weightLbs, 0)} lbs` : `${formatNumber(d.weightKg, 0)} kg`;
+    show(dom.outAreaSqFt, `${d.areaSqFt.toFixed(0)} sq ft (${d.areaSqM.toFixed(1)} m²)`);
+    show(dom.outPerimeterFt, `Perimeter: ${d.perimeterFt.toFixed(0)} ft`);
+    show(dom.outTotalWeight, isImp ? `${formatNumber(d.weightLbs, 0)} lbs` : `${formatNumber(d.weightKg, 0)} kg`);
 
     // Render BOQ Table
     if (dom.boqTableBody) {
@@ -1070,7 +1193,7 @@
         `;
       });
 
-      if (c.markupPercent > 0) {
+      if (result.valid && c.markupPercent > 0) {
         html += `
           <tr>
             <td>Contractor Overhead &amp; Markup (${c.markupPercent}%)</td>
@@ -1079,7 +1202,7 @@
         `;
       }
 
-      if (c.contingencyPercent > 0) {
+      if (result.valid && c.contingencyPercent > 0) {
         html += `
           <tr>
             <td>Project Contingency Buffer (${c.contingencyPercent}%)</td>
@@ -1091,7 +1214,7 @@
       html += `
         <tr class="total-row">
           <td><strong>Estimated Total Project Cost</strong></td>
-          <td style="text-align: right; color: var(--primary-700);"><strong>$${formatNumber(c.totalEstimatedCost, 2)}</strong></td>
+          <td style="text-align: right; color: var(--primary-700);"><strong>${result.valid ? '$' + formatNumber(c.totalEstimatedCost, 2) : '–'}</strong></td>
         </tr>
       `;
       dom.boqTableBody.innerHTML = html;
@@ -1099,6 +1222,36 @@
 
     // Update Cost Bar Visualizer
     updateCostDistributionBar(result.items, c.totalEstimatedCost);
+  }
+
+  // Marks each field that has a problem and repeats the first error above the
+  // inputs and beside the total.
+  let marked = [];
+
+  function showIssues(result) {
+    const errors = result.issues.filter(it => !it.warning);
+    const fields = result.issues.map(it => it.el);
+    marked.forEach(el => { if (fields.indexOf(el) === -1) Check.mark(el, ''); });
+    result.issues.forEach(it => Check.mark(it.el, it.message, it.warning));
+    marked = fields;
+
+    const text = result.valid ? '' : errorSummary(errors);
+    [dom.validationMsg, dom.invalidNote].forEach(el => {
+      if (!el) return;
+      if (el.textContent !== text) el.textContent = text;
+      el.hidden = !text;
+    });
+
+    if (dom.thinNote) {
+      const d = result.dimensions;
+      dom.thinNote.hidden = !(result.valid && result.detail.reinforcement.type === 'rebar' && d.thicknessIn < THIN_REBAR_SLAB_IN - 1e-9);
+    }
+  }
+
+  function errorSummary(errors) {
+    if (!errors.length) return 'Check the slab size to see an estimate.';
+    const more = errors.length - 1;
+    return errors[0].message + (more ? ` (${more} more ${more === 1 ? 'field needs' : 'fields need'} fixing.)` : '');
   }
 
   function recalculate() {
@@ -1169,11 +1322,11 @@
     showToast('Calculator has been reset to defaults.');
   }
 
-  // Blocks copy/export/PDF while the dimensions can't make a slab.
+  // Blocks copy/export/PDF while any input in use is not a usable number.
   function ensureValid() {
     const r = lastResult || computeEstimate();
     if (r.valid) return true;
-    showToast('Enter a length, width and thickness greater than zero first.');
+    showToast(errorSummary(r.issues.filter(it => !it.warning)));
     return false;
   }
 
@@ -1184,9 +1337,10 @@
     const yds = dom.outWasteCubicYards ? dom.outWasteCubicYards.textContent : '0';
     const bags = dom.outTotalBags ? dom.outTotalBags.textContent : '0';
 
+    const size = shownSize(state);
     const text = `CONCRETE SLAB ESTIMATE SUMMARY\n` +
       `------------------------------------\n` +
-      `Dimensions: ${state.length} x ${state.width} ${state.unitSystem === 'imperial' ? 'ft' : 'm'} @ ${state.thickness} ${state.unitSystem === 'imperial' ? 'in' : 'cm'} thick\n` +
+      `Dimensions: ${size.length} x ${size.width} ${state.unitSystem === 'imperial' ? 'ft' : 'm'} @ ${size.thickness} ${state.unitSystem === 'imperial' ? 'in' : 'cm'} thick\n` +
       `Area: ${dom.outAreaSqFt.textContent}\n` +
       `Order Volume (incl. ${state.wastePercent}% waste): ${yds} (~${bags})\n` +
       `Estimated Total Project Cost: ${total}\n` +
@@ -1202,13 +1356,14 @@
 
   function exportEstimateFile() {
     if (!ensureValid()) return;
+    const size = shownSize(state);
     const data = {
       project: 'Concrete Slab Project Estimate',
       date: new Date().toISOString().split('T')[0],
       inputs: {
-        length: state.length,
-        width: state.width,
-        thickness: state.thickness,
+        length: size.length,
+        width: size.width,
+        thickness: size.thickness,
         unitSystem: state.unitSystem,
         wastePercent: state.wastePercent,
         reinforcement: state.reinforcementType,
@@ -1227,7 +1382,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `concrete-slab-estimate-${state.length}x${state.width}.json`;
+    a.download = `concrete-slab-estimate-${size.length}x${size.width}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1253,7 +1408,12 @@
     getLastResult: function () {
       return lastResult;
     },
-    computeEstimate: computeEstimate
+    computeEstimate: computeEstimate,
+    // Sets the exact per-yard price and shows it in the current units.
+    setReadyMixPerYard: function (price) {
+      state.readyMixPricePerYard = price;
+      syncDOMFromState();
+    }
   };
 
   // Initialize on DOM Ready

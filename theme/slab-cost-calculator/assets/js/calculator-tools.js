@@ -10,7 +10,6 @@
   'use strict';
 
   const FEET_TO_METERS = 0.3048;
-  const YD3_PER_M3 = 1.30795;
 
   // Site-wide figures from inc/site-data.php (window.SLAB_DATA).
   const SD = window.SLAB_DATA || {};
@@ -33,6 +32,9 @@
     concreteLimit: sd('concreteTempLimitF', [90, 95]),
     evap: sd('evapLimitLb', 0.2)
   };
+  // Forecast values the pour-day check accepts, in °F, % and mph.
+  const WX_LIMITS = { tempF: [-40, 130], humidity: [0, 100], windMph: [0, 100] };
+  const Check = window.SlabInput;
   const fToC = (f) => Math.round((f - 32) * 5 / 9);
 
   // Location factors (U.S. national average = 1.00) from inc/site-data.php
@@ -87,9 +89,9 @@
     region = REGIONS[key] || REGIONS.us;
     window.SlabCalculatorRegion = { key: key, name: region.name, index: region.index };
     const idx = region.index;
-    const metric = lastResult && !lastResult.isImperial;
-    const readyMix = metric ? BASE_RATES.readyMixPerYard * YD3_PER_M3 * idx : BASE_RATES.readyMixPerYard * idx;
-    setInput('#calc-readymix-price', readyMix.toFixed(2));
+    // Rounded per yard in both unit systems, so a region costs the same in each.
+    const engine = window.SlabCalculatorEngine;
+    if (engine) engine.setReadyMixPerYard(parseFloat((BASE_RATES.readyMixPerYard * idx).toFixed(2)));
     setInput('#calc-excavation-rate', (BASE_RATES.excavationPerSqFt * idx).toFixed(2));
     setInput('#calc-labor-hourly-rate', (BASE_RATES.laborPerHour * idx).toFixed(2));
     const trigger = setInput('#calc-labor-sqft-rate', (BASE_RATES.laborPerSqFt * idx).toFixed(2));
@@ -118,12 +120,21 @@
     return Math.min(Math.max(thicknessIn, 3) * sd('jointRatio', 2.5), sd('jointCapFt', 15));
   }
 
+  const SIMPLIFY_ABOVE_FT = 200;
+  const SIMPLIFIED_MAX_LINES = 60;
+
+  // At most `max` evenly picked entries of a list.
+  function thin(list, max) {
+    const step = Math.ceil(list.length / max);
+    return step > 1 ? list.filter((_, i) => i % step === 0) : list;
+  }
+
   function slabGeometry(r) {
     const d = r.dimensions;
     const imp = r.isImperial;
-    const lengthFt = imp ? d.length : d.length / FEET_TO_METERS;
-    const widthFt = imp ? d.width : d.width / FEET_TO_METERS;
-    const thicknessIn = imp ? d.thickness : d.thickness / 2.54;
+    const lengthFt = d.lengthFt;
+    const widthFt = d.widthFt;
+    const thicknessIn = d.thicknessIn;
     const type = r.detail.reinforcement.type;
     const spacingSel = $('#calc-rebar-spacing');
     const spacingIn = spacingSel ? parseFloat(spacingSel.value) || 18 : 18;
@@ -133,6 +144,12 @@
     geo.xBars = []; // bars running along the length (drawn horizontal), y positions
     geo.yBars = []; // bars running along the width (drawn vertical), x positions
     geo.chairs = [];
+    geo.chairCount = 0;
+    geo.barLinFt = 0;
+    // Above this size the plan shows only some of the bars and joints, which
+    // would blur together anyway and slow the page down. Every quantity still
+    // counts all of them.
+    geo.simplified = Math.max(lengthFt, widthFt) > SIMPLIFY_ABOVE_FT;
 
     if (type === 'rebar' && lengthFt > 2 * coverFt && widthFt > 2 * coverFt) {
       const sp = spacingIn / 12;
@@ -157,7 +174,10 @@
         }
         return out;
       };
-      pick(geo.yBars).forEach(x => pick(geo.xBars).forEach(y => geo.chairs.push([x, y])));
+      const chairX = pick(geo.yBars);
+      const chairY = pick(geo.xBars);
+      geo.chairCount = chairX.length * chairY.length;
+      if (!geo.simplified) chairX.forEach(x => chairY.forEach(y => geo.chairs.push([x, y])));
     }
 
     const target = jointTargetFt(thicknessIn);
@@ -199,9 +219,11 @@
 
     const thickLabel = g.imp ? `${parseFloat(g.thicknessIn.toFixed(1))} in` : `${(g.thicknessIn * 2.54).toFixed(1)} cm`;
     let reinfLabel = 'plain concrete (no reinforcement)';
-    if (g.type === 'rebar') reinfLabel = `#4 rebar @ ${g.spacingIn} in o.c. each way`;
+    if (g.type === 'rebar') reinfLabel = g.barLinFt > 0 ? `#4 rebar @ ${g.spacingIn} in o.c. each way` : `too narrow for rebar with ${sd('edgeCoverIn', 3)} in of edge cover`;
     else if (g.type === 'mesh') reinfLabel = '6x6 welded wire mesh';
     else if (g.type === 'custom') reinfLabel = 'custom reinforcement';
+
+    const maxLines = g.simplified ? SIMPLIFIED_MAX_LINES : Infinity;
 
     const parts = [];
     parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H.toFixed(0)}" width="${W}" height="${H.toFixed(0)}" role="img" aria-label="Scaled slab plan">`);
@@ -222,17 +244,19 @@
     // Rebar grid
     if (g.type === 'rebar') {
       const c = EDGE_COVER_FT;
-      g.xBars.forEach(y => parts.push(`<line x1="${X(c)}" y1="${Y(y)}" x2="${X(g.lengthFt - c)}" y2="${Y(y)}" stroke="#7c3aed" stroke-width="1.3"/>`));
-      g.yBars.forEach(x => parts.push(`<line x1="${X(x)}" y1="${Y(c)}" x2="${X(x)}" y2="${Y(g.widthFt - c)}" stroke="#7c3aed" stroke-width="1.3"/>`));
+      thin(g.xBars, maxLines).forEach(y => parts.push(`<line x1="${X(c)}" y1="${Y(y)}" x2="${X(g.lengthFt - c)}" y2="${Y(y)}" stroke="#7c3aed" stroke-width="1.3"/>`));
+      thin(g.yBars, maxLines).forEach(x => parts.push(`<line x1="${X(x)}" y1="${Y(c)}" x2="${X(x)}" y2="${Y(g.widthFt - c)}" stroke="#7c3aed" stroke-width="1.3"/>`));
       g.chairs.forEach(p => parts.push(`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.6" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>`));
     }
 
     // Control joints
-    for (let i = 1; i < g.panelsL; i++) {
+    const stepL = Math.max(1, Math.ceil(g.panelsL / maxLines));
+    const stepW = Math.max(1, Math.ceil(g.panelsW / maxLines));
+    for (let i = stepL; i < g.panelsL; i += stepL) {
       const x = i * g.panelLFt;
       parts.push(`<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(g.widthFt)}" stroke="#dc2626" stroke-width="2" stroke-dasharray="9 6"/>`);
     }
-    for (let j = 1; j < g.panelsW; j++) {
+    for (let j = stepW; j < g.panelsW; j += stepW) {
       const y = j * g.panelWFt;
       parts.push(`<line x1="${X(0)}" y1="${Y(y)}" x2="${X(g.lengthFt)}" y2="${Y(y)}" stroke="#dc2626" stroke-width="2" stroke-dasharray="9 6"/>`);
     }
@@ -261,14 +285,14 @@
     const ly = legendY;
     parts.push(`<line x1="${lx}" y1="${ly}" x2="${lx + 30}" y2="${ly}" stroke="#dc2626" stroke-width="2" stroke-dasharray="9 6"/><text x="${lx + 38}" y="${ly + 4}" ${font} font-size="12" fill="#334155">Control joint (saw cut 1/4 of depth)</text>`);
     lx += 260;
-    if (g.type === 'rebar') {
+    if (g.type === 'rebar' && g.barLinFt > 0) {
       parts.push(`<line x1="${lx}" y1="${ly}" x2="${lx + 30}" y2="${ly}" stroke="#7c3aed" stroke-width="1.6"/><text x="${lx + 38}" y="${ly + 4}" ${font} font-size="12" fill="#334155">#4 rebar, ${sd('edgeCoverIn', 3)} in edge cover</text>`);
       lx += 200;
-      parts.push(`<circle cx="${lx + 8}" cy="${ly}" r="4" fill="#f59e0b" stroke="#92400e"/><text x="${lx + 20}" y="${ly + 4}" ${font} font-size="12" fill="#334155">Support chair (~${parseFloat(g.chairEveryFt.toFixed(1))} ft grid)</text>`);
+      if (!g.simplified) parts.push(`<circle cx="${lx + 8}" cy="${ly}" r="4" fill="#f59e0b" stroke="#92400e"/><text x="${lx + 20}" y="${ly + 4}" ${font} font-size="12" fill="#334155">Support chair (~${parseFloat(g.chairEveryFt.toFixed(1))} ft grid)</text>`);
     } else if (g.type === 'mesh') {
       parts.push(`<line x1="${lx}" y1="${ly}" x2="${lx + 30}" y2="${ly}" stroke="#a78bfa" stroke-width="1"/><text x="${lx + 38}" y="${ly + 4}" ${font} font-size="12" fill="#334155">Welded wire mesh (not to scale)</text>`);
     }
-    parts.push(`<text x="${padX - 40}" y="${ly + 38}" ${font} font-size="11" fill="#64748b">slabcostcalculator.com | planning sketch only, not a stamped structural drawing</text>`);
+    parts.push(`<text x="${padX - 40}" y="${ly + 38}" ${font} font-size="11" fill="#64748b">slabcostcalculator.com | planning sketch only, not a stamped structural drawing${g.simplified ? ' | large slab: only some bars and joints are drawn' : ''}</text>`);
     parts.push('</svg>');
     return { svg: parts.join(''), geo: g };
   }
@@ -276,9 +300,10 @@
   function renderBlueprint() {
     const wrap = $('#blueprint-wrap');
     if (!wrap || !lastResult) return;
-    const d = lastResult.dimensions;
-    if (!(d.length > 0 && d.width > 0 && d.thickness > 0)) {
-      wrap.innerHTML = '<p class="calc-field-note">Enter a length, width and thickness to draw the slab.</p>';
+    const png = $('#btn-blueprint-png');
+    if (png) png.disabled = !lastResult.valid;
+    if (!lastResult.valid) {
+      wrap.innerHTML = '<p class="calc-field-note">Fix the highlighted fields to draw the slab.</p>';
       $('#blueprint-summary').innerHTML = '';
       return;
     }
@@ -287,18 +312,18 @@
     const g = out.geo;
     const cards = [];
     cards.push(['Control joints', `${fmtLen(g.jointLinFt * g.quantity, g.imp)} of saw cut`, `Target spacing ${fmtLen(g.jointTargetFt, g.imp)} for ${g.imp ? parseFloat(g.thicknessIn.toFixed(1)) + ' in' : (g.thicknessIn * 2.54).toFixed(1) + ' cm'} thickness`]);
-    if (g.type === 'rebar') {
+    if (g.type === 'rebar' && g.barLinFt > 0) {
       const linFt = g.barLinFt * g.quantity;
       // +10% for lap splices (40 bar diameters = 20 in for #4) and offcuts.
       const sticks = Math.ceil(+((linFt * (1 + SPLICE_ALLOWANCE)) / 20).toFixed(6));
       cards.push(['Rebar', g.imp ? `${Math.round(linFt).toLocaleString('en-US')} lin ft of #4` : `${Math.round(linFt * FEET_TO_METERS).toLocaleString('en-US')} m of #4 (12 mm)`, `About ${sticks} x 20-ft bars incl. ~${Math.round(SPLICE_ALLOWANCE * 100)}% for laps (${sd('lapBarDiameters', 40)} bar diameters, ${sd('lapInNo4', 20)} in for #4) and waste`]);
-      cards.push(['Support chairs', `${g.chairs.length * g.quantity} chairs`, 'Hold bars at mid-depth of the slab']);
+      cards.push(['Support chairs', `${(g.chairCount * g.quantity).toLocaleString('en-US')} chairs`, 'Hold bars at mid-depth of the slab']);
     }
     $('#blueprint-summary').innerHTML = cards.map(c => `<div class="quantity-card"><div class="quantity-card-label">${esc(c[0])}</div><div class="quantity-card-value tool-card-value">${esc(c[1])}</div><div class="quantity-card-note">${esc(c[2])}</div></div>`).join('');
   }
 
   function downloadBlueprintPNG() {
-    if (!lastResult) return;
+    if (!lastResult || !lastResult.valid) return;
     const out = buildBlueprintSVG(lastResult);
     const img = new Image();
     const scale = 2;
@@ -366,14 +391,21 @@
     const b = bidBenchmark(r);
     const dimTxt = r.isImperial ? `${d.length} x ${d.width} ft, ${d.thickness} in thick` : `${d.length} x ${d.width} m, ${d.thickness} cm thick`;
     if (scope) {
-      scope.innerHTML = `Benchmarking <strong>${esc(dimTxt)}</strong>${d.quantity > 1 ? ` (x${d.quantity})` : ''}, ${Math.round(d.areaSqFt).toLocaleString('en-US')} sq ft, ${esc(region.name)} rates.`;
+      scope.innerHTML = !r.valid ? '' : `Benchmarking <strong>${esc(dimTxt)}</strong>${d.quantity > 1 ? ` (x${d.quantity})` : ''}, ${Math.round(d.areaSqFt).toLocaleString('en-US')} sq ft, ${esc(region.name)} rates.`;
     }
 
-    const quote = parseFloat($('#bid-total').value);
-    if (!r.valid || !(d.areaSqFt > 0)) {
-      box.innerHTML = '<p class="calc-field-note">Enter a length, width and thickness above zero to get a benchmark for this slab.</p>';
+    const problems = Check.checkFields([
+      [$('#bid-total'), { label: 'Quote', money: true, blank: 0 }],
+      [$('#bid-item-material'), { label: 'Concrete & reinforcement', money: true, blank: 0 }],
+      [$('#bid-item-labor'), { label: 'Labor', money: true, blank: 0 }],
+      [$('#bid-item-base'), { label: 'Site prep', money: true, blank: 0 }],
+      [$('#bid-item-other'), { label: 'Other', money: true, blank: 0 }]
+    ]);
+    if (!r.valid || problems.length) {
+      box.innerHTML = `<p class="calc-field-note">${r.valid ? esc(problems[0]) : 'Fix the highlighted calculator fields to get a benchmark for this slab.'}</p>`;
       return;
     }
+    const quote = parseFloat($('#bid-total').value);
     if (!(quote > 0) || !(b.fair > 0)) {
       box.innerHTML = `<p class="calc-field-note">Benchmark for this slab: <strong>${money(b.fair)}</strong> before overhead and profit; a fair quote usually lands between <strong>${money(b.fair)}</strong> and <strong>${money(b.high)}</strong>.</p>`;
       return;
@@ -456,7 +488,8 @@
   // nomograph: E [kg/m2/h] = 5((Tc+18)^2.5 - r(Ta+18)^2.5)(V+4) x 1e-6,
   // T in C, r = RH/100, V wind in km/h. Concrete temp taken equal to air.
   function evaporationRate(tempC, rh, windKmh) {
-    const t = Math.pow(tempC + 18, 2.5);
+    // The formula stops at -18°C (0°F), where evaporation is practically nil.
+    const t = Math.pow(Math.max(0, tempC + 18), 2.5);
     const e = 5 * (t - (rh / 100) * t) * (windKmh + 4) * 1e-6;
     return Math.max(0, e);
   }
@@ -465,10 +498,20 @@
     const box = $('#wx-result');
     if (!box) return;
     const imp = !lastResult || lastResult.isImperial;
-    const tIn = parseFloat($('#wx-temp').value);
-    const rh = Math.min(100, Math.max(0, parseFloat($('#wx-rh').value) || 0));
-    const wind = Math.max(0, parseFloat($('#wx-wind').value) || 0);
-    if (isNaN(tIn)) { box.innerHTML = ''; return; }
+    const tempLimits = imp ? WX_LIMITS.tempF : WX_LIMITS.tempF.map(f => Math.round((f - 32) * 5 / 9));
+    const windLimits = imp ? WX_LIMITS.windMph : WX_LIMITS.windMph.map(m => Math.round(m * 1.609344));
+    const problems = Check.checkFields([
+      [$('#wx-temp'), { label: 'Temperature', min: tempLimits[0], max: tempLimits[1], unit: imp ? '°F' : '°C' }],
+      [$('#wx-rh'), { label: 'Humidity', min: WX_LIMITS.humidity[0], max: WX_LIMITS.humidity[1], unit: '%' }],
+      [$('#wx-wind'), { label: 'Wind speed', min: windLimits[0], max: windLimits[1], unit: imp ? 'mph' : 'km/h' }]
+    ]);
+    if (problems.length) {
+      box.innerHTML = `<p class="calc-field-note">${esc(problems[0])}</p>`;
+      return;
+    }
+    const tIn = Check.read($('#wx-temp'));
+    const rh = Check.read($('#wx-rh'));
+    const wind = Check.read($('#wx-wind'));
     const tF = imp ? tIn : tIn * 9 / 5 + 32;
     const tC = imp ? (tIn - 32) * 5 / 9 : tIn;
     const windKmh = imp ? wind * 1.609344 : wind;
@@ -586,7 +629,7 @@
     root.querySelectorAll('[data-scope-cost]').forEach(el => {
       const key = el.getAttribute('data-scope-cost');
       const v = costs[key] || 0;
-      el.textContent = v > 0 ? money(v) : 'Not included';
+      el.textContent = !r.valid ? '–' : (v > 0 ? money(v) : 'Not included');
       el.classList.toggle('is-zero', !(v > 0));
       if (prevScope && Math.abs((prevScope[key] || 0) - v) > 0.005) flash(el);
     });
@@ -605,9 +648,9 @@
     const bt = $('#bar-total');
     const by = $('#bar-yards');
     const bb = $('#bar-bags');
-    if (bt) bt.textContent = r.valid ? money(total) : '$0';
-    if (by) by.textContent = r.isImperial ? `${r.dimensions.orderCubicYds.toFixed(2)} yd³` : `${r.dimensions.orderCubicM.toFixed(2)} m³`;
-    if (bb) bb.textContent = `${r.bags.totalBags} bags`;
+    if (bt) bt.textContent = r.valid ? money(total) : '–';
+    if (by) by.textContent = !r.valid ? '–' : r.isImperial ? `${r.dimensions.orderCubicYds.toFixed(2)} yd³` : `${r.dimensions.orderCubicM.toFixed(2)} m³`;
+    if (bb) bb.textContent = !r.valid ? 'check the highlighted fields' : `${r.bags.totalBags} bags`;
     if (prevTotal !== null && Math.abs(prevTotal - total) > 0.005) {
       flash($('#out-total-cost'));
       flash(bt);
@@ -748,10 +791,19 @@
     const spacing = $('#calc-rebar-spacing');
     if (spacing) spacing.disabled = lastResult.detail.reinforcement.type !== 'rebar';
     syncWeatherUnits(lastResult.isImperial);
-    renderBlueprint();
-    renderBid();
-    renderWeather();
-    renderLivePanel();
+    // Each panel on its own: if one fails, the others still update, and the
+    // failed one never keeps showing the previous slab.
+    [[renderBlueprint, '#blueprint-wrap'], [renderBid, '#bid-result'], [renderWeather, '#wx-result'], [renderLivePanel, null]].forEach(([render, box]) => {
+      try {
+        render();
+      } catch (err) {
+        console.error(err);
+        const wrap = box && $(box);
+        if (wrap) wrap.innerHTML = '<p class="calc-field-note">This panel could not be updated for these inputs.</p>';
+        const cards = box === '#blueprint-wrap' && $('#blueprint-summary');
+        if (cards) cards.innerHTML = '';
+      }
+    });
   }
 
   // Register before DOMContentLoaded so the engine's first result is caught.
@@ -776,6 +828,12 @@
     const reset = $('#btn-calc-reset');
     if (reset) {
       reset.addEventListener('click', () => {
+        // Back to first load: empty quote, default forecast. The engine's own
+        // reset ran first, so the units are already imperial again.
+        ['#bid-total', '#bid-item-material', '#bid-item-labor', '#bid-item-base', '#bid-item-other', '#wx-temp', '#wx-rh', '#wx-wind'].forEach(id => {
+          const el = $(id);
+          if (el) el.value = el.defaultValue;
+        });
         const sel = $('#calc-region');
         if (sel) sel.value = 'us';
         applyRegion('us');
@@ -799,7 +857,10 @@
   }
 
   // This file is enqueued after primary-calculator.js (both deferred), so
-  // its DOMContentLoaded handler runs after the engine's first calculation.
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  // its DOMContentLoaded handler runs after the engine's own. Deferred scripts
+  // run while readyState is already 'interactive', so only 'complete' means
+  // the event has passed: starting earlier would set a state page's local
+  // prices before the engine is listening, and its total would stay national.
+  if (document.readyState === 'complete') init();
+  else document.addEventListener('DOMContentLoaded', init);
 })();

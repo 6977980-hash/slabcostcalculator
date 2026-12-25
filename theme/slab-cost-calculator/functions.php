@@ -107,7 +107,12 @@ function slab_enqueue_assets() {
         // enqueued on page load. Only their URLs are handed to
         // pdf-report.js, which injects them the first time the visitor
         // clicks "Print Estimate" (see SlabPDFReport.load()).
-        wp_enqueue_script('slab-pdf-report', get_template_directory_uri() . '/assets/js/pdf-report.js', [], $theme_version, [
+        // Number-field rules and messages shared by every calculator script.
+        wp_enqueue_script('slab-input-checks', get_template_directory_uri() . '/assets/js/input-checks.js', [], $theme_version, [
+            'in_footer' => true,
+            'strategy' => 'defer',
+        ]);
+        wp_enqueue_script('slab-pdf-report', get_template_directory_uri() . '/assets/js/pdf-report.js', ['slab-input-checks'], $theme_version, [
             'in_footer' => true,
             'strategy' => 'defer',
         ]);

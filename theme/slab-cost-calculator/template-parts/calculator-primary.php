@@ -101,7 +101,7 @@ $fmt = function ($n, $dec = 2) {
         <div class="calc-form-group">
           <label for="calc-length" class="calc-label">Length (<span class="unit-len-label">ft</span>)</label>
           <div class="calc-input-wrapper has-addon-right">
-            <input type="number" id="calc-length" class="calc-control" value="<?php echo esc_attr($dims[0]); ?>" min="0.1" step="0.5" required>
+            <input type="number" id="calc-length" class="calc-control" value="<?php echo esc_attr($dims[0]); ?>" min="0.1" max="1000" step="0.5" required>
             <span class="calc-input-addon-right unit-len-label">ft</span>
           </div>
         </div>
@@ -109,7 +109,7 @@ $fmt = function ($n, $dec = 2) {
         <div class="calc-form-group">
           <label for="calc-width" class="calc-label">Width (<span class="unit-len-label">ft</span>)</label>
           <div class="calc-input-wrapper has-addon-right">
-            <input type="number" id="calc-width" class="calc-control" value="<?php echo esc_attr($dims[1]); ?>" min="0.1" step="0.5" required>
+            <input type="number" id="calc-width" class="calc-control" value="<?php echo esc_attr($dims[1]); ?>" min="0.1" max="1000" step="0.5" required>
             <span class="calc-input-addon-right unit-len-label">ft</span>
           </div>
         </div>
@@ -141,6 +141,7 @@ $fmt = function ($n, $dec = 2) {
         </div>
       </div>
       <p id="calc-validation-msg" class="calc-validation-msg" role="alert" hidden></p>
+      <p id="calc-thin-note" class="calc-field-note calc-field-warn" hidden>This slab is under 4 inches (10 cm) thick with rebar selected. It is priced as entered, but ask an engineer or your building department whether rebar with enough concrete cover fits this thickness.</p>
 
       <!-- Concrete Material Selection -->
       <div class="calc-section-label" style="margin-top: 1.5rem;">2. Concrete Material Type &amp; Pricing</div>
@@ -159,7 +160,7 @@ $fmt = function ($n, $dec = 2) {
           <label for="calc-readymix-price" class="calc-label">Ready-Mix Price / <span class="unit-vol-label">cu. yds</span></label>
           <div class="calc-input-wrapper has-addon-left">
             <span class="calc-input-addon-left">$</span>
-            <input type="number" id="calc-readymix-price" class="calc-control" value="<?php echo $v($sd['concrete']['ready_mix_default'], 0); ?>" min="50" step="5">
+            <input type="number" id="calc-readymix-price" class="calc-control" value="<?php echo $v($sd['concrete']['ready_mix_default'], 0); ?>" min="0" step="5">
           </div>
         </div>
       </div>
@@ -180,8 +181,9 @@ $fmt = function ($n, $dec = 2) {
           <label for="calc-bag-price" class="calc-label">Price Per Bag</label>
           <div class="calc-input-wrapper has-addon-left">
             <span class="calc-input-addon-left">$</span>
-            <input type="number" id="calc-bag-price" class="calc-control" value="<?php echo $v($sd['concrete']['bag_price_default']); ?>" min="1" step="0.25">
+            <input type="number" id="calc-bag-price" class="calc-control" value="<?php echo $v($sd['concrete']['bag_price_default']); ?>" min="0" step="0.25">
           </div>
+          <p class="calc-field-note">Changing the bag size loads its typical price, unless you typed your own.</p>
         </div>
       </div>
 
@@ -206,14 +208,14 @@ $fmt = function ($n, $dec = 2) {
               <label for="calc-excavation-rate" class="calc-label">Excavation &amp; Grading Rate</label>
               <div class="calc-input-wrapper has-addon-left has-addon-right">
                 <span class="calc-input-addon-left">$</span>
-                <input type="number" id="calc-excavation-rate" class="calc-control" value="<?php echo $v($sd['site']['excavation_default']); ?>" step="0.25">
+                <input type="number" id="calc-excavation-rate" class="calc-control" value="<?php echo $v($sd['site']['excavation_default']); ?>" min="0" step="0.25">
                 <span class="calc-input-addon-right">/sq ft</span>
               </div>
             </div>
             <div class="calc-form-group">
               <label for="calc-gravel-depth" class="calc-label">Gravel Sub-Base Depth</label>
               <div class="calc-input-wrapper has-addon-right">
-                <input type="number" id="calc-gravel-depth" class="calc-control" value="<?php echo $v($sd['site']['gravel_depth_in'], 0); ?>" step="1">
+                <input type="number" id="calc-gravel-depth" class="calc-control" value="<?php echo $v($sd['site']['gravel_depth_in'], 0); ?>" min="0" max="120" step="1">
                 <span class="calc-input-addon-right unit-thick-label">inches</span>
               </div>
             </div>
@@ -223,7 +225,7 @@ $fmt = function ($n, $dec = 2) {
               <label for="calc-gravel-price" class="calc-label">Crushed Gravel Price</label>
               <div class="calc-input-wrapper has-addon-left has-addon-right">
                 <span class="calc-input-addon-left">$</span>
-                <input type="number" id="calc-gravel-price" class="calc-control" value="<?php echo $v($sd['site']['gravel_default']); ?>" step="5">
+                <input type="number" id="calc-gravel-price" class="calc-control" value="<?php echo $v($sd['site']['gravel_default']); ?>" min="0" step="5">
                 <span class="calc-input-addon-right">/yd³</span>
               </div>
             </div>
@@ -248,7 +250,7 @@ $fmt = function ($n, $dec = 2) {
               </label>
               <div class="calc-input-wrapper has-addon-left has-addon-right">
                 <span class="calc-input-addon-left">$</span>
-                <input type="number" id="calc-form-cost" class="calc-control" aria-label="Formwork cost per linear foot" value="<?php echo $v($sd['site']['forms_default']); ?>" step="0.20">
+                <input type="number" id="calc-form-cost" class="calc-control" aria-label="Formwork cost per linear foot" value="<?php echo $v($sd['site']['forms_default']); ?>" min="0" step="0.20">
                 <span class="calc-input-addon-right">/lin ft</span>
               </div>
             </div>
@@ -259,7 +261,7 @@ $fmt = function ($n, $dec = 2) {
               </label>
               <div class="calc-input-wrapper has-addon-left has-addon-right">
                 <span class="calc-input-addon-left">$</span>
-                <input type="number" id="calc-vapor-cost" class="calc-control" aria-label="Vapor barrier cost per square foot" value="<?php echo $v($sd['site']['vapor_default']); ?>" step="0.05">
+                <input type="number" id="calc-vapor-cost" class="calc-control" aria-label="Vapor barrier cost per square foot" value="<?php echo $v($sd['site']['vapor_default']); ?>" min="0" step="0.05">
                 <span class="calc-input-addon-right">/sq ft</span>
               </div>
             </div>
@@ -301,7 +303,7 @@ $fmt = function ($n, $dec = 2) {
               <label for="calc-reinforce-cost" class="calc-label">Custom Cost Override</label>
               <div class="calc-input-wrapper has-addon-left">
                 <span class="calc-input-addon-left">$</span>
-                <input type="number" id="calc-reinforce-cost" class="calc-control" value="0" step="25">
+                <input type="number" id="calc-reinforce-cost" class="calc-control" value="0" min="0" step="25">
               </div>
             </div>
           </div>
@@ -334,7 +336,7 @@ $fmt = function ($n, $dec = 2) {
               <label for="calc-finish-cost" class="calc-label">Custom Finish Rate</label>
               <div class="calc-input-wrapper has-addon-left has-addon-right">
                 <span class="calc-input-addon-left">$</span>
-                <input type="number" id="calc-finish-cost" class="calc-control" value="<?php echo $v($fin['broom']['default']); ?>" step="0.25">
+                <input type="number" id="calc-finish-cost" class="calc-control" value="<?php echo $v($fin['broom']['default']); ?>" min="0" step="0.25">
                 <span class="calc-input-addon-right">/sq ft</span>
               </div>
             </div>
@@ -377,12 +379,12 @@ $fmt = function ($n, $dec = 2) {
               <label for="calc-labor-hourly-rate" class="calc-label">Whole-Crew Rate / Hour</label>
               <div class="calc-input-wrapper has-addon-left">
                 <span class="calc-input-addon-left">$</span>
-                <input type="number" id="calc-labor-hourly-rate" class="calc-control" value="<?php echo $v($sd['labor']['crew_hour_default']); ?>" step="5">
+                <input type="number" id="calc-labor-hourly-rate" class="calc-control" value="<?php echo $v($sd['labor']['crew_hour_default']); ?>" min="0" step="5">
               </div>
             </div>
             <div class="calc-form-group">
               <label for="calc-labor-hours" class="calc-label">Estimated Total Hours</label>
-              <input type="number" id="calc-labor-hours" class="calc-control" value="<?php echo esc_attr(round(400 * $sd['labor']['crew_hours_per_sqft'])); ?>" step="1">
+              <input type="number" id="calc-labor-hours" class="calc-control" value="<?php echo esc_attr(round(400 * $sd['labor']['crew_hours_per_sqft'])); ?>" min="0" step="1">
             </div>
           </div>
 
@@ -390,7 +392,7 @@ $fmt = function ($n, $dec = 2) {
             <label for="calc-labor-flat" class="calc-label">Flat Contractor Labor Quote</label>
             <div class="calc-input-wrapper has-addon-left">
               <span class="calc-input-addon-left">$</span>
-              <input type="number" id="calc-labor-flat" class="calc-control" value="1500" step="50">
+              <input type="number" id="calc-labor-flat" class="calc-control" value="<?php echo $v($sd['labor']['flat_default'], 0); ?>" min="0" step="50">
             </div>
           </div>
         </div>
@@ -412,21 +414,21 @@ $fmt = function ($n, $dec = 2) {
               <p class="calc-field-note">Not charged when bagged concrete is selected.</p>
               <div class="calc-input-wrapper has-addon-left">
                 <span class="calc-input-addon-left">$</span>
-                <input type="number" id="calc-delivery-amount" class="calc-control" aria-label="Ready-mix delivery or short-load fee" value="<?php echo $v($sd['delivery']['fee_default'], 0); ?>" step="10">
+                <input type="number" id="calc-delivery-amount" class="calc-control" aria-label="Ready-mix delivery or short-load fee" value="<?php echo $v($sd['delivery']['fee_default'], 0); ?>" min="0" step="10">
               </div>
             </div>
             <div class="calc-form-group">
               <label class="calc-label"><input type="checkbox" id="chk-pump-rental"> Concrete Pump Truck</label>
               <div class="calc-input-wrapper has-addon-left">
                 <span class="calc-input-addon-left">$</span>
-                <input type="number" id="calc-pump-amount" class="calc-control" aria-label="Concrete pump truck cost" value="<?php echo $v($sd['pump']['default'], 0); ?>" step="25">
+                <input type="number" id="calc-pump-amount" class="calc-control" aria-label="Concrete pump truck cost" value="<?php echo $v($sd['pump']['default'], 0); ?>" min="0" step="25">
               </div>
             </div>
             <div class="calc-form-group">
               <label class="calc-label"><input type="checkbox" id="chk-equipment-rental"> Equipment Rentals</label>
               <div class="calc-input-wrapper has-addon-left">
                 <span class="calc-input-addon-left">$</span>
-                <input type="number" id="calc-equipment-amount" class="calc-control" aria-label="Equipment rental cost" value="<?php echo $v($sd['equipment_default'], 0); ?>" step="25">
+                <input type="number" id="calc-equipment-amount" class="calc-control" aria-label="Equipment rental cost" value="<?php echo $v($sd['equipment_default'], 0); ?>" min="0" step="25">
               </div>
             </div>
           </div>
@@ -450,7 +452,7 @@ $fmt = function ($n, $dec = 2) {
             <label for="calc-demo-cost" class="calc-label">Demolition &amp; Disposal Rate</label>
             <div class="calc-input-wrapper has-addon-left has-addon-right">
               <span class="calc-input-addon-left">$</span>
-              <input type="number" id="calc-demo-cost" class="calc-control" value="<?php echo $v($sd['site']['demo_default']); ?>" step="0.25">
+              <input type="number" id="calc-demo-cost" class="calc-control" value="<?php echo $v($sd['site']['demo_default']); ?>" min="0" step="0.25">
               <span class="calc-input-addon-right">/sq ft</span>
             </div>
           </div>
@@ -492,6 +494,7 @@ $fmt = function ($n, $dec = 2) {
             <div><strong id="out-cost-per-sqft">$<?php echo esc_html($fmt($first['calculator_total'] / $first['area'])); ?></strong> / sq. ft.</div>
             <div><strong id="out-cost-per-sqm">$<?php echo esc_html($fmt($first['calculator_total'] / ($first['area'] * 0.09290304))); ?></strong> / m²</div>
           </div>
+          <div id="out-invalid-note" class="results-invalid-note" hidden></div>
           <div id="out-region-tag" class="results-region-tag">Based on U.S. national average rates</div>
         </div>
 
@@ -626,7 +629,7 @@ $fmt = function ($n, $dec = 2) {
           <div class="input-grid-3">
             <div class="calc-form-group">
               <label for="wx-temp" class="calc-label">Air Temperature (<span class="wx-temp-unit">°F</span>)</label>
-              <input type="number" id="wx-temp" class="calc-control" value="70" step="1">
+              <input type="number" id="wx-temp" class="calc-control" value="70" min="-40" max="130" step="1">
             </div>
             <div class="calc-form-group">
               <label for="wx-rh" class="calc-label">Relative Humidity (%)</label>
@@ -634,7 +637,7 @@ $fmt = function ($n, $dec = 2) {
             </div>
             <div class="calc-form-group">
               <label for="wx-wind" class="calc-label">Wind Speed (<span class="wx-wind-unit">mph</span>)</label>
-              <input type="number" id="wx-wind" class="calc-control" value="10" min="0" step="1">
+              <input type="number" id="wx-wind" class="calc-control" value="10" min="0" max="100" step="1">
             </div>
           </div>
           <div class="wx-quick" role="group" aria-label="Quick temperature presets">

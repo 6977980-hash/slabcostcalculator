@@ -150,6 +150,7 @@ class Slab_Data {
                 'crew_size' => [3, 4],
                 'crew_hour' => [120, 280],          // $ per crew-hour (3-4 finishers)
                 'crew_hour_default' => 140.00,
+                'flat_default' => 1500,             // starting value of the flat labor quote field
                 'crew_hours_per_sqft' => 0.035,
                 'crew_hours_per_sqft_stamped' => 0.06,
                 'crew_hours_per_sqft_difficult' => 0.05,
@@ -834,6 +835,7 @@ class Slab_Data {
             'laborStamped' => $d['labor']['sqft_stamped'],
             'laborDifficult' => $d['labor']['sqft_difficult'],
             'crewHour' => $d['labor']['crew_hour_default'],
+            'laborFlat' => $d['labor']['flat_default'],
             'crewHoursPerSqFt' => $d['labor']['crew_hours_per_sqft'],
             'crewHoursPerSqFtStamped' => $d['labor']['crew_hours_per_sqft_stamped'],
             'crewHoursPerSqFtDifficult' => $d['labor']['crew_hours_per_sqft_difficult'],
