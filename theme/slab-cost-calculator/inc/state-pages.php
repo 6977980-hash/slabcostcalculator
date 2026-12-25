@@ -91,7 +91,7 @@ class Slab_State_Pages {
                 'code' => 'NY', 'metros' => ['nyc'], 'psi' => 4000,
                 'intro' => 'New York has two price levels. Statewide our model puts concrete well above the national average, and the New York City metro higher still, among the most expensive places in the country to pour a slab. Upstate, the bigger factor is winter: freeze-thaw cycles and road salt decide how long a slab lasts.',
                 'weathering' => 'Severe statewide.',
-                'psi_text' => '{psi_deicing} PSI air-entrained ({air}% air) for driveways and anything that sees de-icing salt; {psi_severe} PSI air-entrained is the code minimum for outdoor slabs and garage floors.',
+                'psi_text' => '{psi_deicing} PSI air-entrained ({air}% air) for driveways and anything that sees de-icing salt; {psi_severe} PSI air-entrained is the code minimum for garage floors, porches and steps, and a sensible floor for any outdoor slab.',
                 'frost' => 'Usually 36 to 48 in; most of upstate uses 42 to 48 in. Your town\'s code sets the exact depth.',
                 'soil' => 'Glacial till with stones, rock close to the surface in many areas, and clay in some valleys. Rock removal can add a lot to excavation.',
                 'season' => 'May to October. Late-fall pours need hot water in the mix, insulated blankets and time to gain strength before the first hard freeze.',
@@ -100,7 +100,7 @@ class Slab_State_Pages {
                     'Keep de-icing salt off new concrete for its first winter, and seal outdoor slabs once they have cured.',
                     'Slabs on rocky upstate lots may need a breaker or a thicker gravel base to level out; get the excavation priced separately.',
                 ],
-                'faq' => ['q' => 'What PSI concrete should I use for a driveway in New York?', 'a' => '{psi_deicing} PSI air-entrained concrete, with about {air}% air, because New York driveways see both freeze-thaw cycles and de-icing salt. {psi_severe} PSI air-entrained is the building code minimum for exposed slabs in severe weathering areas.'],
+                'faq' => ['q' => 'What PSI concrete should I use for a driveway in New York?', 'a' => '{psi_deicing} PSI air-entrained concrete, with about {air}% air, because New York driveways see both freeze-thaw cycles and de-icing salt. {psi_severe} PSI air-entrained is the building code minimum for garage floors, porches and steps in severe weathering areas.'],
             ],
             'pennsylvania' => [
                 'code' => 'PA', 'metros' => [], 'psi' => 4000,
@@ -295,7 +295,7 @@ class Slab_State_Pages {
                     'On clay, a compacted gravel base and a slope away from the house keep frost from lifting the slab.',
                     'In karst areas around Bloomington, watch the subgrade for soft spots before the pour.',
                 ],
-                'faq' => ['q' => 'How thick should a concrete driveway be in Indiana?', 'a' => '5 inches is the usual minimum for cars, 6 inches for trucks or RVs, on 4 to 6 inches of compacted gravel, with {psi_deicing} PSI air-entrained concrete and #4 rebar or mesh.'],
+                'faq' => ['q' => 'How thick should a concrete driveway be in Indiana?', 'a' => '5 inches is standard for cars, 6 inches for trucks or RVs, on 4 to 6 inches of compacted gravel, with {psi_deicing} PSI air-entrained concrete and #4 rebar or mesh.'],
             ],
             'missouri' => [
                 'code' => 'MO', 'metros' => [], 'psi' => 4000,
@@ -400,7 +400,7 @@ class Slab_State_Pages {
                     'Near the Chesapeake Bay, critical-area rules can limit new paved area close to the water.',
                     'Use air-entrained concrete and keep salt off new slabs the first winter.',
                 ],
-                'faq' => ['q' => 'What PSI concrete is used for driveways in Maryland?', 'a' => '{psi_deicing} PSI air-entrained concrete where de-icing salt is used, which is most of the state; {psi_severe} PSI air-entrained is the code minimum for exposed slabs in severe weathering areas.'],
+                'faq' => ['q' => 'What PSI concrete is used for driveways in Maryland?', 'a' => '{psi_deicing} PSI air-entrained concrete where de-icing salt is used, which is most of the state; {psi_severe} PSI air-entrained is the code minimum for garage floors, porches and steps in severe weathering areas.'],
             ],
         ];
     }
@@ -567,7 +567,7 @@ class Slab_State_Pages {
             [
                 'q' => "How much does a concrete driveway cost in {$n}?",
                 'a' => sprintf(
-                    'A 20 x 40 ft driveway, 5 inches thick with rebar and a broom finish, costs about %s installed in %s (%s per sq ft). Removing an old driveway and the street apron are extra.',
+                    'A 20 x 40 ft driveway, 5 inches thick with a broom finish, costs about %s installed in %s (%s per sq ft); the high end includes #4 rebar. Removing an old driveway and the street apron are extra.',
                     Slab_Data::money_range($p['driveway']['installed'], 0, ' to '),
                     $n,
                     Slab_Data::money_range($p['driveway']['psf'], 2, ' to ')
@@ -588,7 +588,7 @@ class Slab_State_Pages {
             $city = self::metro_city($m['name']);
             $mp = $m['prices'];
             $faqs[] = [
-                'q' => "How much does concrete cost in {$city}?",
+                'q' => "How much does concrete cost in " . (preg_match('/ Area$/', $city) ? 'the ' : '') . "{$city}?",
                 'a' => sprintf(
                     'In %s our model puts 3,000 PSI ready-mix at about %s per cubic yard before delivery, and a 4-inch slab at about %s per sq ft installed, %s the U.S. average. A 12 x 12 ft patio runs about %s and a 20 x 40 ft driveway about %s.',
                     preg_match('/ Area$/', $city) ? 'the ' . $city : 'the ' . $city . ' area',
