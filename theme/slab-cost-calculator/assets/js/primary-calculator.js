@@ -181,7 +181,7 @@
     'driveway': { l: 40, w: 20, t: 5, name: 'Driveway (20x40, 5")' },
     'garage': { l: 24, w: 24, t: 5, name: '2-Car Garage (24x24, 5")' },
     'shed': { l: 10, w: 10, t: 4, name: 'Shed Pad (10x10, 4")' },
-    'foundation': { l: 30, w: 40, t: 6, name: 'Foundation (30x40, 6")' },
+    'foundation': { l: 30, w: 40, t: 6, name: 'Foundation floor (30x40, 6")' },
     'pad': { l: 8, w: 8, t: 4, name: 'Equipment Pad (8x8, 4")' }
   };
 
@@ -279,6 +279,7 @@
       validationMsg: root.querySelector('#calc-validation-msg'),
       invalidNote: root.querySelector('#out-invalid-note'),
       thinNote: root.querySelector('#calc-thin-note'),
+      foundationNote: root.querySelector('#calc-foundation-note'),
       outAreaSqFt: root.querySelector('#out-area-sqft'),
       outPerimeterFt: root.querySelector('#out-perimeter-ft'),
       outTotalWeight: root.querySelector('#out-total-weight'),
@@ -438,12 +439,19 @@
     limit(dom.inputGravelDepth, LIMITS.gravelDepthIn, INCHES_TO_CM);
   }
 
+  // Stays on while the visitor adjusts the size; only another preset or
+  // Reset hides it.
+  function showFoundationNote(on) {
+    if (dom.foundationNote) dom.foundationNote.hidden = !on;
+  }
+
   function applyPreset(key) {
     const p = PRESETS[key];
     if (!p) return;
 
     activePresetKey = key;
     activePresetName = p.name;
+    showFoundationNote(key === 'foundation');
 
     state.lengthFt = p.l;
     state.widthFt = p.w;
@@ -819,7 +827,7 @@
     let gravelCost = 0;
     let gravelYards = 0;
     let gravelVolCuFt = 0;
-    const gravelCompactionFactor = 1.15;
+    const gravelCompactionFactor = sd('gravelCompaction', 1.15);
     if (st.enableSitePrep) {
       excavationCost = areaSqFt * st.excavationCostPerSqFt;
       items.push({
@@ -834,7 +842,7 @@
       // Gravel Base
       if (st.gravelDepthInches > 0) {
         gravelVolCuFt = areaSqFt * (st.gravelDepthInches * INCHES_TO_FEET);
-        gravelYards = (gravelVolCuFt / 27) * gravelCompactionFactor; // 15% compaction factor
+        gravelYards = (gravelVolCuFt / 27) * gravelCompactionFactor; // extra loose stone for compaction
         gravelCost = gravelYards * st.gravelPricePerYard;
         items.push({
           category: 'base',
@@ -1315,6 +1323,7 @@
     activePresetKey = null;
     activePresetName = null;
     setActivePreset(null);
+    showFoundationNote(false);
 
     updateUnitLabels();
     syncAllFieldsFromState();

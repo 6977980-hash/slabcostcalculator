@@ -211,6 +211,7 @@ class Slab_LLMS_Generator {
             'post_type'   => 'post',
             'post_status' => 'publish',
             'numberposts' => -1,
+            'exclude'     => Slab_Size_Pages::retired_article_ids(),
             'orderby'     => 'title',
             'order'       => 'ASC',
         ]);
@@ -238,8 +239,8 @@ class Slab_LLMS_Generator {
 
         $o .= "## About this site\n\n";
         $o .= self::line('Methodology and formulas', home_url('/methodology/'), 'How every number is calculated, and where prices come from.');
-        $o .= self::line('Editorial policy', home_url('/editorial-policy/'), 'How content and prices are reviewed and updated.');
-        $o .= self::line('Authors', home_url('/authors/'));
+        $o .= self::line('Editorial policy', home_url('/editorial-policy/'), 'How content and prices are set, checked and corrected.');
+        $o .= self::line('Author', home_url('/authors/'), 'Created and maintained by ' . SLAB_AUTHOR_NAME . '. No licensed engineer has reviewed the site.');
         $o .= self::line('About', home_url('/about/'));
         $o .= self::line('Contact', home_url('/contact/'));
         $o .= self::line('Disclaimer', home_url('/disclaimer/'), 'Estimates are for planning; structural work needs a licensed engineer and local code approval.');
@@ -251,6 +252,7 @@ class Slab_LLMS_Generator {
             'post_type'   => 'post',
             'post_status' => 'publish',
             'numberposts' => -1,
+            'exclude'     => Slab_Size_Pages::retired_article_ids(),
             'orderby'     => 'title',
             'order'       => 'ASC',
         ]);

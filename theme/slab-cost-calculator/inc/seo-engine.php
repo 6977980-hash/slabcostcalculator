@@ -102,19 +102,19 @@ class Slab_SEO_Engine {
                 'path'        => '/cost-guides/',
                 'name'        => 'Cost Guides',
                 'title'       => 'Concrete Slab Cost Guides — 2026 Pricing by Project Size',
-                'description' => 'Concrete slab cost guides by size and project type — per-square-foot pricing, common slab dimensions, and cubic-yard rates, with real 2026 material and labor numbers.',
+                'description' => 'Concrete slab cost guides by size and project type — per-square-foot pricing, common slab dimensions, and cubic-yard rates, with modelled 2026 material and labor prices.',
             ],
             'how_to_hub' => [
                 'path'        => '/how-to/',
                 'name'        => 'How-To Guides',
                 'title'       => 'How to Pour, Cure & Repair a Concrete Slab — Guides',
-                'description' => 'Step-by-step concrete how-to guides covering pouring, curing, crack prevention, sealing, and repair, aligned with ACI 302.1R standards for a durable slab.',
+                'description' => 'Step-by-step concrete how-to guides covering pouring, curing, crack prevention, sealing, and repair, informed by ACI 302.1R, for a durable slab.',
             ],
             'knowledgebase_hub' => [
                 'path'        => '/knowledgebase/',
                 'name'        => 'Knowledgebase',
                 'title'       => 'Concrete Knowledgebase — All Slab Cost Guides & Articles',
-                'description' => 'The full Slab Cost Calculator knowledgebase — 30 in-depth articles on concrete costs, construction, estimating, materials, and maintenance, organized by topic.',
+                'description' => 'The full Slab Cost Calculator knowledgebase — in-depth articles on concrete costs, construction, estimating, materials, and maintenance, organized by topic.',
             ],
             // Not a listing page: a tool page (schema-generator.php gives it
             // WebPage + SoftwareApplication + FAQPage instead of CollectionPage).
@@ -423,7 +423,7 @@ class Slab_SEO_Engine {
         }
 
         $name = html_entity_decode($term->name, ENT_QUOTES);
-        return sprintf('%s: %d %s on concrete slab costs, estimating and construction from the Slab Cost Calculator editorial team.', $name, (int) $term->count, _n('article', 'articles', (int) $term->count));
+        return sprintf('%s: %d %s on concrete slab costs, estimating and construction from Slab Cost Calculator.', $name, (int) $term->count, _n('article', 'articles', (int) $term->count));
     }
 
     /**
@@ -466,7 +466,7 @@ class Slab_SEO_Engine {
             } elseif (strpos($slug, 'cost-per-square-foot') !== false || strpos($slug, 'labor') !== false) {
                 $detail = 'break down cost per square foot by material and labor to evaluate contractor bids';
             } else {
-                $detail = 'get accurate material quantities for contractor planning and code-compliant estimates';
+                $detail = 'get accurate material quantities for contractor planning and budgeting';
             }
             return "{$title} — {$detail}. Free, instant results.";
         }
@@ -488,7 +488,17 @@ class Slab_SEO_Engine {
         }
 
         if (is_page_template('page-templates/template-how-to.php')) {
-            return "{$title} — step-by-step, ACI 302.1R-aligned instructions from layout and base prep through pouring and curing.";
+            return "{$title} — step-by-step instructions from layout and base prep through pouring and curing.";
+        }
+
+        $trust = [
+            'about'            => 'Slab Cost Calculator is a free concrete estimating site created and maintained by ' . SLAB_AUTHOR_NAME . '. What it does, how prices are set and its limits.',
+            'authors'          => 'Slab Cost Calculator is created and maintained by ' . SLAB_AUTHOR_NAME . '. Who writes the calculators and guides, and what has not been reviewed.',
+            'editorial-policy' => 'How Slab Cost Calculator sets its modelled prices, checks its formulas, uses references such as the IRC and ACI guides, and corrects errors.',
+            'privacy-policy'   => 'What Slab Cost Calculator does and does not collect: calculator inputs stay in your browser, Google Analytics cookies, advertising and your choices.',
+        ];
+        if (isset($trust[$slug])) {
+            return $trust[$slug];
         }
 
         return "{$title} — concrete slab estimating guidance, formulas, and cost data from Slab Cost Calculator.";

@@ -387,7 +387,7 @@
       const d = numOr(depth, 4) / 12; // in ft
 
       const cuft = area * d;
-      // 15% compaction factor
+      // Extra loose stone for compaction (site.gravel_compaction)
       const cuyds = (cuft / 27) * sd('gravelCompaction', 1.15);
       // 1 cubic yard of crushed gravel ~ 1.4 tons (2,800 lbs)
       const tons = cuyds * sd('gravelTonsPerYard', 1.4);

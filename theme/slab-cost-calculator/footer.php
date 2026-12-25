@@ -7,7 +7,7 @@
           <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo.svg'); ?>" alt="Slab Cost Calculator Logo" style="filter: brightness(0) invert(1);" width="200" height="40">
         </a>
         <p class="footer-branding-text">
-          Independent construction estimating software and engineering knowledgebase. Providing transparent volume, material, reinforcement, labor, and total project cost breakdowns.
+          Free concrete slab calculators and guides: volume, bags, base, reinforcement, labor and total project cost, with every formula published.
         </p>
       </div>
 
@@ -48,10 +48,10 @@
 
       <!-- Col 4: Trust & Transparency -->
       <div class="footer-col">
-        <h4>Trust &amp; Standards</h4>
+        <h4>About &amp; Policies</h4>
         <ul class="footer-links">
           <li><a href="<?php echo esc_url(home_url('/about/')); ?>">About Slab Cost Calculator</a></li>
-          <li><a href="<?php echo esc_url(home_url('/authors/')); ?>">Editorial &amp; Review Team</a></li>
+          <li><a href="<?php echo esc_url(home_url('/authors/')); ?>">About the Author</a></li>
           <li><a href="<?php echo esc_url(home_url('/methodology/')); ?>">Formulas &amp; Methodology</a></li>
           <li><a href="<?php echo esc_url(home_url('/editorial-policy/')); ?>">Editorial Policy</a></li>
           <li><a href="<?php echo esc_url(home_url('/contact/')); ?>">Contact Support</a></li>
@@ -69,8 +69,8 @@
 
     <!-- Bottom Bar -->
     <div class="footer-bottom">
-      <div>&copy; <?php echo date('Y'); ?> Slab Cost Calculator. All rights reserved. Professional Construction Estimating Tools.</div>
-      <div>Standardized against ASTM C94 &amp; ACI 302.1R concrete flatwork specifications.</div>
+      <div>&copy; <?php echo date('Y'); ?> Slab Cost Calculator. All rights reserved.</div>
+      <div>Planning estimates only, not structural design.</div>
     </div>
   </div>
 </footer>

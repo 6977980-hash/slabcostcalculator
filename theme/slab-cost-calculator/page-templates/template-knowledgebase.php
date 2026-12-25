@@ -35,12 +35,12 @@ $hub_config = [
         // note below the loop for why.
         'category_slugs' => ['cost-guides', 'concrete-costs'],
         'h1'              => 'Concrete Slab Cost Guides',
-        'intro'           => 'Real 2026 pricing for concrete slabs by size, application, and unit rate — per square foot, per cubic yard, and full project breakdowns. Every figure here matches the numbers our <a href="' . esc_url(home_url('/')) . '#concrete-slab-calculator">interactive calculator</a> produces.',
+        'intro'           => '2026 price estimates for concrete slabs by application and unit rate: per square foot, per cubic yard, and full project breakdowns. The figures use the same modelled prices as our <a href="' . esc_url(home_url('/')) . '#concrete-slab-calculator">interactive calculator</a>. For a price by dimensions, see <a href="' . esc_url(home_url(Slab_Size_Pages::hub_path())) . '">slab cost by size</a>.',
     ],
     'how_to_hub' => [
         'category_slugs' => ['concrete-construction', 'concrete-maintenance-repair'],
         'h1'              => 'How-To: Concrete Slab Guides',
-        'intro'           => 'Step-by-step guides for pouring, reinforcing, curing, and repairing a concrete slab — aligned with ACI 302.1R practice and cross-referenced with our <a href="' . esc_url(home_url('/methodology/')) . '">calculation methodology</a>.',
+        'intro'           => 'Step-by-step guides for pouring, reinforcing, curing, and repairing a concrete slab — informed by ACI 302.1R (the guide to floor and slab construction) and cross-referenced with our <a href="' . esc_url(home_url('/methodology/')) . '">calculation methodology</a>.',
     ],
 ];
 
@@ -54,6 +54,8 @@ $all_posts = get_posts([
     'post_type'      => 'post',
     'post_status'    => 'publish',
     'numberposts'    => -1,
+    // Size articles that now redirect to a size page are not live guides.
+    'exclude'        => Slab_Size_Pages::retired_article_ids(),
     'orderby'        => 'title',
     'order'          => 'ASC',
 ]);
@@ -96,7 +98,7 @@ $total_articles = array_sum(array_map('count', $grouped));
           <div class="trust-bar" style="margin: 1rem 0;">
             <div class="trust-item"><strong>Articles:</strong> <span><?php echo (int) $total_articles; ?> Published Guides</span></div>
             <div class="trust-item"><strong>Categories:</strong> <span><?php echo (int) count($grouped); ?></span></div>
-            <div class="trust-item"><strong>Review:</strong> <span>Verified Estimating Team</span></div>
+            <div class="trust-item"><strong>Author:</strong> <span><?php echo esc_html(SLAB_AUTHOR_NAME); ?></span></div>
           </div>
         </header>
 

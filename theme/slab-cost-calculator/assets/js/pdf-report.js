@@ -479,7 +479,7 @@
         ['Surface Area', `${num(det.gravel.areaSqFt, 0)} sq ft`],
         ['Base Depth', `${num(det.gravel.depthInches, 1)} in`],
         ['Raw Volume (before compaction factor)', `${num(det.gravel.rawVolCuFt / 27, 3)} cu yd`],
-        ['Compaction Factor Applied', `${num((det.gravel.compactionFactor - 1) * 100, 0)}% (× ${num(det.gravel.compactionFactor, 2)})`],
+        ['Extra Loose Stone for Compaction', `${num((det.gravel.compactionFactor - 1) * 100, 0)}% (× ${num(det.gravel.compactionFactor, 2)})`],
         ['Final Quantity', `${num(det.gravel.gravelYards, 2)} cu yd`],
         ['Unit Rate', `${money(det.gravel.rate)} / cu yd`],
         ['Total Cost', money(det.gravel.cost)]
@@ -712,7 +712,7 @@
     ];
 
     if (r.detail.gravel.enabled) {
-      formulas.push(['Gravel Sub-Base Volume', 'Gravel (cu yd) = [Area × (Depth ÷ 12) ÷ 27] × 1.15 compaction factor']);
+      formulas.push(['Gravel Sub-Base Volume', 'Gravel (cu yd) = [Area × (Depth ÷ 12) ÷ 27] × ' + num(r.detail.gravel.compactionFactor, 2) + ' (extra loose stone for compaction)']);
     }
     if (lab.mode === 'sqft') formulas.push(['Labor (Per Sq Ft method)', 'Labor Cost = Area × Labor Rate / sq ft']);
     if (lab.mode === 'hourly') formulas.push(['Labor (Hourly Crew method)', 'Labor Cost = Crew Hourly Rate × Estimated Hours']);

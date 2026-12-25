@@ -19,21 +19,21 @@ $sd = Slab_Data::all();
   <div class="container container-narrow">
     <article class="article-content">
       <header class="page-header" style="margin-bottom: 2rem;">
-        <h1 class="hero-title">Calculation Methodology &amp; Engineering Standards</h1>
+        <h1 class="hero-title">Calculation Methodology &amp; Formulas</h1>
         <div class="trust-bar">
-          <div class="trust-item"><strong>Standards:</strong> <span>ACI 302.1R / ASTM C94</span></div>
-          <div class="trust-item"><strong>Review Cycle:</strong> <span>Quarterly Price Re-indexing</span></div>
-          <div class="trust-item"><strong>Status:</strong> <span>Open Formula Verification</span></div>
+          <div class="trust-item"><strong>Scope:</strong> <span>Planning estimates, not structural design</span></div>
+          <div class="trust-item"><strong>Prices last reviewed:</strong> <time datetime="<?php echo esc_attr(SLAB_CONTENT_UPDATED); ?>"><?php echo esc_html(wp_date('F j, Y', strtotime(SLAB_CONTENT_UPDATED . ' 12:00:00'))); ?></time></div>
+          <div class="trust-item"><strong>Maintained by:</strong> <a href="<?php echo esc_url(home_url('/authors/')); ?>"><?php echo esc_html(SLAB_AUTHOR_NAME); ?></a></div>
         </div>
       </header>
 
       <p>
-        At <strong>Slab Cost Calculator</strong>, we believe engineering transparency is the bedrock of trustworthy cost estimation. Unlike "black box" calculators that produce opaque numbers, every calculation performed on our platform is grounded in standard civil engineering geometry, ASTM material yield constants, and verified regional construction pricing.
+        This page shows how <strong>Slab Cost Calculator</strong> works out every number: the volume geometry, typical bag yields, waste and compaction allowances, joint and weather rules, and the modelled prices behind each cost. The formulas give quantities and budgets. They are not a structural design, and no licensed engineer has reviewed them.
       </p>
 
       <h2>1. Volume Geometry &amp; Unit Conversion Formulas</h2>
       <p>
-        All volume calculations evaluate three-dimensional solid prisms using the following verified equations:
+        All volume calculations evaluate three-dimensional solid prisms using these equations:
       </p>
 
       <div class="formula-box">
@@ -50,16 +50,16 @@ $sd = Slab_Data::all();
         <div class="formula-math">1 Cubic Meter (m³) = 35.3146667 Cubic Feet = 1.30795062 yd³</div>
       </div>
 
-      <h2>2. Pre-Mixed Bagged Concrete Yield Constants</h2>
+      <h2>2. Bagged Concrete Yields</h2>
       <p>
-        Bag requirements are calculated based on dry packaged density yields established under <strong>ASTM C387</strong>:
+        Bag counts use the typical yields that manufacturers publish for general-purpose concrete mix (for example the <a href="https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf" rel="noopener" target="_blank">QUIKRETE Concrete Mix data sheet</a>). They are not a universal standard: fast-setting, high-strength and lightweight mixes differ, so check the yield printed on your bag.
       </p>
       <div class="table-responsive">
         <table class="data-table">
           <thead>
             <tr>
               <th>Bag Mass (lbs)</th>
-              <th>Standard Wet Yield (cu. ft.)</th>
+              <th>Typical Yield (cu. ft.)</th>
               <th>Bags per Cubic Yard (27 cu. ft.)</th>
               <th>Typical Applications</th>
             </tr>
@@ -135,7 +135,7 @@ $sd = Slab_Data::all();
 
       <h2>5. Crushed Stone Sub-Base &amp; Compaction Factors</h2>
       <p>
-        When loose crushed stone (#57 or aggregate base course) is compacted with a vibratory plate compactor, its volume reduces by approximately <strong>12% to 15%</strong>. Our gravel calculators apply a <strong><?php echo esc_html(number_format($sd['site']['gravel_compaction'], 2)); ?> compaction multiplier</strong> (Gravel volume = Area × Depth × <?php echo esc_html(number_format($sd['site']['gravel_compaction'], 2)); ?>) to ensure sufficient material is delivered.
+        When loose crushed stone (#57 or aggregate base course) is compacted with a plate compactor, it loses volume. Our gravel calculators order <strong><?php echo (int) round(($sd['site']['gravel_compaction'] - 1) * 100); ?>% extra loose gravel</strong> (Gravel to order = Area × Compacted depth × <?php echo esc_html(number_format($sd['site']['gravel_compaction'], 2)); ?>), which covers about a <?php echo (int) round((1 - 1 / $sd['site']['gravel_compaction']) * 100); ?>% volume loss. Real compaction varies by stone type, moisture and equipment, so ask your supplier if you need a closer figure.
       </p>
 
       <h2>6. Steel Reinforcement Lap-Splice Multipliers</h2>
@@ -168,17 +168,19 @@ $sd = Slab_Data::all();
           Boundary Conditions of Estimating Tools
         </div>
         <p>
-          This calculator platform provides budgeting, purchasing, and material estimates. It is not an automated structural engineering tool and cannot evaluate soil bearing capacities ($q_a$), seismic moment resistance, lateral overturning loads, or post-tensioned cable prestressing. Always verify structural plans with a licensed professional engineer (PE) where local building codes require stamped engineering drawings.
+          This calculator platform provides budgeting, purchasing, and material estimates. It is not an automated structural engineering tool and cannot evaluate soil bearing capacity, seismic moment resistance, lateral overturning loads, or post-tensioned cable prestressing. Always verify structural plans with a licensed professional engineer (PE) where local building codes require stamped engineering drawings.
         </p>
       </div>
 
       <h2>11. Sources &amp; Standards</h2>
+      <p>These documents inform the guidance on this site. Listing them does not mean that a calculator, or a slab built from its output, complies with them.</p>
       <ul>
         <li><a href="https://www.concrete.org/" rel="noopener" target="_blank">ACI 302.1R, Guide for Concrete Floor and Slab Construction</a> (joint spacing, saw-cut timing, slab finishing).</li>
         <li><a href="https://www.concrete.org/" rel="noopener" target="_blank">ACI 305R, Guide to Hot Weather Concreting</a> (evaporation rate, hot-weather precautions).</li>
         <li><a href="https://www.concrete.org/" rel="noopener" target="_blank">ACI 306R, Guide to Cold Weather Concreting</a> (40°F threshold, protection until about 500 psi).</li>
         <li><a href="https://www.cement.org/" rel="noopener" target="_blank">Portland Cement Association (PCA, now the American Cement Association)</a> (curing, air entrainment, mix basics).</li>
         <li><a href="https://codes.iccsafe.org/" rel="noopener" target="_blank">International Residential Code, Chapter 4 (Table R402.2, R403.1.4.1)</a> (minimum concrete strength, frost protection exemptions).</li>
+        <li><a href="https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf" rel="noopener" target="_blank">QUIKRETE Concrete Mix No. 1101 data sheet</a> (typical bag yields).</li>
         <li><a href="https://www.astm.org/" rel="noopener" target="_blank">ASTM C94, Standard Specification for Ready-Mixed Concrete</a> (how ready-mix is batched and delivered).</li>
       </ul>
 
@@ -188,8 +190,8 @@ $sd = Slab_Data::all();
       </p>
       <ul>
         <li><a href="<?php echo esc_url(home_url('/concrete-curing-time-guide/')); ?>">Concrete Curing Time Guide</a> &mdash; the day-by-day strength timeline referenced by the 28-day design strength used throughout this page.</li>
-        <li><a href="<?php echo esc_url(home_url('/best-time-of-year-to-pour-concrete/')); ?>">Best Time of Year to Pour Concrete</a> &mdash; the ACI 306/305 cold- and hot-weather thresholds behind our waste factor and scheduling guidance.</li>
-        <li><a href="<?php echo esc_url(home_url('/slab-vs-crawl-space-foundation/')); ?>">Slab-on-Grade vs. Crawl Space Foundation</a> &mdash; how the thickened-edge footing design in Section 1 compares to an alternative foundation type.</li>
+        <li><a href="<?php echo esc_url(home_url('/best-time-of-year-to-pour-concrete/')); ?>">Best Time of Year to Pour Concrete</a> &mdash; the cold- and hot-weather thresholds behind the pour-day weather check in Section 7.</li>
+        <li><a href="<?php echo esc_url(home_url('/slab-vs-crawl-space-foundation/')); ?>">Slab-on-Grade vs. Crawl Space Foundation</a> &mdash; how the two foundation types compare on cost, climate and upkeep.</li>
         <li><a href="<?php echo esc_url(home_url('/yard-prep-checklist-for-a-slab-pour/')); ?>">Yard Prep Checklist</a> &mdash; the sub-base compaction and gravel base steps that this methodology's material formulas assume are done correctly.</li>
       </ul>
 

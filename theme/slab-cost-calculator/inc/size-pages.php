@@ -41,6 +41,18 @@ class Slab_Size_Pages {
         ];
     }
 
+    /** Post IDs of the retired articles, for leaving them out of lists. */
+    public static function retired_article_ids() {
+        $ids = [];
+        foreach (self::retired_articles() as $slug) {
+            $p = get_page_by_path($slug, OBJECT, 'post');
+            if ($p) {
+                $ids[] = $p->ID;
+            }
+        }
+        return $ids;
+    }
+
     /** Kept for older callers: no size is served by an article any more. */
     public static function article_sizes() {
         return [];
@@ -88,7 +100,7 @@ class Slab_Size_Pages {
                     ['Reinforcement', '6x6 wire mesh or fiber mix; #3-#4 rebar on expansive clay'],
                     ['Drainage', Slab_Data::get('site.drainage_slope_in_per_ft')[0] . ' to ' . Slab_Data::get('site.drainage_slope_preferred') . ' in per foot away from the house'],
                 ],
-                'links' => [['Patio slab guide', '/concrete-patio-slab-cost-guide/'], ['Patio specs', '/patio/'], ['Concrete sealer types', '/do-you-need-to-seal-concrete/']],
+                'links' => [['Patio slab guide', '/concrete-patio-slab-cost-guide/'], ['Patio specs', '/patio/'], ['Concrete sealer types', '/concrete-sealers-do-you-need-one/']],
             ],
             'carport' => [
                 'label' => 'Carports & parking pads',

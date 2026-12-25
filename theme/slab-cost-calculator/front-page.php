@@ -40,7 +40,7 @@ $f = $sd['finish'];
       </a>
     </div>
 
-    <!-- Key Engineering Metrics Bar -->
+    <!-- Key Figures Bar -->
     <div class="hero-key-takeaways">
       <div class="takeaway-card">
         <div class="takeaway-label">Avg. Installed Cost</div>
@@ -60,16 +60,16 @@ $f = $sd['finish'];
       </div>
     </div>
 
-    <!-- Trust & E-E-A-T Status Bar -->
+    <!-- Source, date and author -->
     <div class="trust-bar">
       <div class="trust-item">
-        <span class="trust-badge">&#10003; ACI 302.1R Compliant</span>
+        <span class="trust-badge">Estimating guidance informed by ACI 302.1R</span>
       </div>
       <div class="trust-item">
         <strong>Last Updated:</strong> <time datetime="<?php echo esc_attr(SLAB_CONTENT_UPDATED); ?>"><?php echo esc_html(wp_date('F j, Y', strtotime(SLAB_CONTENT_UPDATED . ' 12:00:00'))); ?></time>
       </div>
       <div class="trust-item">
-        <strong>Review Board:</strong> <span>Civil Estimating &amp; Materials Engineering</span>
+        <strong>Created by:</strong> <a href="<?php echo esc_url(home_url('/authors/')); ?>"><?php echo esc_html(SLAB_AUTHOR_NAME); ?></a>
       </div>
       <div class="trust-item">
         <a href="<?php echo esc_url(home_url('/methodology/')); ?>" style="font-weight: 600; text-decoration: underline;">View Calculation Formulas &amp; Methodology &rarr;</a>
@@ -357,7 +357,7 @@ $f = $sd['finish'];
           <?php endforeach; ?>
         </section>
 
-        <!-- Author / Review Team Component -->
+        <!-- Author box -->
         <?php get_template_part('template-parts/author-bio'); ?>
 
       </article>
