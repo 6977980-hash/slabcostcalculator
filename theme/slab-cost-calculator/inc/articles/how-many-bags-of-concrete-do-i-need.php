@@ -107,7 +107,7 @@ ob_start();
 </tbody>
 </table>
 </div>
-<p>Go to 5 inches if a riding mower or small vehicle will sit on the slab, and 6 inches for a hot tub or heavier loads. Past about <?php echo esc_html(Slab_Data::num($switch_yd)); ?> cubic yards (<?php echo (int) Slab_Data::bags($switch_yd * 27, '80'); ?> bags of 80-lb mix) a ready-mix truck is usually cheaper and far less work. See <a href="<?php echo esc_url(home_url('/ready-mix-vs-bagged-concrete/')); ?>">ready-mix vs. bagged concrete</a> for the break-even.</p>
+<p>Go to 5 inches if a riding mower or small vehicle will sit on the slab, and 5 to 6 inches for a hot tub or heavier loads. Past about <?php echo esc_html(Slab_Data::num($switch_yd)); ?> cubic yards (<?php echo (int) Slab_Data::bags($switch_yd * 27, '80'); ?> bags of 80-lb mix) a ready-mix truck is usually cheaper and far less work. See <a href="<?php echo esc_url(home_url('/ready-mix-vs-bagged-concrete/')); ?>">ready-mix vs. bagged concrete</a> for the break-even.</p>
 
 <h2>Worked Example: 8x12 Shed Pad</h2>
 <div class="formula-box">

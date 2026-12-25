@@ -136,7 +136,7 @@ ob_start();
 
 <div class="callout callout-tip">
 <div class="callout-title">Vapor barrier goes on top of the base</div>
-<p>For a slab under a house, garage or heated shop, the IRC calls for a 6-mil polyethylene vapor retarder between the base and the concrete (R506.2.3), with joints lapped at least 6 inches. Lay it over the compacted base so stone does not puncture it, and patch any tears before the pour. Outdoor patios and driveways usually do not need one.</p>
+<p>For a slab under a house, garage or heated shop, the IRC calls for a 6-mil polyethylene vapor retarder (10-mil in the 2021 edition) between the base and the concrete (R506.2.3), with joints lapped at least 6 inches. Lay it over the compacted base so stone does not puncture it, and patch any tears before the pour. Outdoor patios and driveways usually do not need one.</p>
 </div>
 
 <h2>When Sand or No Base Is OK</h2>
@@ -161,7 +161,7 @@ $g10 = $gravel(100, 4);
 $g24 = $gravel(576, 4);
 
 return [
-    'updated' => '2026-10-12',
+    'updated' => '2026-12-25',
     'html' => $html,
     'faqs' => [
         [

@@ -11,7 +11,7 @@
  * in the hub table that opens the calculator on that state.
  *
  * Prices are the national model (Slab_Data::size_costs()) with the
- * state's factor applied to ready-mix and labor, exactly as the calculator
+ * state's factor applied to ready-mix, excavation and labor, exactly as the calculator
  * does when the state is picked.
  *
  * @package SlabCostCalculator
@@ -53,7 +53,7 @@ class Slab_State_Pages {
                 'notes' => [
                     'Many California cities limit new paved area to control stormwater runoff. A large new patio or driveway can trigger a drainage review, or a requirement for permeable paving in part of it; ask before you design.',
                     'Driveway work at the street (apron, curb cut or sidewalk) needs a city encroachment permit, separate from any building permit for the slab.',
-                    'Because labor is the expensive part here, small slabs are where DIY pays most: the DIY column in the table below is a smaller share of the installed price than the national average.',
+                    'Because labor is the expensive part here, small slabs are where DIY pays most: the DIY column in the table above is a smaller share of the installed price than the national average.',
                 ],
                 'faq' => ['q' => 'Why does concrete cost more in California?', 'a' => 'Mostly labor and overhead: finishers\' wages, insurance and business costs are higher, and ready-mix costs more around the big metros. In our model California runs {pct} the national average, and the Bay Area {pct_sf}. Bagged concrete, mesh and rebar cost close to national prices, so DIY saves a larger share here.'],
             ],
@@ -590,8 +590,8 @@ class Slab_State_Pages {
             $faqs[] = [
                 'q' => "How much does concrete cost in {$city}?",
                 'a' => sprintf(
-                    'In the %s area our model puts 3,000 PSI ready-mix at about %s per cubic yard before delivery, and a 4-inch slab at about %s per sq ft installed, %s the U.S. average. A 12 x 12 ft patio runs about %s and a 20 x 40 ft driveway about %s.',
-                    $city,
+                    'In %s our model puts 3,000 PSI ready-mix at about %s per cubic yard before delivery, and a 4-inch slab at about %s per sq ft installed, %s the U.S. average. A 12 x 12 ft patio runs about %s and a 20 x 40 ft driveway about %s.',
+                    preg_match('/ Area$/', $city) ? 'the ' . $city : 'the ' . $city . ' area',
                     Slab_Data::money_range(self::ready_mix(Slab_Data::get('concrete.psi_base'), $m['index']), 0, ' to '),
                     Slab_Data::money_range($mp['slab']['psf'], 2, ' to '),
                     self::vs_national($m['index']),
@@ -604,7 +604,7 @@ class Slab_State_Pages {
         $faqs[] = [
             'q' => "How are these {$n} prices worked out?",
             'a' => sprintf(
-                'They are the site\'s national cost model with %s\'s location factor (%s) applied to ready-mix and labor, the same thing the calculator does when you pick %s. They are modelled estimates, not prices collected from %s contractors; get local quotes before you build.',
+                'They are the site\'s national cost model with %s\'s location factor (%s) applied to ready-mix, excavation and labor, the same thing the calculator does when you pick %s. They are modelled estimates, not prices collected from %s contractors; get local quotes before you build.',
                 $n,
                 number_format($d['index'], 2),
                 $n,
@@ -656,7 +656,7 @@ class Slab_State_Pages {
             ['q' => 'Which states have the most expensive concrete?', 'a' => sprintf('In our model: %s. A 20 x 20 ft, 4-inch slab there runs about %s installed, against %s in the cheapest state. Within a state, big metros such as New York City and the San Francisco Bay Area run higher still.', $names($top), Slab_Data::money_range($hi['installed'], 0, ' to '), Slab_Data::money_range($lo['installed'], 0, ' to '))],
             ['q' => 'Which states have the cheapest concrete?', 'a' => sprintf('In our model: %s. Lower labor costs are the main reason; ready-mix prices vary less between states than labor does.', $names($low))],
             ['q' => 'Why do only some states have their own page?', 'a' => sprintf('Our state prices come from one location factor per state, so a page per state would mostly repeat the same text. The %d states with their own page are large markets where climate, frost depth, soil or permits change how a slab is built. For every other state, the table here gives the price and the calculator applies the state\'s factor.', count(self::states()))],
-            ['q' => 'Are these prices surveyed from contractors?', 'a' => 'No. They are modelled: the national unit prices in our cost model, with a location factor per state applied to ready-mix and labor. They are a planning starting point; local quotes can be well above or below them.'],
+            ['q' => 'Are these prices surveyed from contractors?', 'a' => 'No. They are modelled: the national unit prices in our cost model, with a location factor per state applied to ready-mix, excavation and labor. They are a planning starting point; local quotes can be well above or below them.'],
         ];
     }
 }

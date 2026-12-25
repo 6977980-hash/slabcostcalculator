@@ -147,7 +147,7 @@ ob_start();
 <h2>Floor Details That Change the Price</h2>
 <ul>
 <li><strong>PSI:</strong> IRC Table R402.2 sets the minimum for garage floor slabs at <?php echo esc_html(number_format($code['psi_protected'])); ?> PSI in mild climates, <?php echo esc_html(number_format($code['psi_exposed'])); ?> in moderate and <?php echo esc_html(number_format($code['psi_severe'])); ?> PSI air-entrained in severe-weathering areas, since cars bring in snow and salt. Moving a 2-car slab from <?php echo esc_html(number_format($sd['concrete']['psi_base'])); ?> to <?php echo esc_html(number_format($code['psi_severe'])); ?> PSI adds only about <?php echo esc_html($mr($psi_extra)); ?>.</li>
-<li><strong>Vapor barrier:</strong> IRC R506.2.3 requires a 6-mil vapor retarder under floor slabs, but its exceptions include detached garages and other unheated accessory buildings. Put one in anyway if you might heat the garage, finish the floor with epoxy or store anything that hates moisture. On 576 sq ft it costs about <?php echo esc_html($mr($vapor)); ?>.</li>
+<li><strong>Vapor barrier:</strong> IRC R506.2.3 requires a 6-mil vapor retarder (10-mil in the 2021 edition) under floor slabs, but its exceptions include detached garages and other unheated accessory buildings. Put one in anyway if you might heat the garage, finish the floor with epoxy or store anything that hates moisture. On 576 sq ft it costs about <?php echo esc_html($mr($vapor)); ?>.</li>
 <li><strong>Base:</strong> a 4-inch compacted gravel base (IRC R506.2.2) plus excavation adds about <?php echo esc_html(Slab_Data::money_range($prep, 2, ' to ')); ?> per sq ft, or <?php echo esc_html($mr(Slab_Data::round_pair([$prep[0] * 576, $prep[1] * 576], 10))); ?> for a 2-car garage. Use the <a href="<?php echo esc_url(home_url('/gravel-base-calculator/')); ?>">gravel base calculator</a>.</li>
 <li><strong>Slope:</strong> IRC R309.1 requires the parking area of a garage floor to slope toward the vehicle door or a drain. At <?php echo esc_html($sd['site']['drainage_slope_in_per_ft'][0]); ?> inch per foot, a 24 ft deep garage falls <?php echo esc_html(Slab_Data::num($fall)); ?> inches front to back.</li>
 <li><strong>Joints:</strong> a 5-inch slab should have joints no more than about <?php echo (int) $joint_max; ?> ft apart. Two joints, one each way, split a 24x24 into four 12x12 panels.</li>
@@ -166,7 +166,7 @@ ob_start();
 $html = ob_get_clean();
 
 return [
-    'updated' => '2026-10-12',
+    'updated' => '2026-12-25',
     'html' => $html,
     'faqs' => [
         [

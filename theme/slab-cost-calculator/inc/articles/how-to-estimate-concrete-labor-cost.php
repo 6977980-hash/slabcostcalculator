@@ -60,7 +60,7 @@ ob_start();
 <table class="data-table">
 <thead><tr><th>Type of work</th><th>Labor per sq ft</th><th>What is included</th></tr></thead>
 <tbody>
-<tr><td>Broom-finish slab, easy access</td><td><?php echo esc_html(Slab_Data::mr('labor.sqft_range', 2, ' to ')); ?> (default <?php echo esc_html($m2($L['sqft_default'])); ?>)</td><td>Setting forms, placing, screeding, floating, edging, jointing, broom finish</td></tr>
+<tr><td>Broom-finish slab, easy access</td><td><?php echo esc_html(Slab_Data::mr('labor.sqft_range', 2, ' to ')); ?> (default <?php echo esc_html($m2($L['sqft_default'])); ?>)</td><td>Placing, screeding, floating, edging, jointing, broom finish</td></tr>
 <tr><td>Difficult access or complex shape</td><td>About <?php echo esc_html($m2($L['sqft_difficult'])); ?></td><td>Wheelbarrowing or pumping, slopes, curves, many corners or steps</td></tr>
 <tr><td>Stamped or decorative</td><td>About <?php echo esc_html($m2($L['sqft_stamped'])); ?></td><td>Color, release agent, stamping mats, detailing, sealing</td></tr>
 </tbody>

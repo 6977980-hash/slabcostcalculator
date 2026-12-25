@@ -66,7 +66,7 @@ $bill = Slab_Tool_Pages::concrete_bill($v['net_yd']);
     <div class="quantity-card">
       <div class="quantity-card-label">Forms</div>
       <div id="st-out-forms" class="quantity-card-value"><?php echo esc_html(Slab_Data::num($v['riser_lf']) . ' lin ft riser boards'); ?></div>
-      <div id="st-out-ply" class="quantity-card-note"><?php echo (int) $v['plywood_sheets']; ?> sheet(s) of 4 × 8 plywood for the sides</div>
+      <div id="st-out-ply" class="quantity-card-note"><?php echo (int) $v['plywood_sheets'] . ((int) $v['plywood_sheets'] === 1 ? ' sheet' : ' sheets'); ?> of 4 × 8 plywood for the sides</div>
     </div>
   </div>
   <p id="st-out-code" class="calc-field-note" style="margin-top: 0.75rem;">Meets IRC limits: rise ≤ <?php echo esc_html(Slab_Data::num($sd['steps']['riser_max_in'])); ?> in, tread ≥ <?php echo (int) $sd['steps']['tread_min_in']; ?> in, width ≥ <?php echo (int) $sd['steps']['width_min_in']; ?> in.</p>

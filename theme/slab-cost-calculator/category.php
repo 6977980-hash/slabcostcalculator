@@ -23,7 +23,7 @@ slab_render_breadcrumbs();
     <div class="content-grid">
       <div>
         <?php if (is_category('cost-guides')) : ?>
-          <!-- The 10x10, 12x12, 20x20 and 24x24 guides moved to size pages. -->
+          <?php // The 10x10, 12x12, 20x20 and 24x24 guides moved to size pages. ?>
           <section style="margin-bottom: 2.5rem;" aria-labelledby="cost-by-size">
             <h2 id="cost-by-size" style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.75rem;">Slab Cost by Size</h2>
             <div class="table-responsive">

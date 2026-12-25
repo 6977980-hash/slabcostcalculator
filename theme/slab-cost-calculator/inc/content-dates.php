@@ -43,10 +43,10 @@ class Slab_Content_Dates {
             'embed_info'               => '2026-10-13', // published
             'methodology'              => '2026-12-25',
             'cost-guides'              => '2026-12-25', // retired size articles removed
-            'project_page'             => '2026-10-12',
-            'garage'                   => '2026-11-22', // price-by-size table
-            'shed'                     => '2026-11-22',
-            'foundation'               => '2026-12-25', // floor-only preset
+            'project_page'             => '2026-12-25', // scope, slope and code notes corrected
+            'garage'                   => '2026-12-25', // scope, slope and code notes corrected
+            'shed'                     => '2026-12-25', // scope, slope and code notes corrected
+            'foundation'               => '2026-12-25', // scope, slope and code notes corrected
             'about'                    => SLAB_POLICY_UPDATED,
             'authors'                  => SLAB_POLICY_UPDATED,
             'editorial-policy'         => SLAB_POLICY_UPDATED,

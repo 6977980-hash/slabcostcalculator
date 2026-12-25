@@ -59,7 +59,7 @@ class Slab_Price_Report {
         foreach (array_keys($d['concrete']['psi_grades']) as $psi) {
             $add('Ready-mix concrete', number_format($psi) . ' PSI', 'per cubic yard, before delivery', Slab_Data::psi_price($psi), $psi === $d['concrete']['psi_base'] ? $d['concrete']['ready_mix_default'] : null);
         }
-        $add('Ready-mix concrete', 'Delivery fee', 'per load', [$d['delivery']['fee_default'], $d['delivery']['fee_default']], $d['delivery']['fee_default']);
+        $add('Ready-mix concrete', 'Delivery fee', 'per order (some plants: per load)', [$d['delivery']['fee_default'], $d['delivery']['fee_default']], $d['delivery']['fee_default']);
         $add('Ready-mix concrete', 'Short-load fee (flat)', 'per load under the plant minimum', $d['delivery']['short_load_flat']);
         $add('Ready-mix concrete', 'Short-load fee (per yard)', 'per missing cubic yard', $d['delivery']['short_load_per_yd']);
         $add('Ready-mix concrete', 'Fiber admixture', 'per cubic yard', $d['concrete']['admixture_yd']['fiber']);
@@ -136,7 +136,7 @@ class Slab_Price_Report {
             sprintf('Ready-mix concrete at 3,000 PSI costs about %s per cubic yard before delivery; each 500-PSI step up adds %s per yard.', Slab_Data::mr('concrete.psi_base_price', 0, ' to '), Slab_Data::mr('concrete.psi_step_price', 0, ' to ')),
             sprintf('Labor is the biggest line item: on a 20 x 20 ft slab it is %d%% of the direct cost, against %d%% for the concrete itself including delivery.', round($e['labor'] / $e['direct'] * 100), round($concrete_share * 100)),
             sprintf('Small slabs cost more per square foot: about %s for an 8 x 10 ft slab against %s for a 40 x 60 ft slab, because delivery and setup are spread over less area.', Slab_Data::money_range(Slab_Data::round_out($small['installed_psf'], 0.5), 2, ' to '), Slab_Data::money_range(Slab_Data::round_out($big['installed_psf'], 0.5), 2, ' to ')),
-            sprintf('Bagged concrete is cheaper than a ready-mix truck only below about %s cubic yards (with a rented mixer), roughly a 4-inch slab of %d sq ft.', Slab_Data::num(Slab_Data::break_even_yd(true)), (int) round(Slab_Data::break_even_yd(true) * 27 * 12 / 4 / 10) * 10),
+            sprintf('Bagged concrete is cheaper than a ready-mix truck only below about %s cubic yards (with a rented mixer), roughly a 4-inch slab of %d sq ft.', Slab_Data::num(Slab_Data::break_even_yd(true)), (int) round(Slab_Data::break_even_yd(true) * 27 * 12 / 4 / 5) * 5),
             sprintf('Location matters: the same 20 x 20 ft slab runs about %s in %s and %s in %s, about %d%% more.', Slab_Data::money_range($lo_c['installed'], 0, ' to '), $lo['name'], Slab_Data::money_range($hi_c['installed'], 0, ' to '), $hi_names, round((array_sum($hi_c['installed']) / array_sum($lo_c['installed']) - 1) * 100)),
             sprintf('A stamped finish raises an installed patio to about %s per sq ft, against %s for a plain broom finish.', Slab_Data::money_range(Slab_Data::stamped_psf(), 0, ' to '), Slab_Data::money_range(Slab_Data::installed_psf(), 0, ' to ')),
         ];

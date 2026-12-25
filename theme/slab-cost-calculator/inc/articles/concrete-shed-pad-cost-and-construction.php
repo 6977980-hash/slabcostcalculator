@@ -97,7 +97,7 @@ ob_start();
 <thead><tr><th></th><th>Gravel pad</th><th>Concrete slab</th></tr></thead>
 <tbody>
 <tr><td><strong>Best for</strong></td><td>Wood sheds with a built-in floor on skids or joists</td><td>Floorless sheds, workshops, garden tractors, heavy storage</td></tr>
-<tr><td><strong>Drainage</strong></td><td>Water drains straight through; keeps skids dry</td><td>Needs slope and a raised edge so water runs off</td></tr>
+<tr><td><strong>Drainage</strong></td><td>Water drains straight through; keeps skids dry</td><td>Sheds water at the edges; keep the top an inch or two above grade</td></tr>
 <tr><td><strong>Level and square</strong></td><td>Can settle; may need re-leveling</td><td>Stays flat; gives a square, level base</td></tr>
 <tr><td><strong>Anchoring</strong></td><td>Ground anchors (augers) or anchors into the border</td><td>Anchor bolts cast in, or concrete anchors drilled later</td></tr>
 <tr><td><strong>Pests</strong></td><td>Rodents can nest underneath a raised floor</td><td>No gap underneath if the shed sits directly on the slab</td></tr>
@@ -112,7 +112,7 @@ ob_start();
 <li><strong>Check the rules first.</strong> Call 811 before digging, and check setbacks from property lines (see permits below).</li>
 <li><strong>Size the slab to the shed.</strong> For a shed built on the slab, make the slab the same size as the wall frame, or a touch smaller, so the siding laps over the edge and sheds water outside the slab. A slab that sticks out past the walls catches rain and channels it under the sill.</li>
 <li><strong>Dig and build the base.</strong> Strip sod and soft soil, then place and compact a 4-inch gravel base. On a 10x12 that is about <?php echo esc_html(number_format($base_yd, 2)); ?> yd³ of stone. Excavation and base together run about <?php echo esc_html(Slab_Data::money_range($prep, 2, ' to ')); ?> per sq ft if you hire it out.</li>
-<li><strong>Set forms.</strong> 2x4 forms for a 4-inch slab, staked every <?php echo esc_html(Slab_Data::r('site.stake_spacing_ft')); ?> ft, with the top about an inch or two above grade so the sill stays out of splash and wet soil. Slope the top slightly toward the door or to one side so any water inside can drain out.</li>
+<li><strong>Set forms.</strong> 2x4 forms for a 4-inch slab, staked every <?php echo esc_html(Slab_Data::r('site.stake_spacing_ft')); ?> ft, with the top about an inch or two above grade so the sill stays out of splash and wet soil. Keep the top level: a sloped pad makes the shed doors bind.</li>
 <li><strong>Add vapor barrier and reinforcement.</strong> 6-mil plastic under the slab keeps ground moisture out of stored items; on a 10x12 it costs about <?php echo esc_html($mr($vapor)); ?>. Welded wire mesh on chairs is usually enough for a shed, or #4 rebar for heavy loads.</li>
 <li><strong>Pour, finish and joint.</strong> A 10x12 needs <?php echo esc_html(number_format($e['order_yd'], 2)); ?> yd³: <?php echo (int) $e['bags80']; ?> bags of 80-lb mix or a small ready-mix load. Joints should be no more than about <?php echo (int) $jmax; ?> ft apart, so one joint across the middle is enough on most shed pads.</li>
 <li><strong>Set anchors and cure.</strong> Press anchor bolts into the wet concrete along the wall lines, then keep the slab damp or covered while it cures. Walk on it after <?php echo esc_html(Slab_Data::r('curing.foot_traffic_h')); ?> hours; wait about <?php echo (int) $sd['curing']['cars_days']; ?> days before building on it and longer before heavy loads.</li>
@@ -137,7 +137,7 @@ ob_start();
 $html = ob_get_clean();
 
 return [
-    'updated' => '2026-10-12',
+    'updated' => '2026-12-25',
     'html' => $html,
     'faqs' => [
         [

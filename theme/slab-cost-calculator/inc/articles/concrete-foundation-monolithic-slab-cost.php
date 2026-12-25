@@ -17,7 +17,6 @@ $m = function ($n) {
 $mr = function ($pair) {
     return Slab_Data::money_range($pair, 0, ' to ');
 };
-$op = 1 + $sd['overhead_profit'];
 $rm = $sd['concrete']['ready_mix_default'];
 $mono = $sd['monolithic'];
 $code = $sd['code'];
@@ -25,9 +24,8 @@ $found_psf = Slab_Data::foundation_psf();
 $ed = $mono['edge_depth_in'];
 
 // Same method as Slab_Data::foundation_psf(), applied to any footprint (4 in floor).
-$fnd = function ($l, $w) use ($rm, $op, $ed) {
+$fnd = function ($l, $w) use ($ed) {
     $c = Slab_Data::size_costs($l, $w, 4);
-    $a = $l * $w;
     $e12 = Slab_Data::edge_yd($l, $w, 4, $ed[0]);
     $e18 = Slab_Data::edge_yd($l, $w, 4, $ed[1]);
     return [
@@ -35,7 +33,7 @@ $fnd = function ($l, $w) use ($rm, $op, $ed) {
         'e12' => $e12,
         'e18' => $e18,
         'yd' => [$c['est']['order_yd'] + $e12, $c['est']['order_yd'] + $e18],
-        'total' => Slab_Data::round_pair([$c['installed_psf'][0] * $a + $e12 * $rm, $c['installed_psf'][1] * $a + $e18 * $rm * $op], 100),
+        'total' => Slab_Data::foundation_total($l, $w),
     ];
 };
 $houses = [
@@ -81,7 +79,7 @@ ob_start();
 <p>Real homes are rarely simple rectangles. Every corner, bump-out and garage step adds forming and edge length, and interior load-bearing walls usually need their own thickened footings under the slab. Expect an L-shaped or complex footprint to land toward the top of the range or above it. For a quick number on your own footprint, start with the <a href="<?php echo esc_url(home_url('/foundation/')); ?>">foundation cost page</a> or the <a href="<?php echo esc_url(home_url('/')); ?>">slab cost calculator</a>.</p>
 
 <h2>How a Monolithic Slab Is Built</h2>
-<p>The floor is usually 4 inches thick (the IRC minimum is 3.5 inches). Around the outside, the concrete turns down into a beam about <?php echo (int) $mono['edge_width_in']; ?> inches wide and <?php echo esc_html(Slab_Data::r('monolithic.edge_depth_in')); ?> inches deep, with <?php echo (int) $mono['edge_bars']; ?> or more continuous #4 bars near the bottom. Underneath sits a 4-inch compacted base (IRC R506.2.2) and a 6-mil vapor retarder (IRC R506.2.3). Anchor bolts or straps for the wall plates are set in the wet edge.</p>
+<p>The floor is usually 4 inches thick (the IRC minimum is 3.5 inches). Around the outside, the concrete turns down into a beam about <?php echo (int) $mono['edge_width_in']; ?> inches wide and <?php echo esc_html(Slab_Data::r('monolithic.edge_depth_in')); ?> inches deep, with <?php echo (int) $mono['edge_bars']; ?> or more continuous #4 bars near the bottom. Underneath sits a 4-inch compacted base (IRC R506.2.2) and a 6-mil vapor retarder (IRC R506.2.3; 10-mil in the 2021 edition). Anchor bolts or straps for the wall plates are set in the wet edge.</p>
 <div class="formula-box">
 <div class="formula-label">Edge concrete for a 30x40 slab</div>
 <div class="formula-math">30 × 40 − 28 × 38 = <?php echo esc_html(Slab_Data::num($ring)); ?> sq ft of edge ring × (<?php echo (int) $ed[0]; ?> − 4) in ÷ 12 ÷ 27 × <?php echo esc_html(Slab_Data::num(1 + $sd['concrete']['waste_pct'] / 100, 2)); ?> = <?php echo esc_html(number_format($ex['e12'], 2)); ?> yd³</div>
@@ -133,7 +131,7 @@ ob_start();
 $html = ob_get_clean();
 
 return [
-    'updated' => '2026-10-12',
+    'updated' => '2026-12-25',
     'html' => $html,
     'faqs' => [
         [

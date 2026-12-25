@@ -68,7 +68,7 @@ class Slab_Schema_Generator {
                     'dateModified' => Slab_Content_Dates::for_route('price_report'),
                     'temporalCoverage' => Slab_Price_Report::YEAR,
                     'spatialCoverage' => ['@type' => 'Place', 'name' => 'United States'],
-                    'measurementTechnique' => 'Cost model: editorial unit prices combined with the calculator line items (volume plus waste, ready-mix and delivery, forms, vapor barrier, rebar, finish, labor, overhead and profit); state figures apply a location factor to ready-mix and labor.',
+                    'measurementTechnique' => 'Cost model: editorial unit prices combined with the calculator line items (volume plus waste, ready-mix and delivery, forms, vapor barrier, rebar, finish, labor, overhead and profit); state figures apply a location factor to ready-mix, excavation and labor.',
                     'variableMeasured' => ['Ready-mix concrete price per cubic yard', 'Installed concrete slab cost per square foot', 'Concrete labor cost per square foot', 'Location factor by state'],
                     'keywords' => ['concrete prices', 'concrete slab cost', 'ready-mix price', 'construction cost by state'],
                     'distribution' => [[
@@ -614,11 +614,12 @@ class Slab_Schema_Generator {
             [
                 'q' => 'What is a short load fee for ready-mix concrete?',
                 'a' => sprintf(
-                    'It is a charge for ordering less than the plant\'s minimum load, which ranges from %s cubic yards (many residential suppliers use %s). Suppliers charge either a flat %s per load or %s for each yard short of the minimum. For a 10x10 ft, 4-inch slab, %s cubic yards at %s plus a %s short-load fee comes to about %s, compared with %s for %d bags of 80-lb mix.',
+                    'It is a charge for ordering less than the plant\'s minimum load, which ranges from %s cubic yards (many residential suppliers use %s). Suppliers charge either a flat %s per load or %s for each yard short of the minimum. For a 10x10 ft, 4-inch slab, %s cubic yards at %s plus a %s delivery fee comes to about %s, or %s with a flat short-load fee on top, compared with %s for %d bags of 80-lb mix.',
                     Slab_Data::range($dl['min_load_yd']), Slab_Data::range($dl['common_min_yd']),
                     Slab_Data::money_range($dl['short_load_flat'], 0, ' to '), Slab_Data::money_range($dl['short_load_per_yd'], 0, ' to '),
                     Slab_Data::num($order_yd), Slab_Data::money($rm), Slab_Data::money($dl['fee_default']),
-                    Slab_Data::money($order_yd * $rm + $dl['fee_default'], 0), Slab_Data::money($small['bagged'], 0), $small['bags80']
+                    Slab_Data::money($order_yd * $rm + $dl['fee_default'], 0),
+                    Slab_Data::money_range([$order_yd * $rm + $dl['fee_default'] + $dl['short_load_flat'][0], $order_yd * $rm + $dl['fee_default'] + $dl['short_load_flat'][1]], 0, ' to '), Slab_Data::money($small['bagged'], 0), $small['bags80']
                 ),
             ],
             [
