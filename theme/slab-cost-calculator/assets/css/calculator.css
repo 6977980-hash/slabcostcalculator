@@ -716,6 +716,15 @@ select.calc-control {
   height: auto;
 }
 
+#vol-sketch {
+  max-width: 460px;
+}
+
+/* Keeps a linked tool clear of the sticky header. */
+.slab-anchor {
+  scroll-margin-top: 90px;
+}
+
 .tool-summary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

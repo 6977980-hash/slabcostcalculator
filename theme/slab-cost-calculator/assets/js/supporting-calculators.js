@@ -56,7 +56,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    // 1. Concrete Volume / Cubic Yard Calculator
+    // 1. Concrete Volume Calculator
     initVolumeCalculator();
     
     // 2. Concrete Bags Calculator
@@ -67,6 +67,7 @@
 
     // 4. Concrete Footing & Pier Calculator
     initFootingCalculator();
+    initEdgeCalculator();
 
     // 4b. Concrete Weight Calculator
     initWeightCalculator();
@@ -98,51 +99,168 @@
     initSupportingInputs();
   });
 
-  // 1. VOLUME / YARDS CALCULATOR
+  // 1. VOLUME CALCULATOR: rectangle, L-shape, U-shape or separate rectangles
   function initVolumeCalculator() {
     const el = document.getElementById('subcalc-volume');
     if (!el) return;
+    const q = (id) => el.querySelector('#' + id);
+    const shape = q('vol-shape');
+    const len = q('vol-length');
+    const wid = q('vol-width');
+    const thk = q('vol-thick');
+    const cutL = q('vol-cut-length');
+    const cutW = q('vol-cut-width');
+    const extra = [2, 3, 4].map(n => [q('vol-s' + n + '-length'), q('vol-s' + n + '-width'), n]);
+    const kind = () => (shape ? shape.value : 'rect');
 
-    const len = el.querySelector('#vol-length');
-    const wid = el.querySelector('#vol-width');
-    const thk = el.querySelector('#vol-thick');
-    const unit = el.querySelector('#vol-unit');
-    const outCuFt = el.querySelector('#vol-out-cuft');
-    const outCuYd = el.querySelector('#vol-out-cuyd');
-    const outCuM = el.querySelector('#vol-out-cum');
+    // What the shared fields are called for each shape.
+    const LABELS = {
+      rect: ['Length', 'Width'],
+      l: ['Overall length', 'Overall width', 'Cut-out length', 'Cut-out width'],
+      u: ['Overall length', 'Overall width', 'Opening width', 'Opening depth'],
+      sections: ['Section 1 length', 'Section 1 width']
+    };
+
+    function showShape() {
+      const k = kind();
+      const names = LABELS[k];
+      const isCut = k === 'l' || k === 'u';
+      setText(q('vol-length-label'), names[0]);
+      setText(q('vol-width-label'), names[1]);
+      if (isCut) {
+        setText(q('vol-cut-length-label'), names[2]);
+        setText(q('vol-cut-width-label'), names[3]);
+      }
+      q('vol-row-cut').hidden = !isCut;
+      q('vol-row-sections').hidden = k !== 'sections';
+      setText(q('vol-shape-note'), {
+        rect: '',
+        l: 'Measure the full length and width as if it were a plain rectangle, then the missing corner.',
+        u: 'Measure the full length and width as if it were a plain rectangle, then the open part. The opening width runs along the length.',
+        sections: 'Split the slab into rectangles that do not overlap. Leave the ones you do not need blank.'
+      }[k]);
+    }
 
     function calc() {
+      const k = kind();
+      const l = numOr(len, 0);
+      const w = numOr(wid, 0);
+      let area = l * w;
+      let edge = 2 * (l + w);
+      if (k === 'l' || k === 'u') {
+        const a = numOr(cutL, 0);
+        const b = numOr(cutW, 0);
+        area -= a * b;
+        // Cutting a corner out leaves the outline as long as it was; an
+        // opening in one side adds its two inner sides.
+        if (k === 'u') edge += 2 * b;
+        drawShape(q('vol-sketch'), k, l, w, a, b);
+      } else if (k === 'sections') {
+        extra.forEach(s => { area += numOr(s[0], 0) * numOr(s[1], 0); });
+        edge = null;
+      }
+      q('vol-sketch').hidden = k !== 'l' && k !== 'u';
+      const cuft = area * numOr(thk, 0) / 12;
+      const cuyd = cuft / 27;
+      const needed = cuyd * (1 + wastePct() / 100);
+      setText(q('vol-out-cuft'), cuft.toFixed(2) + ' ft³');
+      setText(q('vol-out-cuyd'), cuyd.toFixed(2) + ' yd³');
+      setText(q('vol-out-cum'), (cuft * 0.0283168).toFixed(2) + ' m³');
+      setText(q('vol-out-order'), 'With ' + wastePct() + '% waste: ' + needed.toFixed(2) + ' yd³. Order ' + Rules.orderVolume(needed).toFixed(2) + ' yd³');
+      setText(q('vol-out-area'), fmtNum(area, 1) + ' sq ft');
+      setText(q('vol-out-edge'), edge === null ? 'All sections added together' : 'Outside edge: ' + fmtNum(edge, 1) + ' ft');
+    }
+
+    function pairs() {
+      const k = kind();
+      const names = LABELS[k];
+      const out = [[len, RULES.side(names[0])], [wid, RULES.side(names[1])], [thk, RULES.anyThick]];
+      if (k === 'l' || k === 'u') {
+        // A cut-out as long or as wide as the slab would leave another shape.
+        const below = (side) => Math.max(0.1, numOr(side, 10000) - 0.1);
+        out.push([cutL, { label: names[2], min: 0.1, max: below(len), unit: 'ft' }]);
+        out.push([cutW, { label: names[3], min: 0.1, max: below(wid), unit: 'ft' }]);
+      } else if (k === 'sections') {
+        // A section is either blank or complete.
+        extra.forEach(s => {
+          const used = Check.read(s[0]) !== null || Check.read(s[1]) !== null;
+          ['length', 'width'].forEach((side, i) => {
+            const rule = RULES.side('Section ' + s[2] + ' ' + side);
+            out.push([s[i], used ? rule : Object.assign(rule, { blank: 0 })]);
+          });
+        });
+      }
+      return out;
+    }
+
+    const run = guarded(el, pairs, calc);
+    const update = () => {
+      showShape();
+      // guarded() leaves the sketch alone, so an old one must not stay beside
+      // a field that needs fixing.
+      q('vol-sketch').hidden = true;
+      run();
+    };
+    bind([shape, len, wid, thk, cutL, cutW].concat(...extra.map(s => [s[0], s[1]])), update);
+  }
+
+  // Outline of an L or U slab, to scale, with the cut-out dashed.
+  function drawShape(box, kind, l, w, a, b) {
+    if (!box) return;
+    const W = 420, H = 230, padX = 70, padTop = 16, padBottom = 34;
+    const scale = Math.min((W - 2 * padX) / l, (H - padTop - padBottom) / w);
+    const sw = l * scale, sh = w * scale, ca = a * scale, cb = b * scale;
+    const x0 = (W - sw) / 2, y0 = padTop;
+    const cx = kind === 'l' ? x0 + sw - ca : x0 + (sw - ca) / 2;
+    const p = (x, y) => x.toFixed(1) + ',' + y.toFixed(1);
+    const pts = kind === 'l'
+      ? [p(x0, y0), p(cx, y0), p(cx, y0 + cb), p(x0 + sw, y0 + cb), p(x0 + sw, y0 + sh), p(x0, y0 + sh)]
+      : [p(x0, y0), p(cx, y0), p(cx, y0 + cb), p(cx + ca, y0 + cb), p(cx + ca, y0), p(x0 + sw, y0), p(x0 + sw, y0 + sh), p(x0, y0 + sh)];
+    const text = (x, y, anchor, str) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + anchor + '" font-size="13" font-weight="700" fill="#0f172a">' + str + '</text>';
+    const name = kind === 'l' ? 'L-shaped' : 'U-shaped';
+    const cut = kind === 'l' ? 'cut-out' : 'opening';
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + name + ' slab, ' + fmtNum(l, 1) + ' by ' + fmtNum(w, 1) + ' ft with a ' + fmtNum(a, 1) + ' by ' + fmtNum(b, 1) + ' ft ' + cut + '" font-family="Arial, Helvetica, sans-serif">'
+      + '<rect x="' + cx.toFixed(1) + '" y="' + y0 + '" width="' + ca.toFixed(1) + '" height="' + cb.toFixed(1) + '" fill="none" stroke="#64748b" stroke-dasharray="5 4"/>'
+      + '<polygon points="' + pts.join(' ') + '" fill="#dbeafe" stroke="#0f172a" stroke-width="2"/>'
+      + text(x0 + sw / 2, y0 + sh + 20, 'middle', fmtNum(l, 1) + ' ft')
+      + text(x0 - 8, y0 + sh / 2 + 4, 'end', fmtNum(w, 1) + ' ft')
+      + '</svg><p class="calc-field-note">Drawn to scale. Dashed: the ' + fmtNum(a, 1) + ' × ' + fmtNum(b, 1) + ' ft ' + cut + ' with no concrete.</p>';
+  }
+
+  // 1b. THICKENED EDGE (monolithic slab): /foundation/ and the footing page.
+  // Floor plus a deeper ring; sizes come from the visitor, no design advice.
+  function initEdgeCalculator() {
+    const el = document.getElementById('subcalc-edge');
+    if (!el) return;
+    const q = (id) => el.querySelector('#' + id);
+    const [len, wid, thk, width, depth, side, waste] = ['edge-length', 'edge-width', 'edge-thick', 'edge-edge-width', 'edge-depth', 'edge-side', 'edge-waste'].map(q);
+    bind([len, wid, thk, width, depth, side, waste], guarded(el, () => {
+      const short = Math.min(numOr(len, 10000), numOr(wid, 10000));
+      return [
+        [len, RULES.side('Slab length')], [wid, RULES.side('Slab width')],
+        [thk, Object.assign({}, RULES.slabThick, { label: 'Floor thickness' })],
+        // Both edges together cannot be wider than the slab.
+        [width, { label: 'Edge width', min: 1, max: Math.max(1, short * 6), unit: 'inches' }],
+        [depth, { label: 'Edge depth', min: Math.max(1, numOr(thk, 1)), max: 120, unit: 'inches' }]
+      ];
+    }, () => {
       const l = numOr(len, 0);
       const w = numOr(wid, 0);
       const t = numOr(thk, 0);
-      const isImp = !unit || unit.value === 'imperial';
-
-      let cuft = 0, cuyd = 0, cum = 0;
-      if (isImp) {
-        cuft = l * w * (t / 12);
-        cuyd = cuft / 27;
-        cum = cuft * 0.0283168;
-      } else {
-        cum = l * w * (t / 100);
-        cuft = cum / 0.0283168;
-        cuyd = cuft / 27;
-      }
-
-      if (outCuFt) outCuFt.textContent = cuft.toFixed(2) + ' ft³';
-      if (outCuYd) outCuYd.textContent = cuyd.toFixed(2) + ' yd³';
-      if (outCuM) outCuM.textContent = cum.toFixed(2) + ' m³';
-    }
-    const update = guarded(el, () => [
-      [len, RULES.side('Length')], [wid, RULES.side('Width')], [thk, RULES.anyThick]
-    ], calc);
-
-    [len, wid, thk, unit].forEach(inp => {
-      if (inp) {
-        inp.addEventListener('input', update);
-        inp.addEventListener('change', update);
-      }
-    });
-    update();
+      const f = 1 + numOr(waste, 0) / 100;
+      const floorYd = l * w * t / 12 / 27 * f;
+      const edgeNet = Rules.edgeVolume(l, w, t, numOr(depth, 0), numOr(width, 0), side.value === 'sloped') / 27;
+      const total = floorYd + edgeNet * f;
+      const order = Rules.orderVolume(total);
+      const trucks = Rules.truckLoads(order);
+      const price = sd('readyMixPerYard', 150);
+      setText(q('edge-out-total'), total.toFixed(2) + ' yd³');
+      setText(q('edge-out-order'), 'Suggested order: ' + order.toFixed(2) + ' yd³, about ' + trucks + (trucks === 1 ? ' truckload' : ' truckloads'));
+      setText(q('edge-out-edge'), (edgeNet * f).toFixed(2) + ' yd³');
+      setText(q('edge-out-cost'), 'About ' + money0(edgeNet * f * price) + ' of ready-mix at ' + money0(price) + '/yd³');
+      setText(q('edge-out-floor'), floorYd.toFixed(2) + ' yd³');
+      setText(q('edge-out-bags'), ceilCount(total * 27 / sd('bagYields', { '80': 0.60 })['80']).toLocaleString('en-US') + ' bags');
+    }));
   }
 
   // 2. BAGS CALCULATOR

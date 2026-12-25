@@ -83,7 +83,7 @@ $fmt = function ($n, $dec = 2) {
           <button type="button" class="preset-btn" data-preset="shed" aria-pressed="false">Shed Pad (10x10)</button>
           <button type="button" class="preset-btn" data-preset="foundation" aria-pressed="false">Foundation floor (30x40)</button>
         </div>
-        <p id="calc-foundation-note" class="calc-field-note"<?php echo $start_preset === 'foundation' ? '' : ' hidden'; ?>>This prices a flat rectangular floor slab. <strong>Footings and thickened edges are not included.</strong> Add them with the <a href="<?php echo esc_url(home_url('/concrete-footing-calculator/')); ?>">footing calculator</a><?php if (!is_page('foundation')) : ?>, or see <a href="<?php echo esc_url(home_url('/foundation/')); ?>">monolithic foundation costs</a><?php endif; ?>.</p>
+        <p id="calc-foundation-note" class="calc-field-note"<?php echo $start_preset === 'foundation' ? '' : ' hidden'; ?>>This prices a flat rectangular floor slab. <strong>Footings and thickened edges are not included.</strong> <?php if (is_page('foundation')) : ?>Get the edge concrete from the <a href="#thickened-edge">thickened edge calculator</a> below<?php else : ?>Add them with the <a href="<?php echo esc_url(home_url('/concrete-footing-calculator/')); ?>">footing calculator</a>, or see <a href="<?php echo esc_url(home_url('/foundation/')); ?>">monolithic foundation costs</a><?php endif; ?>.</p>
       </div>
 
       <!-- Regional Price Index -->
