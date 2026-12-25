@@ -100,7 +100,7 @@ ob_start();
 </tbody>
 </table>
 </div>
-<p>Stamped work also takes more crew time. Our calculator uses <?php echo esc_html(Slab_Data::money($sd['labor']['sqft_stamped'], 2)); ?> per sq ft for stamped placing and finishing labor instead of <?php echo esc_html(Slab_Data::money($sd['labor']['sqft_default'], 2)); ?>, so a complex pattern with several colors can land above the matrix range.</p>
+<p>The stamped add-on already covers the extra crew time, on top of the standard <?php echo esc_html(Slab_Data::money($sd['labor']['sqft_default'], 2)); ?> per sq ft of labor. Some crews price it the other way, as one higher labor rate of about <?php echo esc_html(Slab_Data::money($sd['labor']['sqft_stamped'], 2)); ?> per sq ft plus color and materials, so do not add both. A complex pattern with several colors can land above the matrix range.</p>
 
 <h2>Price Per Square Foot by Slab Size</h2>
 <p>Same spec (4 inches, broom finish), different footprints. Watch the per-foot rate fall as the slab gets bigger.</p>

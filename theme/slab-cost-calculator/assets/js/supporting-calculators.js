@@ -19,6 +19,7 @@
 
   // Field rules shared by the tools below (see assets/js/input-checks.js).
   const Check = window.SlabInput;
+  const Rules = window.SlabRules; // assets/js/cost-rules.js
   const RULES = {
     side: (label) => ({ label: label, min: 0.1, max: 10000, unit: 'ft' }),
     area: (label) => ({ label: label, min: 0.1, max: 10000000, unit: 'sq ft' }),
@@ -222,17 +223,8 @@
       // apart, plus an allowance for lap splices and offcuts.
       const cover = sd('edgeCoverIn', 3) / 12;
       const spIn = sp * 12;
-      const fill = (span) => {
-        const usable = span - 2 * cover;
-        if (usable <= 0) return [];
-        const n = Math.floor(usable / sp + 1e-9) + 1;
-        const step = n > 1 ? usable / (n - 1) : 0;
-        const out = [];
-        for (let i = 0; i < n; i++) out.push(cover + i * step);
-        return out;
-      };
-      const xBars = fill(w);
-      const yBars = fill(l);
+      const xBars = Rules.barPositions(w, sp, cover);
+      const yBars = Rules.barPositions(l, sp, cover);
       const totalLinFt = xBars.length * Math.max(0, l - 2 * cover) + yBars.length * Math.max(0, w - 2 * cover);
       const totalWithSplice = totalLinFt * (1 + sd('spliceAllowance', 0.10));
       const pieces = ceilCount(totalWithSplice / bLen);
@@ -505,7 +497,6 @@
     fn();
   }
   function setText(el, text) { if (el) el.textContent = text; }
-  function roundUpStep(x, step) { return Math.ceil(x / step - 1e-9) * step; }
 
   function initYardCalculator() {
     const el = document.getElementById('subcalc-yards');
@@ -515,12 +506,11 @@
     bind(inputs, guarded(el, () => [[inputs[0], RULES.side('Length')], [inputs[1], RULES.side('Width')], [inputs[2], RULES.anyThick]], () => {
       const net = numOr(inputs[0], 0) * numOr(inputs[1], 0) * numOr(inputs[2], 0) / 12 / 27;
       const withWaste = net * (1 + numOr(inputs[3], 0) / 100);
-      const order = roundUpStep(withWaste, sd('orderStepYd', 0.25));
-      const cap = sd('truckCapacityYd', [8, 10]);
+      const order = Rules.orderVolume(withWaste);
       setText(q('yd-out-order'), order.toFixed(2) + ' yd³');
       setText(q('yd-out-waste'), withWaste.toFixed(2) + ' yd³');
       setText(q('yd-out-net'), 'Net: ' + net.toFixed(2) + ' yd³');
-      setText(q('yd-out-trucks'), String(Math.max(order > 0 ? 1 : 0, Math.ceil(order / cap[0] - 1e-9))));
+      setText(q('yd-out-trucks'), String(Rules.truckLoads(order)));
       const min = sd('commonMinYd', [5, 6]);
       setText(q('yd-out-note'), order > 0 && order < min[0] ? 'Under ' + min[0] + ' yd³: many plants add a short-load fee. Compare with bags.' : '');
     }));
@@ -530,25 +520,26 @@
     const el = document.getElementById('subcalc-readymix');
     if (!el) return;
     const q = (id) => el.querySelector('#' + id);
-    const inputs = [q('rm-length'), q('rm-width'), q('rm-thick'), q('rm-psi'), q('rm-waste')];
+    const inputs = [q('rm-length'), q('rm-width'), q('rm-thick'), q('rm-psi'), q('rm-waste'), q('rm-per-load')];
     bind(inputs, guarded(el, () => [
       [inputs[0], RULES.side('Length')], [inputs[1], RULES.side('Width')], [inputs[2], RULES.slabThick], [inputs[4], RULES.waste]
     ], () => {
       const net = numOr(inputs[0], 0) * numOr(inputs[1], 0) * numOr(inputs[2], 0) / 12 / 27;
-      const order = roundUpStep(net * (1 + numOr(inputs[4], 0) / 100), sd('orderStepYd', 0.25));
+      const required = net * (1 + numOr(inputs[4], 0) / 100);
+      const order = Rules.orderVolume(required);
       const prices = sd('psiPrices', {});
       const price = prices[inputs[3].value] || [135, 160];
-      const fee = sd('deliveryFee', 120);
+      const trucks = Rules.truckLoads(order);
+      const perLoad = !!(inputs[5] && inputs[5].checked);
+      const fee = sd('deliveryFee', 120) * (perLoad ? trucks : 1);
       const min = sd('commonMinYd', [5, 6]);
       const shortFee = (order > 0 && order < min[0]) ? sd('shortLoadFlat', [80, 200]) : [0, 0];
-      const cap = sd('truckCapacityYd', [8, 10]);
-      const trucks = order > 0 ? Math.ceil(order / cap[0] - 1e-9) : 0;
       const lo = order > 0 ? order * price[0] + fee + shortFee[0] : 0;
       const hi = order > 0 ? order * price[1] + fee + shortFee[1] : 0;
       setText(q('rm-out-total'), moneyRange(lo, hi));
-      setText(q('rm-out-total-note'), 'Concrete + ' + money0(fee) + ' delivery' + (shortFee[1] ? ' + short-load fee' : ''));
+      setText(q('rm-out-total-note'), 'Concrete + ' + money0(fee) + ' delivery' + (trucks > 1 ? (perLoad ? ' (' + trucks + ' loads)' : ' (counted once)') : '') + (shortFee[1] ? ' + short-load fee' : ''));
       setText(q('rm-out-yards'), order.toFixed(2) + ' yd³');
-      setText(q('rm-out-trucks'), trucks + (trucks === 1 ? ' truck' : ' trucks'));
+      setText(q('rm-out-trucks'), 'From ' + required.toFixed(2) + ' yd³ with waste, ' + trucks + (trucks === 1 ? ' truck' : ' trucks'));
       setText(q('rm-out-price'), moneyRange(price[0], price[1]));
       setText(q('rm-out-note'), shortFee[1] ? 'Below the usual ' + min[0] + '–' + min[1] + ' yd³ minimum: a short-load fee of ' + moneyRange(shortFee[0], shortFee[1]) + ' is included.' : '');
     }));
@@ -593,7 +584,7 @@
       const extraYd = (orderFt3 - netFt3) / 27;
       const yields = sd('bagYields', { '80': 0.60 });
       setText(q('wst-out-order'), (orderFt3 / 27).toFixed(2) + ' yd³');
-      setText(q('wst-out-net'), 'Net: ' + (netFt3 / 27).toFixed(2) + ' yd³');
+      setText(q('wst-out-net'), 'Net: ' + (netFt3 / 27).toFixed(2) + ' yd³. Order ' + Rules.orderVolume(orderFt3 / 27).toFixed(2) + ' yd³ of ready-mix');
       setText(q('wst-out-extra'), extraYd.toFixed(2) + ' yd³');
       setText(q('wst-out-extra-cost'), 'Costs about ' + money0(extraYd * numOr(inputs[4], sd('readyMixPerYard', 150))));
       setText(q('wst-out-bags'), ceilCount(orderFt3 / yields['80']) + ' bags');
@@ -677,15 +668,14 @@
     const orderFt3 = netYd * 27 * (1 + wastePct() / 100);
     const bags = netYd > 0 ? ceilCount(orderFt3 / o.bagYield) : 0;
     const bagCost = bags * o.bagPrice + (bags > 0 ? o.mixer : 0);
-    const order = roundUpStep(orderFt3 / 27, sd('orderStepYd', 0.25));
+    const order = Rules.orderVolume(orderFt3 / 27);
     const short = order > 0 && order < o.minYd;
     const truckCost = order > 0 ? order * o.rmPrice + o.fee + (short ? o.shortFee : 0) : 0;
     const perHour = (sd('bagsPerHourMixer', [20, 30])[0] + sd('bagsPerHourMixer', [20, 30])[1]) / 2;
-    const cap = sd('truckCapacityYd', [8, 10])[0];
     return {
       bags: bags, bagCost: bagCost, mixHours: bags / perHour,
       order: order, short: short, truckCost: truckCost,
-      trucks: order > 0 ? Math.ceil(order / cap - 1e-9) : 0,
+      trucks: Rules.truckLoads(order),
       cheaper: bagCost <= truckCost ? 'bags' : 'truck'
     };
   }
@@ -908,17 +898,18 @@
   }
 
   /* Compare 2-3 quotes (Bid Checker v2, /concrete-quote-checker/).
-   * Each quote gets a benchmark for its own scope (same rule as the Bid
-   * Check tab: materials at default prices + standard labor, x region
-   * index; fair up to +overhead/profit, over beyond +30% of that). Missing
-   * items are then priced in at the middle of the fair band so the quotes
-   * compare like for like. */
+   * Each quote is priced by the calculator itself for its own scope, with
+   * the prices and location set there, and graded by the Bid Check tab's own
+   * benchmark (cost-rules.js), so both tools give one quote one verdict.
+   * Missing items are then priced in at the middle of the range (direct cost
+   * + half the markup) so the quotes compare like for like. */
   function initQuoteCompare() {
     const el = document.getElementById('subcalc-quotecompare');
     if (!el) return;
     const q = (id) => el.querySelector('#' + id);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const OP = sd('overheadProfit', 0.25);
+    const FINISH_NAMES = { broom: 'broom', trowel: 'smooth trowel', exposed: 'exposed aggregate', stamped: 'stamped' };
     const LABELS = { base: 'excavation & gravel', vapor: 'vapor barrier', demo: 'old slab removal', pump: 'pump', permit: 'permit', rebar: 'rebar', mesh: 'wire mesh' };
     const cards = Array.from(el.querySelectorAll('.qc-quote'));
 
@@ -932,42 +923,21 @@
       return { name: name, total: parseFloat(card.querySelector('.qc-total').value), finish: card.querySelector('.qc-finish').value, inc: inc };
     }
 
-    function itemCosts(l, w, t) {
-      const idx = (window.SlabCalculatorRegion && window.SlabCalculatorRegion.index) || 1;
-      const area = l * w;
-      const orderYd = area * t / 12 / 27 * (1 + wastePct() / 100);
-      const gravelYd = area * sd('gravelDepthIn', 4) / 12 / 27 * sd('gravelCompaction', 1.15);
+    // The calculator's result for one slab with exactly this scope.
+    function priceScope(size, finish, inc) {
+      return window.SlabCalculatorEngine.estimateFor({
+        lengthFt: size[0], widthFt: size[1], thicknessIn: size[2], quantity: 1,
+        enableSitePrep: !!inc.base,
+        enableVaporBarrier: !!inc.vapor,
+        enableDemoRemoval: !!inc.demo,
+        enablePumpRental: !!inc.pump,
+        reinforcementType: inc.rebar ? 'rebar' : (inc.mesh ? 'mesh' : 'none'),
+        finishType: finish
+      });
+    }
+    function benchmark(size, finish, inc) {
       const permit = sd('permitFlatwork', [50, 350]);
-      return {
-        idx: idx,
-        area: area,
-        core: orderYd * sd('readyMixPerYard', 150) * idx + sd('deliveryFee', 120) + 2 * (l + w) * sd('forms', 2.2),
-        labor: { normal: area * sd('laborPerSqFt', 5) * idx, stamped: area * sd('laborStamped', 10) * idx },
-        finish: sd('finish', { broom: 0.75 }),
-        base: area * sd('excavation', 1.5) * idx + gravelYd * sd('gravelPerYard', 45),
-        vapor: area * sd('vapor', 0.35),
-        rebar: area * sd('rebar', 1.25),
-        mesh: area * sd('mesh', 0.5),
-        demo: area * sd('demo', 3.5),
-        pump: sd('pump', 650),
-        permit: (permit[0] + permit[1]) / 2
-      };
-    }
-
-    function benchmark(c, quote) {
-      const stamped = quote.finish === 'stamped';
-      const labor = stamped ? c.labor.stamped : c.labor.normal;
-      let direct = c.core + labor + c.area * (c.finish[quote.finish] || 0);
-      ['base', 'vapor', 'rebar', 'mesh', 'demo', 'pump', 'permit'].forEach(k => { if (quote.inc[k]) direct += c[k]; });
-      return { direct: direct, materials: direct - labor, high: direct * (1 + OP), over: direct * (1 + OP) * 1.3 };
-    }
-
-    function tier(price, b) {
-      if (price < b.materials) return ['Below material cost', 'tier-low'];
-      if (price <= b.direct) return ['Great deal', 'tier-great'];
-      if (price <= b.high) return ['Fair', 'tier-fair'];
-      if (price <= b.over) return ['Premium', 'tier-premium'];
-      return ['Overpriced', 'tier-over'];
+      return Rules.bidBenchmark(priceScope(size, finish, inc), inc.permit ? (permit[0] + permit[1]) / 2 : 0);
     }
 
     function calc() {
@@ -975,9 +945,9 @@
       const w = numOr(q('qc-width'), 0);
       const t = numOr(q('qc-thick'), 0);
       const region = window.SlabCalculatorRegion;
-      setText(q('qc-region'), region && region.index !== 1
-        ? 'Prices adjusted for ' + region.name + ' (index ' + region.index.toFixed(2) + '), from the calculator above.'
-        : 'Prices: U.S. national average. Pick your state in the calculator above to adjust labor and concrete.');
+      setText(q('qc-region'), 'Uses the prices in the calculator above: '
+        + (region && region.index !== 1 ? region.name + ' rates (index ' + region.index.toFixed(2) + ')' : 'U.S. national average rates')
+        + ', plus any price you change there. Pick your state there first.');
       const quotes = cards.map(readQuote).filter(x => x.total > 0);
       const box = q('qc-result');
       if (!box) return;
@@ -992,38 +962,43 @@
         box.innerHTML = '<p class="calc-field-note">Enter at least two quote totals and tick what each one includes.</p>';
         return;
       }
-      const c = itemCosts(l, w, t);
+      const size = [l, w, t];
+      const bad = priceScope(size, quotes[0].finish, quotes[0].inc).issues.find(it => !it.warning);
+      if (bad) {
+        box.innerHTML = '<p class="calc-field-note">Fix this field in the calculator above first. ' + esc(bad.message) + '</p>';
+        return;
+      }
       // The most complete scope across the quotes: every item any of them includes.
       const union = {};
       quotes.forEach(x => Object.keys(x.inc).forEach(k => { if (x.inc[k]) union[k] = true; }));
       if (union.rebar) delete union.mesh; // rebar covers the mesh line
       const rows = quotes.map(x => {
-        const b = benchmark(c, x);
-        const missing = Object.keys(union).filter(k => !x.inc[k] && !(k === 'mesh' && x.inc.rebar));
-        let add = 0;
-        missing.forEach(k => {
-          const cost = (k === 'rebar' && x.inc.mesh) ? c.rebar - c.mesh : c[k];
-          add += cost * (1 + OP / 2);
-        });
-        return { q: x, b: b, tier: tier(x.total, b), missing: missing, adjusted: x.total + add };
+        const b = benchmark(size, x.finish, x.inc);
+        const missing = Object.keys(union).filter(k => !x.inc[k]);
+        const add = (benchmark(size, x.finish, union).direct - b.direct) * (1 + OP / 2);
+        return { q: x, b: b, tier: Rules.gradeBid(x.total, b), missing: missing, adjusted: x.total + add };
       });
-      const fairRows = rows.filter(r => r.tier[1] !== 'tier-low');
-      const best = (fairRows.length ? fairRows : rows).reduce((a, r) => (r.adjusted < a.adjusted ? r : a));
-      let html = '<div class="table-responsive"><table class="data-table"><thead><tr><th>Quote</th><th>Price</th><th>Fair range for its scope</th><th>Verdict</th><th>Not included</th><th>Like-for-like price</th></tr></thead><tbody>';
+      // A stamped and a broom slab are different products: no best value then.
+      const finishes = rows.map(r => r.q.finish).filter((f, i, all) => all.indexOf(f) === i);
+      const usable = rows.filter(r => r.tier.key !== 'low');
+      const best = finishes.length > 1 ? null : (usable.length ? usable : rows).reduce((a, r) => (r.adjusted < a.adjusted ? r : a));
+      let html = '<div class="table-responsive"><table class="data-table"><thead><tr><th>Quote</th><th>Price</th><th>Our estimate for its scope</th><th>Verdict</th><th>Not included</th><th>Like-for-like price</th></tr></thead><tbody>';
       rows.forEach(r => {
         html += '<tr><td><strong>' + esc(r.q.name) + '</strong></td>'
-          + '<td>' + money0(r.q.total) + '<br><span class="table-sub">$' + (r.q.total / c.area).toFixed(2) + '/sq ft</span></td>'
+          + '<td>' + money0(r.q.total) + '<br><span class="table-sub">$' + (r.q.total / (l * w)).toFixed(2) + '/sq ft</span></td>'
           + '<td>' + moneyRange(r.b.direct, r.b.high) + '</td>'
-          + '<td><span class="bid-grade ' + r.tier[1] + '" style="display:inline-flex"><span class="bid-grade-dot"></span>' + esc(r.tier[0]) + '</span></td>'
+          + '<td><span class="bid-grade ' + r.tier.cls + '" style="display:inline-flex"><span class="bid-grade-dot"></span>' + esc(r.tier.label) + '</span></td>'
           + '<td>' + (r.missing.length ? esc(r.missing.map(k => LABELS[k]).join(', ')) : 'Nothing') + '</td>'
           + '<td' + (r === best ? ' class="qc-best"' : '') + '>' + money0(r.adjusted) + (r === best ? ' ✓' : '') + '</td></tr>';
       });
       html += '</tbody></table></div>';
-      const lowQuote = rows.find(r => r.tier[1] === 'tier-low');
-      html += '<p class="calc-field-note">"Like-for-like" adds what each quote leaves out of the most complete one, priced at the middle of a fair bid, so the quotes compare on the same scope. '
-        + '<strong>' + esc(best.q.name) + '</strong> is the best value on that basis' + (best.missing.length ? ' once its missing items are added' : '') + '.'
-        + (lowQuote ? ' ' + esc(lowQuote.q.name) + ' is below the cost of materials for its scope: ask what is left out before you sign.' : '')
-        + '</p>';
+      const lowQuote = rows.find(r => r.tier.key === 'low');
+      html += '<p class="calc-field-note">"Like-for-like" adds what each quote leaves out of the most complete one, at our estimate plus half the usual markup. '
+        + (best
+          ? '<strong>' + esc(best.q.name) + '</strong> is the lowest on that basis' + (best.missing.length ? ' once its missing items are added' : '') + '.'
+          : '<strong>These quotes have different finishes</strong> (' + esc(finishes.map(f => FINISH_NAMES[f]).join(', ')) + '), so they are not for the same work. Ask for prices with the same finish to compare them.')
+        + (lowQuote ? ' ' + esc(lowQuote.q.name) + ' is below the non-labor costs of its scope: ask what is left out before you sign.' : '')
+        + ' Our estimates are modelled, not a survey of local bids, and leave out contingency.</p>';
       box.innerHTML = html;
     }
 

@@ -165,7 +165,7 @@ return [
         ],
         [
             'q' => 'How many yards of concrete is a 12x12 slab?',
-            'a' => 'A 12x12 slab 4 inches thick is ' . number_format($e['net_yd'], 2) . ' cubic yards. Order ' . number_format($e['order_yd'], 2) . ' yd³ with ' . $waste . '% waste. At 5 inches order ' . number_format($c5['est']['order_yd'], 2) . ' yd³, and at 6 inches ' . number_format($e6['order_yd'], 2) . ' yd³.',
+            'a' => 'A 12x12 slab 4 inches thick is ' . number_format($e['net_yd'], 2) . ' cubic yards, or ' . number_format($e['order_yd'], 2) . ' yd³ with ' . $waste . '% waste, so order ' . number_format(Slab_Data::order_step($e['order_yd']), 2) . ' yd³ of ready-mix. At 5 inches order ' . number_format(Slab_Data::order_step($c5['est']['order_yd']), 2) . ' yd³, and at 6 inches ' . number_format(Slab_Data::order_step($e6['order_yd']), 2) . ' yd³.',
         ],
         [
             'q' => 'Is ready-mix or bagged concrete cheaper for a 12x12 slab?',

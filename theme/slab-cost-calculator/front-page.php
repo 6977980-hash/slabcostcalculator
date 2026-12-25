@@ -208,7 +208,7 @@ $f = $sd['finish'];
           Finishing determines appearance and slip resistance:
         </p>
         <ul>
-          <li><strong>Broom Finish:</strong> Standard textured exterior finish for walkways and driveways (included in standard labor or +<?php echo esc_html(Slab_Data::money_range($f['broom']['range'], 2, '–')); ?>/sq ft).</li>
+          <li><strong>Broom Finish:</strong> Standard textured exterior finish for walkways and driveways (+<?php echo esc_html(Slab_Data::money_range($f['broom']['range'], 2, '–')); ?>/sq ft on top of placing and basic floating; some crews include it in their labor price).</li>
           <li><strong>Smooth Hard Trowel:</strong> Polished interior finish for workshops and garages (+<?php echo esc_html(Slab_Data::money_range($f['trowel']['range'], 2, '–')); ?>/sq ft).</li>
           <li><strong>Exposed Aggregate:</strong> Decorative stone surface (+<?php echo esc_html(Slab_Data::money_range($f['exposed']['range'], 2, '–')); ?>/sq ft).</li>
           <li><strong>Stamped &amp; Stained Concrete:</strong> Patterned brick/slate textures (+<?php echo esc_html(Slab_Data::money_range($f['stamped']['range'], 2, '–')); ?>/sq ft).</li>

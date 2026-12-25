@@ -3,11 +3,12 @@
  * CONCRETE QUOTE CHECKER (/concrete-quote-checker/)
  *
  * Figures for the quote checker page and its FAQ schema. The grading rule
- * is the Bid Check tab's (assets/js/calculator-tools.js, bidBenchmark()):
- *   benchmark = materials at the calculator's default prices + labor at the
- *               standard $/sq ft rate (U.S. average), no overhead or profit
- *   fair high = benchmark x (1 + overhead_profit)
- *   over line = fair high x 1.30
+ * is the Bid Check tab's (assets/js/cost-rules.js, bidBenchmark()):
+ *   direct cost = non-labor lines at the calculator's default prices + labor
+ *                 at the standard $/sq ft rate (U.S. average), with no
+ *                 markup or contingency
+ *   high        = direct cost x (1 + overhead_profit)
+ *   over line   = high x 1.30
  * Every number comes from Slab_Data, so the page, the FAQ schema and the
  * tool agree.
  *
@@ -29,29 +30,30 @@ function slab_quote_benchmark($l, $w, $t = 4) {
         'w'         => $w,
         't'         => $t,
         'area'      => $e['area'],
-        'materials' => $fair - $e['labor'],
+        'materials' => round($fair - $e['labor'], 2), // every non-labor line
         'labor'     => $e['labor'],
-        'fair'      => $fair,
-        'high'      => $high,
-        'over'      => $high * 1.30,
+        'fair'      => round($fair, 2),
+        'high'      => round($high, 2),
+        'over'      => round($high * 1.30, 2),
     ];
 }
 
 /** The Bid Check tab's verdict for a quote against a benchmark band. */
 function slab_quote_tier($quote, $b) {
+    $labels = Slab_Data::get('bid_labels');
     if ($quote < $b['materials']) {
-        return 'Below material cost: check the scope';
+        return $labels['low'];
     }
     if ($quote <= $b['fair']) {
-        return 'Great deal / budget-friendly';
+        return $labels['great'];
     }
     if ($quote <= $b['high']) {
-        return 'Fair market price';
+        return $labels['fair'];
     }
     if ($quote <= $b['over']) {
-        return 'Premium / elevated cost';
+        return $labels['premium'];
     }
-    return 'Overpriced / high markup risk';
+    return $labels['over'];
 }
 
 /** Visible FAQ on the page and the FAQPage schema (inc/schema-generator.php). */
@@ -65,7 +67,7 @@ function slab_quote_checker_faqs() {
     return [
         [
             'q' => 'How do I know if a concrete quote is fair?',
-            'a' => sprintf('Compare it with the direct cost of the same job: materials at local prices plus standard labor. A fair residential quote usually sits between that direct cost and about %d%% above it for the contractor\'s overhead and profit. For a 20 x 20 ft, 4-inch slab with forms, a vapor barrier, #4 rebar and a broom finish, that is about %s to %s at U.S. average prices.', $op, $m($b['fair']), $m($b['high'])),
+            'a' => sprintf('Compare it with the direct cost of the same job: materials at local prices plus standard labor. As a rule of thumb, expect a residential quote between that direct cost and about %d%% above it for the contractor\'s overhead and profit. For a 20 x 20 ft, 4-inch slab with forms, a vapor barrier, #4 rebar and a broom finish, we estimate about %s to %s at U.S. average prices. Local bids can fall outside that range for good reasons, so also compare at least two or three quotes.', $op, $m($b['fair']), $m($b['high'])),
         ],
         [
             'q' => 'How much should a contractor charge per square foot for a concrete slab?',
@@ -73,11 +75,11 @@ function slab_quote_checker_faqs() {
         ],
         [
             'q' => 'Why is my concrete quote so high?',
-            'a' => 'Common reasons are hard access that needs a pump or wheelbarrows, a small job that triggers a short-load fee or minimum charge, demolition of an old slab, a thicker slab or stronger mix, a stamped or decorative finish, and a busy season. A quote more than about 30% above the high end of the fair range is worth questioning: ask for an itemized bid and get at least two more quotes.',
+            'a' => 'Common reasons are hard access that needs a pump or wheelbarrows, a small job that triggers a short-load fee or minimum charge, demolition of an old slab, a thicker slab or stronger mix, a stamped or decorative finish, and a busy season. A quote more than about 30% above the high end of our range is worth questioning: ask for an itemized bid and get at least two more quotes.',
         ],
         [
             'q' => 'Is a very low concrete quote a red flag?',
-            'a' => 'It can be. If a quote is less than the materials alone would cost, something is usually missing: the gravel base, rebar or mesh, forms, finishing, cleanup, or the permit. Get the scope in writing and check the contractor\'s license, insurance and references before you pay a deposit.',
+            'a' => 'It can be. If a quote is less than the concrete, steel, base, forms, finish and delivery would cost without any labor, something is usually missing: the gravel base, rebar or mesh, forms, finishing, cleanup, or the permit. Get the scope in writing and check the contractor\'s license, insurance and references before you pay a deposit.',
         ],
         [
             'q' => 'What should a concrete slab quote include?',

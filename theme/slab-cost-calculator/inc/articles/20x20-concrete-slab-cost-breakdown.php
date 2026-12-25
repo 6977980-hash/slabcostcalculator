@@ -152,7 +152,7 @@ return [
         ],
         [
             'q' => 'How many yards of concrete do I need for a 20x20 slab?',
-            'a' => 'At 4 inches a 20x20 slab is ' . number_format($p['net_yd'], 2) . ' cubic yards, so order ' . number_format($p['order_yd'], 2) . ' yd³ with ' . $waste . '% waste. At 5 inches order ' . number_format($g['order_yd'], 2) . ' yd³, and at 6 inches ' . number_format($c6['est']['order_yd'], 2) . ' yd³.',
+            'a' => 'At 4 inches a 20x20 slab is ' . number_format($p['net_yd'], 2) . ' cubic yards, or ' . number_format($p['order_yd'], 2) . ' yd³ with ' . $waste . '% waste, so order ' . number_format(Slab_Data::order_step($p['order_yd']), 2) . ' yd³ of ready-mix. At 5 inches order ' . number_format(Slab_Data::order_step($g['order_yd']), 2) . ' yd³, and at 6 inches ' . number_format(Slab_Data::order_step($c6['est']['order_yd']), 2) . ' yd³.',
         ],
         [
             'q' => 'How thick should a 20x20 garage slab be?',

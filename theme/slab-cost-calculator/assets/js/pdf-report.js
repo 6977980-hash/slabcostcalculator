@@ -264,7 +264,7 @@
       ['Project Type / Preset', r.meta.presetName || 'Custom Project (manually specified dimensions)']
     ];
     if (r.meta.region && r.meta.region.index !== 1) {
-      metaRows.push(['Regional Cost Index', `${r.meta.region.name} (x${r.meta.region.index.toFixed(2)} on ready-mix, excavation & labor)`]);
+      metaRows.push(['Regional Cost Index', `${r.meta.region.name} (x${r.meta.region.index.toFixed(2)} on ready-mix, excavation & labor)${(r.meta.region.kept || []).length ? `; your own prices kept for: ${r.meta.region.kept.join(', ')}` : ''}`]);
     }
     kvTable(ctx, metaRows);
 
@@ -290,7 +290,7 @@
     doc.setFontSize(9);
     doc.setTextColor.apply(doc, COLOR.grayText);
     doc.text(
-      `${num(r.dimensions.areaSqFt, 0)} sq ft total area  •  ${num(r.dimensions.orderCubicYds, 2)} cu yd order volume`,
+      `${num(r.dimensions.areaSqFt, 0)} sq ft total area  •  ${num(r.dimensions.orderCubicYds, 2)} cu yd of concrete with waste`,
       MARGIN.left + 16, ctx.y + 98
     );
 
@@ -365,6 +365,9 @@
     if (det.finishing.type === 'custom') {
       finRows.push(['Custom Finish Rate', `${money(det.finishing.rate)} / sq ft`]);
     }
+    if (det.finishing.includedInLabor) {
+      finRows.push(['Finish Cost', 'Included in the labor price']);
+    }
     kvTable(ctx, finRows);
 
     subHeading(ctx, 'Labor');
@@ -380,11 +383,16 @@
     kvTable(ctx, laborRows);
 
     subHeading(ctx, 'Delivery / Equipment');
-    kvTable(ctx, [
-      ['Delivery / Short-Load Charge', det.delivery.enabled ? money(det.delivery.cost) : 'Not Included'],
+    const del = det.delivery;
+    kvTable(ctx, (del.enabled && del.perLoad ? [
+      ['Delivery Charge', `${money(del.rate)} per load, ${del.loads} ${del.loads === 1 ? 'load' : 'loads'} at ${num(del.capacityYd, 2)} cu yd per truck`],
+      ['Short-Load Fee', del.shortLoadCost > 0 ? money(del.shortLoadCost) : 'Not Included']
+    ] : [
+      ['Delivery / Short-Load Charge', del.enabled ? `${money(del.cost)} for the whole project` : 'Not Included']
+    ]).concat([
       ['Concrete Pump Charge', det.pump.enabled ? money(det.pump.cost) : 'Not Included'],
       ['Equipment Rental Charge', det.equipment.enabled ? money(det.equipment.cost) : 'Not Included']
-    ]);
+    ]));
 
     subHeading(ctx, 'Demolition');
     kvTable(ctx, [
@@ -438,7 +446,7 @@
       imp ? `${num(d.wasteCubicYds, 4)} cu yd waste` : `${num(d.wasteCubicM, 4)} cu m waste`
     );
 
-    calcStep(ctx, 'Order Quantity (net + waste)',
+    calcStep(ctx, 'Concrete Needed (net + waste)',
       imp ? `${num(d.netCubicYds, 4)} + ${num(d.wasteCubicYds, 4)}` : `${num(d.netCubicM, 4)} + ${num(d.wasteCubicM, 4)}`,
       imp ? `${num(d.orderCubicYds, 4)} cu yd` : `${num(d.orderCubicM, 4)} cu m  (${num(d.orderCubicYds, 4)} cu yd reference)`
     );
@@ -465,7 +473,7 @@
       ['Net Volume', imp ? `${num(r.dimensions.netCubicYds, 4)} cu yd` : `${num(r.dimensions.netCubicM, 4)} cu m`],
       ['Waste Percentage', pct(r.dimensions.wastePercent)],
       ['Waste Quantity', imp ? `${num(r.dimensions.wasteCubicYds, 4)} cu yd` : `${num(r.dimensions.wasteCubicM, 4)} cu m`],
-      ['Order Quantity', imp ? `${num(r.dimensions.orderCubicYds, 4)} cu yd` : `${num(r.dimensions.orderCubicM, 4)} cu m`],
+      ['Concrete Needed (net + waste)', imp ? `${num(r.dimensions.orderCubicYds, 4)} cu yd` : `${num(r.dimensions.orderCubicM, 4)} cu m`],
       ['Bag Equivalent (if using bagged mix)', `${r.bags.totalBags} bags of ${r.bags.bagSize} lb`],
       ['Selected Material Source', c.materialType === 'readymix' ? 'Ready-Mix (Delivered)' : 'Bagged Concrete'],
       ['Unit Rate', `${money(c.unitRate)} / ${asciiUnit(c.unit)}`],
@@ -539,7 +547,7 @@
       ['Selected Finish', det.finishing.label],
       ['Area', `${num(det.finishing.areaSqFt, 0)} sq ft`],
       ['Rate', `${money(det.finishing.rate)} / sq ft`],
-      ['Total Cost', money(det.finishing.cost)]
+      ['Total Cost', det.finishing.includedInLabor ? 'Included in the labor price' : money(det.finishing.cost)]
     ]);
   }
 
@@ -676,7 +684,9 @@
       kvTable(ctx, [
         ['Net Concrete Volume', r.isImperial ? `${num(d.netCubicYds, 4)} cu yd` : `${num(d.netCubicM, 4)} cu m`],
         ['Waste Percentage', pct(d.wastePercent)],
-        ['Order Volume', r.isImperial ? `${num(d.orderCubicYds, 4)} cu yd` : `${num(d.orderCubicM, 4)} cu m`],
+        ['Concrete Needed (priced volume)', r.isImperial ? `${num(d.orderCubicYds, 4)} cu yd` : `${num(d.orderCubicM, 4)} cu m`],
+        ['Suggested Order (plant step)', `${num(d.suggestedOrderYds, 2)} cu yd${r.isImperial ? '' : ` (${num(d.suggestedOrderM, 2)} cu m)`}`],
+        ['Truckloads', `${r.detail.delivery.loads} at ${num(r.detail.delivery.capacityYd, 2)} cu yd per truck`],
         ['Price', `${money(c.unitRate)} / ${asciiUnit(c.unit)}`],
         ['Estimated Concrete Material Cost', money(c.cost)]
       ]);
@@ -707,7 +717,7 @@
       ['Thickness Conversion', r.isImperial ? 'Thickness (ft) = Thickness (in) ÷ 12' : 'Thickness (m) = Thickness (cm) ÷ 100'],
       ['Concrete Volume', 'Volume = Area × Thickness'],
       ['Cubic Yard Conversion', 'Cubic Yards = Cubic Feet ÷ 27'],
-      ['Waste-Adjusted Quantity', 'Order Quantity = Net Quantity × (1 + Waste %)'],
+      ['Waste-Adjusted Quantity', 'Concrete Needed = Net Quantity × (1 + Waste %)'],
       ['Component Cost', 'Component Cost = Quantity × Unit Rate  (or a flat/override amount where the calculator uses one)']
     ];
 
@@ -864,7 +874,7 @@
     kvTable(ctx, [
       ['Total Area', `${num(d.areaSqFt, 0)} sq ft  (${num(d.areaSqM, 2)} sq m)`],
       ['Total Concrete Volume (net)', r.isImperial ? `${num(d.netCubicYds, 2)} cu yd` : `${num(d.netCubicM, 2)} cu m`],
-      ['Order Quantity (with waste)', r.isImperial ? `${num(d.orderCubicYds, 2)} cu yd` : `${num(d.orderCubicM, 2)} cu m`],
+      ['Concrete Needed (with waste)', r.isImperial ? `${num(d.orderCubicYds, 2)} cu yd` : `${num(d.orderCubicM, 2)} cu m`],
       ['Cost per Sq Ft', money(r.unitCosts.costPerSqFt)],
       ['Cost per sq m', money(r.unitCosts.costPerSqM)],
       ['Material Subtotal', money(r.categoryTotals.material)],

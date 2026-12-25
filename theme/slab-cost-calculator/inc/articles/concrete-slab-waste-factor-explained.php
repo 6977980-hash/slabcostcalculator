@@ -162,7 +162,7 @@ return [
         ],
         [
             'q' => 'How much concrete should I order for a 20x20 slab?',
-            'a' => 'A 20x20 slab at 4 inches is ' . number_format($net, 2) . ' cubic yards exactly. With ' . $waste . '% waste, order ' . number_format($e['order_yd'], 2) . ' yd³, rounded up to the next quarter or half yard your supplier sells.',
+            'a' => 'A 20x20 slab at 4 inches is ' . number_format($net, 2) . ' cubic yards exactly. With ' . $waste . '% waste you need ' . number_format($e['order_yd'], 2) . ' yd³, so order ' . number_format(Slab_Data::order_step($e['order_yd']), 2) . ' yd³, the next quarter yard.',
         ],
         [
             'q' => 'Is ' . $wr[0] . '% waste enough for concrete?',
@@ -174,7 +174,7 @@ return [
         ],
         [
             'q' => 'How much extra concrete is ' . $waste . '% on a 24x24 garage slab?',
-            'a' => 'A 24x24 slab at 5 inches is ' . number_format($e24['net_yd'], 2) . ' cubic yards exactly. Adding ' . $waste . '% brings the order to ' . number_format($e24['order_yd'], 2) . ' yd³, and the extra costs about ' . $m(($e24['order_yd'] - $e24['net_yd']) * $rm) . ' at ' . Slab_Data::money($rm) . ' per yard.',
+            'a' => 'A 24x24 slab at 5 inches is ' . number_format($e24['net_yd'], 2) . ' cubic yards exactly. Adding ' . $waste . '% brings it to ' . number_format($e24['order_yd'], 2) . ' yd³, and the extra costs about ' . $m(($e24['order_yd'] - $e24['net_yd']) * $rm) . ' at ' . Slab_Data::money($rm) . ' per yard.',
         ],
     ],
 ];

@@ -13,7 +13,7 @@ $sd = Slab_Data::all();
 $waste = $sd['concrete']['waste_pct'];
 $e = Slab_Data::estimate(20, 20, 4);
 $step = $sd['delivery']['order_step_yd'][0];
-$order = ceil($e['order_yd'] / $step - 1e-9) * $step;
+$order = Slab_Data::order_step($e['order_yd']);
 ?>
 <div id="subcalc-yards" class="subcalc-card" style="border: 2px solid var(--primary-600);">
   <h2 style="font-size: 1.25rem; margin-top: 0; border: none;">Cubic Yards to Order</h2>
@@ -41,7 +41,7 @@ $order = ceil($e['order_yd'] / $step - 1e-9) * $step;
   </div>
   <div class="quantities-grid" style="margin-top: 1.25rem;">
     <div class="quantity-card" style="background: var(--primary-50); border-color: var(--primary-200);">
-      <div class="quantity-card-label">Order This Much</div>
+      <div class="quantity-card-label">Suggested Order</div>
       <div id="yd-out-order" class="quantity-card-value" style="color: var(--primary-800);"><?php echo esc_html(number_format($order, 2)); ?> yd³</div>
       <div class="quantity-card-note">Rounded up to the next <?php echo esc_html(Slab_Data::num($step)); ?> yd</div>
     </div>
@@ -52,7 +52,7 @@ $order = ceil($e['order_yd'] / $step - 1e-9) * $step;
     </div>
     <div class="quantity-card">
       <div class="quantity-card-label">Truckloads</div>
-      <div id="yd-out-trucks" class="quantity-card-value"><?php echo (int) ceil($order / $sd['delivery']['truck_capacity_yd'][0] - 1e-9); ?></div>
+      <div id="yd-out-trucks" class="quantity-card-value"><?php echo (int) Slab_Data::truck_loads($order); ?></div>
       <div class="quantity-card-note">At about <?php echo esc_html(Slab_Data::range($sd['delivery']['truck_capacity_yd'], '–')); ?> yd³ per truck</div>
     </div>
   </div>

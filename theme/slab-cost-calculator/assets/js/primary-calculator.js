@@ -37,6 +37,8 @@
 
   // Shared number-field rules and messages (assets/js/input-checks.js).
   const Check = window.SlabInput;
+  // Order step, truckloads and delivery rules (assets/js/cost-rules.js).
+  const Rules = window.SlabRules;
 
   // Limits the calculator accepts. Thickness, quantity, markup and
   // contingency are the limits the form has always stated; the 1,000 ft side
@@ -47,6 +49,8 @@
     quantity: [1, 100],
     gravelDepthIn: [0, 120],
     laborHours: [0, 100000],
+    truckCapacityYd: [1, 20],
+    plantMinYd: [0, 20],
     markupPercent: 100,
     contingencyPercent: 50
   };
@@ -99,6 +103,7 @@
     // Finish
     finishType: 'broom', // 'none', 'broom', 'trowel', 'exposed', 'stamped', 'custom'
     finishCostPerSqFt: FINISH_RATES.broom,
+    finishInLabor: false, // the labor price below already covers the finish
 
     // Labor
     laborMode: 'sqft', // 'diy', 'sqft', 'hourly', 'flat'
@@ -111,7 +116,11 @@
 
     // Delivery & Equipment
     enableDeliveryFee: true,
-    deliveryFee: sd('deliveryFee', 120.00),
+    deliveryFee: sd('deliveryFee', 120.00), // whole project, unless deliveryPerLoad
+    deliveryPerLoad: false,
+    truckCapacityYd: sd('truckCapacityYd', [8, 10])[0],
+    shortLoadFee: (sd('shortLoadFlat', [80, 200])[0] + sd('shortLoadFlat', [80, 200])[1]) / 2,
+    plantMinYd: sd('commonMinYd', [5, 6])[0],
     enablePumpRental: false,
     pumpCost: sd('pump', 650.00),
     enableEquipmentRental: false,
@@ -244,6 +253,7 @@
       // Finish
       selectFinish: root.querySelector('#calc-finish-type'),
       inputFinishCost: root.querySelector('#calc-finish-cost'),
+      chkFinishInLabor: root.querySelector('#chk-finish-in-labor'),
 
       // Labor
       selectLaborMode: root.querySelector('#calc-labor-mode'),
@@ -258,6 +268,13 @@
       // Delivery & Equipment
       chkDelivery: root.querySelector('#chk-delivery-fee'),
       inputDeliveryFee: root.querySelector('#calc-delivery-amount'),
+      deliveryBasis: root.querySelector('#calc-delivery-basis'),
+      truckNote: root.querySelector('#calc-truck-note'),
+      chkPerLoad: root.querySelector('#chk-delivery-per-load'),
+      rowPerLoad: root.querySelector('#row-delivery-per-load'),
+      inputTruckCapacity: root.querySelector('#calc-truck-capacity'),
+      inputShortLoadFee: root.querySelector('#calc-short-load-fee'),
+      inputPlantMin: root.querySelector('#calc-plant-minimum'),
       chkPump: root.querySelector('#chk-pump-rental'),
       inputPumpCost: root.querySelector('#calc-pump-amount'),
       chkEquipment: root.querySelector('#chk-equipment-rental'),
@@ -273,6 +290,8 @@
       outCostPerSqM: root.querySelector('#out-cost-per-sqm'),
       outNetCubicYards: root.querySelector('#out-net-yards'),
       outWasteCubicYards: root.querySelector('#out-waste-yards'),
+      outOrderYards: root.querySelector('#out-order-yards'),
+      outPricingNote: root.querySelector('#out-pricing-note'),
       outNetCubicMeters: root.querySelector('#out-net-meters'),
       outTotalBags: root.querySelector('#out-total-bags'),
       outBagNote: root.querySelector('#out-bag-note'),
@@ -357,6 +376,14 @@
         state.laborMode = this.value;
         syncConditionalRows();
         recalculate();
+      });
+    }
+
+    // Per-load delivery fields
+    if (dom.chkPerLoad) {
+      dom.chkPerLoad.addEventListener('change', function () {
+        state.deliveryPerLoad = this.checked;
+        syncConditionalRows();
       });
     }
 
@@ -506,6 +533,7 @@
     // Finish
     if (dom.selectFinish) state.finishType = dom.selectFinish.value;
     if (dom.inputFinishCost) state.finishCostPerSqFt = readNum(dom.inputFinishCost);
+    if (dom.chkFinishInLabor) state.finishInLabor = dom.chkFinishInLabor.checked;
 
     // Labor
     if (dom.selectLaborMode) state.laborMode = dom.selectLaborMode.value;
@@ -517,6 +545,10 @@
     // Delivery / Equip
     if (dom.chkDelivery) state.enableDeliveryFee = dom.chkDelivery.checked;
     if (dom.inputDeliveryFee) state.deliveryFee = readNum(dom.inputDeliveryFee);
+    if (dom.chkPerLoad) state.deliveryPerLoad = dom.chkPerLoad.checked;
+    if (dom.inputTruckCapacity) state.truckCapacityYd = readNum(dom.inputTruckCapacity);
+    if (dom.inputShortLoadFee) state.shortLoadFee = readNum(dom.inputShortLoadFee);
+    if (dom.inputPlantMin) state.plantMinYd = readNum(dom.inputPlantMin);
     if (dom.chkPump) state.enablePumpRental = dom.chkPump.checked;
     if (dom.inputPumpCost) state.pumpCost = readNum(dom.inputPumpCost);
     if (dom.chkEquipment) state.enableEquipmentRental = dom.chkEquipment.checked;
@@ -585,6 +617,7 @@
     set(dom.inputReinforceCost, state.customReinforceCost);
     set(dom.selectFinish, state.finishType);
     set(dom.inputFinishCost, state.finishCostPerSqFt.toFixed(2));
+    check(dom.chkFinishInLabor, state.finishInLabor);
     set(dom.selectLaborMode, state.laborMode);
     set(dom.inputLaborSqft, state.laborRatePerSqFt.toFixed(2));
     set(dom.inputLaborHourlyRate, state.laborHourlyRate.toFixed(2));
@@ -592,6 +625,10 @@
     set(dom.inputLaborFlat, state.laborFlatCost);
     check(dom.chkDelivery, state.enableDeliveryFee);
     set(dom.inputDeliveryFee, state.deliveryFee);
+    check(dom.chkPerLoad, state.deliveryPerLoad);
+    set(dom.inputTruckCapacity, state.truckCapacityYd);
+    set(dom.inputShortLoadFee, state.shortLoadFee);
+    set(dom.inputPlantMin, state.plantMinYd);
     check(dom.chkPump, state.enablePumpRental);
     set(dom.inputPumpCost, state.pumpCost);
     check(dom.chkEquipment, state.enableEquipmentRental);
@@ -609,6 +646,8 @@
     if (dom.rowLaborSqft) dom.rowLaborSqft.style.display = state.laborMode === 'sqft' ? 'block' : 'none';
     if (dom.rowLaborHourly) dom.rowLaborHourly.style.display = state.laborMode === 'hourly' ? 'grid' : 'none';
     if (dom.rowLaborFlat) dom.rowLaborFlat.style.display = state.laborMode === 'flat' ? 'block' : 'none';
+    if (dom.rowPerLoad) dom.rowPerLoad.hidden = !state.deliveryPerLoad;
+    if (dom.deliveryBasis) dom.deliveryBasis.textContent = state.deliveryPerLoad ? '(per truckload)' : '(project total)';
   }
 
   function setActivePreset(btn) {
@@ -658,7 +697,7 @@
     if (state.enableVaporBarrier) price(dom.inputVaporCost, state.vaporBarrierCostPerSqFt, 'Vapor barrier cost');
     if (state.enableDemoRemoval) price(dom.inputDemoCost, state.demoCostPerSqFt, 'Demolition rate');
     if (state.reinforcementType === 'custom') price(dom.inputReinforceCost, state.customReinforceCost, 'Custom reinforcement cost');
-    if (state.finishType === 'custom') price(dom.inputFinishCost, state.finishCostPerSqFt, 'Custom finish rate');
+    if (state.finishType === 'custom' && !state.finishInLabor) price(dom.inputFinishCost, state.finishCostPerSqFt, 'Custom finish rate');
 
     if (state.laborMode === 'sqft') price(dom.inputLaborSqft, state.laborRatePerSqFt, 'Labor rate');
     if (state.laborMode === 'hourly') {
@@ -667,7 +706,15 @@
     }
     if (state.laborMode === 'flat') price(dom.inputLaborFlat, state.laborFlatCost, 'Flat labor quote');
 
-    if (state.enableDeliveryFee && state.materialType === 'readymix') price(dom.inputDeliveryFee, state.deliveryFee, 'Delivery fee');
+    if (state.enableDeliveryFee && state.materialType === 'readymix') {
+      price(dom.inputDeliveryFee, state.deliveryFee, 'Delivery fee');
+      if (state.deliveryPerLoad) {
+        const yards = (el, value, label, range) => add(el, value, { label: label, min: range[0], max: range[1], unit: 'yd³' });
+        yards(dom.inputTruckCapacity, state.truckCapacityYd, 'Truck capacity', LIMITS.truckCapacityYd);
+        price(dom.inputShortLoadFee, state.shortLoadFee, 'Short-load fee');
+        yards(dom.inputPlantMin, state.plantMinYd, 'Plant minimum', LIMITS.plantMinYd);
+      }
+    }
     if (state.enablePumpRental) price(dom.inputPumpCost, state.pumpCost, 'Pump cost');
     if (state.enableEquipmentRental) price(dom.inputEquipmentCost, state.equipmentRentalCost, 'Equipment cost');
 
@@ -747,6 +794,15 @@
     const orderCubicM = netCubicM * wasteFactor;
     const orderCubicFt = netCubicFt * wasteFactor;
     const wasteCubicYds = orderCubicYds - netCubicYds;
+    // orderCubicYds is what the slab needs with waste and what every cost is
+    // based on. The plant sells rounded amounts, so the order is a bit more.
+    const ship = Rules.delivery(orderCubicYds, {
+      fee: st.deliveryFee,
+      perLoad: st.deliveryPerLoad,
+      capacityYd: st.deliveryPerLoad ? st.truckCapacityYd : 0,
+      shortFee: st.shortLoadFee,
+      minYd: st.plantMinYd
+    });
     const wasteCubicM = orderCubicM - netCubicM;
 
     // 4. Weight
@@ -962,41 +1018,33 @@
       cost: reinforceCost
     };
 
-    // Finish
-    let finishCost = 0;
-    let finishLabel = 'Basic Float Only';
-    let finishRate = 0;
-    if (st.finishType === 'broom') {
-      finishRate = FINISH_RATES.broom;
-      finishCost = areaSqFt * finishRate;
-      finishLabel = 'Broom Finish (Standard Non-Slip)';
-      items.push({ category: 'other', name: finishLabel, cost: finishCost, qty: areaSqFt, unit: 'sq ft', rate: finishRate });
-    } else if (st.finishType === 'trowel') {
-      finishRate = FINISH_RATES.trowel;
-      finishCost = areaSqFt * finishRate;
-      finishLabel = 'Smooth Hard Trowel Finish (Interior/Garage)';
-      items.push({ category: 'other', name: finishLabel, cost: finishCost, qty: areaSqFt, unit: 'sq ft', rate: finishRate });
-    } else if (st.finishType === 'exposed') {
-      finishRate = FINISH_RATES.exposed;
-      finishCost = areaSqFt * finishRate;
-      finishLabel = 'Exposed Aggregate Decorative Finish';
-      items.push({ category: 'other', name: finishLabel, cost: finishCost, qty: areaSqFt, unit: 'sq ft', rate: finishRate });
-    } else if (st.finishType === 'stamped') {
-      finishRate = FINISH_RATES.stamped;
-      finishCost = areaSqFt * finishRate;
-      finishLabel = 'Stamped Concrete Pattern & Color Release';
-      items.push({ category: 'other', name: finishLabel, cost: finishCost, qty: areaSqFt, unit: 'sq ft', rate: finishRate });
-    } else if (st.finishType === 'custom') {
-      finishRate = st.finishCostPerSqFt;
-      finishCost = finishRate * areaSqFt;
-      finishLabel = 'Custom Concrete Surface Finish';
-      items.push({ category: 'other', name: finishLabel, cost: finishCost, qty: areaSqFt, unit: 'sq ft', rate: finishRate });
+    // Finish. Basic floating belongs to the labor line; this is the texture
+    // or decorative work on top of it.
+    const FINISHES = {
+      broom: ['Broom Texture Add-On (Standard Non-Slip)', FINISH_RATES.broom],
+      trowel: ['Smooth Hard Trowel Finish (Interior/Garage)', FINISH_RATES.trowel],
+      exposed: ['Exposed Aggregate Decorative Finish', FINISH_RATES.exposed],
+      stamped: ['Stamped Concrete Pattern & Color Release', FINISH_RATES.stamped],
+      custom: ['Custom Concrete Surface Finish', st.finishCostPerSqFt]
+    };
+    const finish = FINISHES[st.finishType];
+    const finishLabel = finish ? finish[0] : 'Basic Float Only';
+    const finishRate = finish ? finish[1] : 0;
+    const finishValue = areaSqFt * finishRate;
+    const finishInLabor = !!finish && st.finishInLabor;
+    const finishCost = finishInLabor ? 0 : finishValue;
+    if (finish) {
+      items.push(finishInLabor
+        ? { category: 'other', name: `${finishLabel.split(' (')[0]} (included in your labor price)`, cost: 0, qty: null, unit: null, rate: null }
+        : { category: 'other', name: finishLabel, cost: finishCost, qty: areaSqFt, unit: 'sq ft', rate: finishRate });
     }
     detail.finishing = {
       type: st.finishType,
       label: finishLabel,
       areaSqFt: areaSqFt,
       rate: finishRate,
+      value: finishValue, // what the finish is worth, even when labor covers it
+      includedInLabor: finishInLabor,
       cost: finishCost
     };
 
@@ -1005,7 +1053,7 @@
     let laborLabel = '';
     if (st.laborMode === 'sqft') {
       laborCost = areaSqFt * st.laborRatePerSqFt;
-      laborLabel = `Pouring & Finishing Labor ($${st.laborRatePerSqFt.toFixed(2)}/sq ft)`;
+      laborLabel = `Placing & Basic Finishing Labor ($${st.laborRatePerSqFt.toFixed(2)}/sq ft)`;
       items.push({ category: 'labor', name: laborLabel, cost: laborCost, qty: areaSqFt, unit: 'sq ft', rate: st.laborRatePerSqFt });
     } else if (st.laborMode === 'hourly') {
       laborCost = st.laborHourlyRate * st.laborEstimatedHours;
@@ -1041,13 +1089,26 @@
 
     // Delivery & Equipment
     // The truck delivery / short-load fee only applies to ready-mix.
-    let deliveryCost = 0;
-    const deliveryOn = st.enableDeliveryFee && st.deliveryFee > 0 && st.materialType === 'readymix';
-    if (deliveryOn) {
-      deliveryCost = st.deliveryFee;
-      items.push({ category: 'other', name: `Ready-Mix Truck Delivery / Short-Load Fee`, cost: deliveryCost, qty: 1, unit: 'lump sum', rate: deliveryCost });
+    const deliveryOn = st.enableDeliveryFee && st.materialType === 'readymix';
+    const deliveryCost = deliveryOn ? ship.fee : 0;
+    const shortLoadCost = deliveryOn ? ship.shortFee : 0;
+    if (deliveryCost > 0) {
+      items.push(st.deliveryPerLoad
+        ? { category: 'other', name: `Ready-Mix Truck Delivery (${ship.loads} ${ship.loads === 1 ? 'load' : 'loads'} @ $${st.deliveryFee.toFixed(2)})`, cost: deliveryCost, qty: ship.loads, unit: ship.loads === 1 ? 'load' : 'loads', rate: st.deliveryFee }
+        : { category: 'other', name: `Ready-Mix Truck Delivery / Short-Load Fee`, cost: deliveryCost, qty: 1, unit: 'lump sum', rate: deliveryCost });
     }
-    detail.delivery = { enabled: deliveryOn, cost: deliveryCost };
+    if (shortLoadCost > 0) {
+      items.push({ category: 'other', name: `Short-Load Fee (order under ${trim(st.plantMinYd, 2)} yd³)`, cost: shortLoadCost, qty: 1, unit: 'lump sum', rate: shortLoadCost });
+    }
+    detail.delivery = {
+      enabled: deliveryCost + shortLoadCost > 0,
+      perLoad: st.deliveryPerLoad,
+      rate: st.deliveryFee,
+      loads: ship.loads,
+      capacityYd: st.deliveryPerLoad ? st.truckCapacityYd : sd('truckCapacityYd', [8, 10])[0],
+      shortLoadCost: shortLoadCost,
+      cost: deliveryCost + shortLoadCost
+    };
 
     let pumpCost = 0;
     if (st.enablePumpRental && st.pumpCost > 0) {
@@ -1131,6 +1192,8 @@
         orderCubicYds: orderCubicYds,
         orderCubicM: orderCubicM,
         orderCubicFt: orderCubicFt,
+        suggestedOrderYds: ship.orderYd,
+        suggestedOrderM: ship.orderYd * 27 * CUBIC_FEET_TO_CUBIC_METERS,
         wasteCubicYds: wasteCubicYds,
         wasteCubicM: wasteCubicM,
         weightLbs: weightLbs,
@@ -1182,12 +1245,15 @@
 
     show(dom.outNetCubicYards, `Net: ${d.netCubicYds.toFixed(2)} yd³`);
     show(dom.outWasteCubicYards, `${d.orderCubicYds.toFixed(2)} yd³`);
-    show(dom.outNetCubicMeters, `Order volume: ${d.orderCubicM.toFixed(2)} m³`);
+    show(dom.outOrderYards, `Suggested order: ${d.suggestedOrderYds.toFixed(2)} yd³`);
+    show(dom.outNetCubicMeters, `Concrete with waste: ${d.orderCubicM.toFixed(2)} m³`);
     show(dom.outTotalBags, `${result.bags.totalBags} bags`);
     if (dom.outBagNote) dom.outBagNote.textContent = `${result.bags.bagSize}-lb pre-mix bags`;
     show(dom.outAreaSqFt, `${d.areaSqFt.toFixed(0)} sq ft (${d.areaSqM.toFixed(1)} m²)`);
     show(dom.outPerimeterFt, `Perimeter: ${d.perimeterFt.toFixed(0)} ft`);
     show(dom.outTotalWeight, isImp ? `${formatNumber(d.weightLbs, 0)} lbs` : `${formatNumber(d.weightKg, 0)} kg`);
+
+    showDeliveryNotes(result);
 
     // Render BOQ Table
     if (dom.boqTableBody) {
@@ -1230,6 +1296,26 @@
 
     // Update Cost Bar Visualizer
     updateCostDistributionBar(result.items, c.totalEstimatedCost);
+  }
+
+  // Truckloads under the delivery fee, and what the concrete price is based on.
+  function showDeliveryNotes(result) {
+    const d = result.dimensions;
+    const del = result.detail.delivery;
+    const readyMix = result.valid && result.detail.concrete.materialType === 'readymix';
+    if (dom.truckNote) {
+      dom.truckNote.hidden = !readyMix;
+      dom.truckNote.textContent = !readyMix ? '' :
+        `This order is about ${del.loads} ${del.loads === 1 ? 'truckload' : 'truckloads'} (${d.suggestedOrderYds.toFixed(2)} yd³, ${trim(del.capacityYd, 2)} yd³ per truck). ` +
+        (!result.inputsSnapshot.enableDeliveryFee ? '' : del.perLoad ? 'The fee is charged for each load.' : 'The fee is counted once for the whole project.');
+    }
+    if (dom.outPricingNote) {
+      const more = (d.suggestedOrderYds - d.orderCubicYds) * result.inputsSnapshot.readyMixPricePerYard;
+      dom.outPricingNote.hidden = !readyMix;
+      dom.outPricingNote.textContent = !readyMix ? '' :
+        `Concrete is priced on the exact volume with waste (${d.orderCubicYds.toFixed(2)} yd³). Plants sell in steps of about ${sd('orderStepYd', 0.25)} yd³` +
+        (more >= 0.5 ? `, so a ${d.suggestedOrderYds.toFixed(2)} yd³ order would add about $${formatNumber(more, 0)}.` : ', which this volume already matches.');
+    }
   }
 
   // Marks each field that has a problem and repeats the first error above the
@@ -1351,7 +1437,8 @@
       `------------------------------------\n` +
       `Dimensions: ${size.length} x ${size.width} ${state.unitSystem === 'imperial' ? 'ft' : 'm'} @ ${size.thickness} ${state.unitSystem === 'imperial' ? 'in' : 'cm'} thick\n` +
       `Area: ${dom.outAreaSqFt.textContent}\n` +
-      `Order Volume (incl. ${state.wastePercent}% waste): ${yds} (~${bags})\n` +
+      `Concrete needed (incl. ${state.wastePercent}% waste): ${yds} (~${bags})\n` +
+      `Suggested ready-mix order: ${lastResult.dimensions.suggestedOrderYds.toFixed(2)} yd³\n` +
       `Estimated Total Project Cost: ${total}\n` +
       `Estimated Rate: ${rate}/sq ft\n` +
       `Calculated with Slab Cost Calculator (https://slabcostcalculator.com)`;
@@ -1377,13 +1464,17 @@
         wastePercent: state.wastePercent,
         reinforcement: state.reinforcementType,
         finish: state.finishType,
+        finishIncludedInLabor: state.finishInLabor,
+        deliveryFeePerLoad: state.deliveryPerLoad,
         laborMode: state.laborMode
       },
       results: {
         totalCost: dom.outTotalCost.textContent,
         costPerSqFt: dom.outCostPerSqFt.textContent,
-        orderCubicYards: dom.outWasteCubicYards.textContent,
-        orderBags: dom.outTotalBags.textContent
+        concreteWithWaste: dom.outWasteCubicYards.textContent,
+        suggestedOrder: `${lastResult.dimensions.suggestedOrderYds.toFixed(2)} yd³`,
+        truckloads: lastResult.detail.delivery.loads,
+        bags: dom.outTotalBags.textContent
       }
     };
 
@@ -1418,6 +1509,21 @@
       return lastResult;
     },
     computeEstimate: computeEstimate,
+    // A result for the same prices and options with some inputs replaced (the
+    // quote comparison prices each quote's own scope this way). Nothing on
+    // screen or in the calculator changes.
+    estimateFor: function (overrides) {
+      const saved = Object.assign({}, state);
+      Object.assign(state, overrides);
+      try {
+        return computeEstimate();
+      } finally {
+        Object.assign(state, saved);
+      }
+    },
+    getReadyMixPerYard: function () {
+      return state.readyMixPricePerYard;
+    },
     // Sets the exact per-yard price and shows it in the current units.
     setReadyMixPerYard: function (price) {
       state.readyMixPricePerYard = price;

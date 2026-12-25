@@ -170,7 +170,7 @@ return [
         ],
         [
             'q' => 'How many yards of concrete for a 24x24 slab?',
-            'a' => 'At 5 inches a 24x24 slab is ' . number_format($e['net_yd'], 2) . ' cubic yards, so order ' . number_format($e['order_yd'], 2) . ' yd³ with ' . $waste . '% waste. At 4 inches order ' . number_format($c4['est']['order_yd'], 2) . ' yd³, and at 6 inches ' . number_format($e6['order_yd'], 2) . ' yd³.',
+            'a' => 'At 5 inches a 24x24 slab is ' . number_format($e['net_yd'], 2) . ' cubic yards, or ' . number_format($e['order_yd'], 2) . ' yd³ with ' . $waste . '% waste, so order ' . number_format(Slab_Data::order_step($e['order_yd']), 2) . ' yd³ of ready-mix. At 4 inches order ' . number_format(Slab_Data::order_step($c4['est']['order_yd']), 2) . ' yd³, and at 6 inches ' . number_format(Slab_Data::order_step($e6['order_yd']), 2) . ' yd³.',
         ],
         [
             'q' => 'How many concrete trucks does a 24x24 slab need?',

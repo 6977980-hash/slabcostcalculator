@@ -133,7 +133,13 @@ function slab_enqueue_assets() {
                 get_template_directory_uri() . '/assets/js/vendor/jspdf.plugin.autotable.min.js?ver=' . $theme_version,
             ],
         ]) . ';', 'before');
-        wp_enqueue_script('slab-primary-calc', get_template_directory_uri() . '/assets/js/primary-calculator.js', ['slab-pdf-report'], $theme_version, [
+        // Order step, truckloads, rebar layout and bid benchmark shared by the
+        // calculator scripts. Reads window.SLAB_DATA, so it follows it.
+        wp_enqueue_script('slab-cost-rules', get_template_directory_uri() . '/assets/js/cost-rules.js', ['slab-pdf-report'], $theme_version, [
+            'in_footer' => true,
+            'strategy' => 'defer',
+        ]);
+        wp_enqueue_script('slab-primary-calc', get_template_directory_uri() . '/assets/js/primary-calculator.js', ['slab-cost-rules'], $theme_version, [
             'in_footer' => true,
             'strategy' => 'defer',
         ]);

@@ -22,7 +22,6 @@
     laborPerSqFt: sd('laborPerSqFt', 5.00),
     laborPerHour: sd('crewHour', 140.00) // whole crew, not one finisher
   };
-  const OVERHEAD_PROFIT = sd('overheadProfit', 0.25);
   const SPLICE_ALLOWANCE = sd('spliceAllowance', 0.10);
   const EDGE_COVER_FT = sd('edgeCoverIn', 3) / 12;
   const WX = {
@@ -35,6 +34,7 @@
   // Forecast values the pour-day check accepts, in °F, % and mph.
   const WX_LIMITS = { tempF: [-40, 130], humidity: [0, 100], windMph: [0, 100] };
   const Check = window.SlabInput;
+  const Rules = window.SlabRules; // assets/js/cost-rules.js
   const fToC = (f) => Math.round((f - 32) * 5 / 9);
 
   // Location factors (U.S. national average = 1.00) from inc/site-data.php
@@ -85,29 +85,62 @@
     return el;
   }
 
-  function applyRegion(key) {
+  // The rates a location scales. `loaded` remembers the value the location (or
+  // the page's defaults) last put in each field: any other value was typed by
+  // the visitor and is kept when they pick another location. A blank field, or
+  // Reset, loads the location's rate again. The ready-mix price goes through
+  // the engine, which stores it per yard in both unit systems.
+  const REGION_RATES = [
+    { label: 'ready-mix', base: BASE_RATES.readyMixPerYard,
+      get: () => window.SlabCalculatorEngine.getReadyMixPerYard(),
+      set: (v) => window.SlabCalculatorEngine.setReadyMixPerYard(v) },
+    { label: 'excavation', base: BASE_RATES.excavationPerSqFt, field: '#calc-excavation-rate' },
+    { label: 'hourly crew rate', base: BASE_RATES.laborPerHour, field: '#calc-labor-hourly-rate' },
+    { label: 'labor per sq ft', base: BASE_RATES.laborPerSqFt, field: '#calc-labor-sqft-rate' }
+  ].map(rate => {
+    if (rate.field) {
+      rate.get = () => Check.read($(rate.field));
+      rate.set = (v) => setInput(rate.field, v.toFixed(2));
+    }
+    rate.loaded = parseFloat(rate.base.toFixed(2));
+    return rate;
+  });
+
+  function applyRegion(key, replaceTyped) {
     region = REGIONS[key] || REGIONS.us;
-    window.SlabCalculatorRegion = { key: key, name: region.name, index: region.index };
-    const idx = region.index;
-    // Rounded per yard in both unit systems, so a region costs the same in each.
-    const engine = window.SlabCalculatorEngine;
-    if (engine) engine.setReadyMixPerYard(parseFloat((BASE_RATES.readyMixPerYard * idx).toFixed(2)));
-    setInput('#calc-excavation-rate', (BASE_RATES.excavationPerSqFt * idx).toFixed(2));
-    setInput('#calc-labor-hourly-rate', (BASE_RATES.laborPerHour * idx).toFixed(2));
-    const trigger = setInput('#calc-labor-sqft-rate', (BASE_RATES.laborPerSqFt * idx).toFixed(2));
+    const kept = [];
+    REGION_RATES.forEach(rate => {
+      const now = rate.get();
+      if (!replaceTyped && now !== null && Math.abs(now - rate.loaded) > 1e-6) {
+        kept.push(rate.label);
+        return;
+      }
+      rate.loaded = parseFloat((rate.base * region.index).toFixed(2));
+      rate.set(rate.loaded);
+    });
+    window.SlabCalculatorRegion = { key: key, name: region.name, index: region.index, kept: kept };
     // One input event makes the engine re-read every field and recalculate.
+    const trigger = $('#calc-labor-sqft-rate');
     if (trigger) trigger.dispatchEvent(new Event('input', { bubbles: true }));
-    updateRegionTag();
+    updateRegionTag(kept);
   }
 
-  function updateRegionTag() {
+  function updateRegionTag(kept) {
+    const note = $('#calc-region-kept');
+    if (note) {
+      note.hidden = !kept.length;
+      note.textContent = kept.length
+        ? `Kept the prices you typed: ${kept.join(', ')}. To use the ${region.name} rates instead, clear those fields and pick the location again, or press Reset.`
+        : '';
+    }
     const tag = $('#out-region-tag');
     if (!tag) return;
+    const own = kept.length ? ', except the prices you typed' : '';
     if (region.index === 1) {
-      tag.textContent = 'Based on U.S. national average rates';
+      tag.textContent = `Based on U.S. national average rates${own}`;
       tag.classList.remove('is-adjusted');
     } else {
-      tag.textContent = `Adjusted to ${region.name} regional cost index (x${region.index.toFixed(2)})`;
+      tag.textContent = `Adjusted to ${region.name} regional cost index (x${region.index.toFixed(2)})${own}`;
       tag.classList.add('is-adjusted');
     }
   }
@@ -153,16 +186,8 @@
 
     if (type === 'rebar' && lengthFt > 2 * coverFt && widthFt > 2 * coverFt) {
       const sp = spacingIn / 12;
-      const fill = (span) => {
-        const usable = span - 2 * coverFt;
-        const n = Math.floor(usable / sp) + 1;
-        const step = n > 1 ? usable / (n - 1) : 0;
-        const out = [];
-        for (let i = 0; i < n; i++) out.push(coverFt + i * step);
-        return out;
-      };
-      geo.xBars = fill(widthFt);
-      geo.yBars = fill(lengthFt);
+      geo.xBars = Rules.barPositions(widthFt, sp, coverFt);
+      geo.yBars = Rules.barPositions(lengthFt, sp, coverFt);
       geo.barLinFt = geo.xBars.length * (lengthFt - 2 * coverFt) + geo.yBars.length * (widthFt - 2 * coverFt);
       // Chairs at grid intersections, every k-th bar so they land 3-4 ft apart.
       const k = Math.max(1, Math.round(42 / spacingIn));
@@ -353,33 +378,29 @@
 
   /* ========================= 3. BID CHECKER ============================= */
 
-  const BID_TIERS = [
-    { key: 'low', label: 'Below material cost: check the scope', cls: 'tier-low' },
-    { key: 'great', label: 'Great deal / budget-friendly', cls: 'tier-great' },
-    { key: 'fair', label: 'Fair market price', cls: 'tier-fair' },
-    { key: 'premium', label: 'Premium / elevated cost', cls: 'tier-premium' },
-    { key: 'over', label: 'Overpriced / high markup risk', cls: 'tier-over' }
-  ];
+  // Verdicts and benchmark are shared with the quote comparison
+  // (assets/js/cost-rules.js), so one quote always gets one verdict.
+  const BID_TIERS = Rules.BID_TIERS;
 
-  function bidBenchmark(r) {
-    const ct = r.categoryTotals;
-    const area = r.dimensions.areaSqFt;
-    const labor = area * BASE_RATES.laborPerSqFt * region.index;
-    const cats = {
-      material: ct.material + ct.reinforce,
-      labor: labor,
-      base: ct.base + ct.forms,
-      other: ct.other
-    };
-    const materials = cats.material + cats.base + cats.other;
-    const fair = materials + labor; // direct cost, no overhead or profit
-    return {
-      cats: cats,
-      materials: materials,
-      fair: fair,
-      high: fair * (1 + OVERHEAD_PROFIT), // typical 10-25% overhead & profit on top
-      overLine: fair * (1 + OVERHEAD_PROFIT) * 1.30 // more than 30% above the high-end benchmark
-    };
+  // How a price sits against the estimate, e.g. "12% above".
+  function gapText(quote, estimate) {
+    const pct = (quote - estimate) / estimate * 100;
+    if (Math.abs(quote - estimate) < 0.005) return '<strong>matches</strong>';
+    const size = Math.abs(pct) < 0.5 ? 'less than 1%' : `${Math.abs(pct).toFixed(0)}%`;
+    return `is <strong>${size} ${pct > 0 ? 'above' : 'below'}</strong>`;
+  }
+
+  // Do the entered line items add up to the quote? `entered` holds NaN for
+  // blank fields.
+  function itemSumNote(entered, quote) {
+    const typed = entered.filter(v => Number.isFinite(v));
+    if (!typed.some(v => v > 0)) return '';
+    const sum = typed.reduce((a, v) => a + v, 0);
+    const gap = quote - sum;
+    if (Math.abs(gap) < 1) return '';
+    if (gap < 0) return `The line items add up to <strong>${money(sum)}</strong>, which is <strong>${money(-gap)} more</strong> than the ${money(quote)} quote. Check the numbers, or ask whether a discount was applied.`;
+    if (typed.length < entered.length) return `The line items you entered cover <strong>${money(sum)}</strong> of the ${money(quote)} quote. The other <strong>${money(gap)}</strong> is not itemized yet.`;
+    return `The line items add up to <strong>${money(sum)}</strong>, which is <strong>${money(gap)} less</strong> than the ${money(quote)} quote. Ask what the rest covers (overhead, profit, permits).`;
   }
 
   function renderBid() {
@@ -388,7 +409,7 @@
     if (!box || !lastResult) return;
     const r = lastResult;
     const d = r.dimensions;
-    const b = bidBenchmark(r);
+    const b = Rules.bidBenchmark(r);
     const dimTxt = r.isImperial ? `${d.length} x ${d.width} ft, ${d.thickness} in thick` : `${d.length} x ${d.width} m, ${d.thickness} cm thick`;
     if (scope) {
       scope.innerHTML = !r.valid ? '' : `Benchmarking <strong>${esc(dimTxt)}</strong>${d.quantity > 1 ? ` (x${d.quantity})` : ''}, ${Math.round(d.areaSqFt).toLocaleString('en-US')} sq ft, ${esc(region.name)} rates.`;
@@ -406,49 +427,43 @@
       return;
     }
     const quote = parseFloat($('#bid-total').value);
-    if (!(quote > 0) || !(b.fair > 0)) {
-      box.innerHTML = `<p class="calc-field-note">Benchmark for this slab: <strong>${money(b.fair)}</strong> before overhead and profit; a fair quote usually lands between <strong>${money(b.fair)}</strong> and <strong>${money(b.high)}</strong>.</p>`;
+    if (!(quote > 0) || !(b.direct > 0)) {
+      box.innerHTML = `<p class="calc-field-note">Our estimate for this slab: <strong>${money(b.direct)}</strong> in direct costs, or up to <strong>${money(b.high)}</strong> with a 25% contractor markup for overhead and profit. It is a modelled figure, not a survey of local bids, and it leaves out your contingency.</p>`;
       return;
     }
 
-    let tier;
-    if (quote < b.materials) tier = BID_TIERS[0];
-    else if (quote <= b.fair) tier = BID_TIERS[1];
-    else if (quote <= b.high) tier = BID_TIERS[2];
-    else if (quote <= b.overLine) tier = BID_TIERS[3];
-    else tier = BID_TIERS[4];
+    const tier = Rules.gradeBid(quote, b);
 
     // Meter: five equal zones; the marker is interpolated inside its zone.
-    const edges = [0, b.materials, b.fair, b.high, b.overLine, b.overLine * 1.3];
+    const edges = [0, b.nonLabor, b.direct, b.high, b.over, b.over * 1.3];
     const zi = BID_TIERS.indexOf(tier);
     const lo = edges[zi];
     const hi = edges[zi + 1];
     const frac = Math.min(1, Math.max(0, (quote - lo) / Math.max(1, hi - lo)));
     const pos = (zi + frac) / 5 * 100;
-    const diffPct = (quote - b.fair) / b.fair * 100;
     const perSqFt = quote / d.areaSqFt;
 
     let html = `<div class="bid-grade ${tier.cls}"><span class="bid-grade-dot"></span>${esc(tier.label)}</div>`;
     html += `<div class="bid-meter" aria-hidden="true">${BID_TIERS.map(t => `<span class="bid-zone ${t.cls}"></span>`).join('')}<span class="bid-marker" style="left:${pos.toFixed(1)}%"></span></div>`;
-    html += `<div class="bid-meter-labels"><span style="left:20%">${money(b.materials)}<br>materials</span><span style="left:40%">${money(b.fair)}<br>benchmark</span><span style="left:60%">${money(b.high)}<br>+25%</span><span style="left:80%">${money(b.overLine)}<br>+62.5%</span></div>`;
-    html += `<p class="bid-verdict">Your quote of <strong>${money(quote)}</strong> (${money(perSqFt, 2)}/sq ft) is <strong>${Math.abs(diffPct).toFixed(0)}% ${diffPct >= 0 ? 'above' : 'below'}</strong> the ${money(b.fair)} benchmark. `;
-    if (tier.key === 'low') html += 'That is less than the materials alone cost at your prices, so ask what is left out (base, rebar, finishing, cleanup) and whether the price is in writing.';
-    else if (tier.key === 'great') html += 'It covers materials and standard labor with little or no margin. Confirm the scope and the crew\'s references.';
-    else if (tier.key === 'fair') html += 'That fits a normal 10 to 25% contractor overhead and profit.';
-    else if (tier.key === 'premium') html += 'Hard access, a pump, a rush date or a small-job minimum can explain this. Ask for an itemized bid.';
-    else html += 'That is more than 30% above the high end of the normal range. Get at least two more quotes.';
-    html += '</p>';
+    html += `<div class="bid-meter-labels"><span style="left:20%">${money(b.nonLabor)}<br>non-labor</span><span style="left:40%">${money(b.direct)}<br>direct cost</span><span style="left:60%">${money(b.high)}<br>+25%</span><span style="left:80%">${money(b.over)}<br>+62.5%</span></div>`;
+    html += `<p class="bid-verdict">Your quote of <strong>${money(quote)}</strong> (${money(perSqFt, 2)}/sq ft) ${gapText(quote, b.direct)} the ${money(b.direct)} direct cost we estimate for this scope. `;
+    if (tier.key === 'low') html += 'That is less than everything except labor costs at your prices (concrete, steel, base, forms, finish, delivery), so ask what is left out and get the scope in writing.';
+    else if (tier.key === 'great') html += 'It leaves little or no room for overhead and profit. Confirm the scope and the crew\'s references.';
+    else if (tier.key === 'fair') html += 'It is inside our range: direct cost plus up to 25% markup for overhead and profit (a 20% margin).';
+    else if (tier.key === 'premium') html += 'Hard access, a pump, a rush date, a small-job minimum or higher local prices can explain this. Ask for an itemized bid.';
+    else html += 'That is more than 30% above the top of our range. Ask for a breakdown and compare it with at least two more quotes.';
+    html += '</p><p class="calc-field-note">Our estimate is modelled from the prices in the calculator, not from a survey of local bids. It leaves out your contingency and any markup you set in the calculator.</p>';
 
     // Where the money sits
     const rows = [
       ['material', 'Concrete & reinforcement', '#bid-item-material'],
-      ['labor', 'Labor (place & finish)', '#bid-item-labor'],
+      ['labor', 'Labor (placing & basic finishing)', '#bid-item-labor'],
       ['base', 'Site prep, base, forms & vapor barrier', '#bid-item-base'],
       ['other', 'Other (finish, delivery, pump, demo)', '#bid-item-other']
     ];
     const entered = rows.map(rw => parseFloat($(rw[2]).value));
     const anyItem = entered.some(v => v > 0);
-    html += '<table class="boq-table bid-table"><thead><tr><th>Scope</th><th style="text-align:right;">Benchmark</th>';
+    html += '<table class="boq-table bid-table"><thead><tr><th>Scope</th><th style="text-align:right;">Our estimate</th>';
     html += anyItem ? '<th style="text-align:right;">Bid</th><th style="text-align:right;">Difference</th>' : '<th style="text-align:right;">Share</th>';
     html += '</tr></thead><tbody>';
     let worst = null;
@@ -467,17 +482,19 @@
           html += '<td style="text-align:right;">-</td><td></td>';
         }
       } else {
-        html += `<td style="text-align:right;">${(bench / b.fair * 100).toFixed(0)}%</td>`;
+        html += `<td style="text-align:right;">${(bench / b.direct * 100).toFixed(0)}%</td>`;
       }
       html += '</tr>';
     });
-    html += `<tr class="total-row"><td><strong>Total</strong></td><td style="text-align:right;"><strong>${money(b.fair)}</strong></td>`;
-    html += anyItem ? `<td style="text-align:right;"><strong>${money(quote)}</strong></td><td style="text-align:right;"><strong>${quote - b.fair >= 0 ? '+' : '-'}${money(Math.abs(quote - b.fair))}</strong></td>` : '<td style="text-align:right;">100%</td>';
+    html += `<tr class="total-row"><td><strong>Total</strong></td><td style="text-align:right;"><strong>${money(b.direct)}</strong></td>`;
+    html += anyItem ? `<td style="text-align:right;"><strong>${money(quote)}</strong></td><td style="text-align:right;"><strong>${quote - b.direct >= 0 ? '+' : '-'}${money(Math.abs(quote - b.direct))}</strong></td>` : '<td style="text-align:right;">100%</td>';
     html += '</tr></tbody></table>';
+    const sumNote = itemSumNote(entered, quote);
+    if (sumNote) html += `<p class="bid-verdict bid-sum-note">${sumNote}</p>`;
     if (anyItem && worst) {
-      html += `<p class="bid-verdict">Most of the markup sits in <strong>${esc(worst.name)}</strong>: ${money(worst.diff)} (${worst.pct.toFixed(0)}%) over the benchmark. Ask the contractor to explain that line.</p>`;
+      html += `<p class="bid-verdict">The largest gap is in <strong>${esc(worst.name)}</strong>: ${money(worst.diff)} (${worst.pct.toFixed(0)}%) over our estimate. Ask the contractor to explain that line.</p>`;
     } else if (!anyItem && quote > b.high) {
-      html += `<p class="calc-field-note">The bid is ${money(quote - b.fair)} over the benchmark. Enter its line items above to see which part carries the markup.</p>`;
+      html += `<p class="calc-field-note">The bid is ${money(quote - b.direct)} over the direct cost. Enter its line items above to see which part is furthest from our estimate.</p>`;
     }
     box.innerHTML = html;
   }
@@ -836,7 +853,7 @@
         });
         const sel = $('#calc-region');
         if (sel) sel.value = 'us';
-        applyRegion('us');
+        applyRegion('us', true);
       });
     }
     window.SlabCalculatorRegion = { key: 'us', name: REGIONS.us.name, index: 1 };
