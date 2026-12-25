@@ -109,7 +109,7 @@ ob_start();
 
 <h2>Lap Splices</h2>
 <p>Where two bars meet end to end, they overlap and are tied together. A common rule for slab bars is a lap of <?php echo (int) $r['lap_bar_diameters']; ?> bar diameters, which for #4 (1/2-inch) bar is <?php echo (int) $r['lap_in_no4']; ?> inches (about <?php echo esc_html(Slab_Data::num($lap_ft, 1)); ?> ft). Structural members such as footings and walls are governed by ACI 318 or ACI 332 and the engineer's drawings, which can call for different lap lengths. Stagger splices so they do not all fall on one line.</p>
-<p>Wire mesh sheets also overlap: at least one full grid square plus a couple of inches, tied together, is the usual practice. The <a href="<?php echo esc_url(home_url('/concrete-wire-mesh-calculator/')); ?>">wire mesh calculator</a> adds the overlap when it counts sheets or rolls.</p>
+<p>Wire mesh sheets also overlap: at least one full grid square (6 inches for 6x6 mesh), tied together, is the usual practice. The <a href="<?php echo esc_url(home_url('/concrete-wire-mesh-calculator/')); ?>">wire mesh calculator</a> adds the overlap when it counts sheets or rolls.</p>
 
 <h2>What About Fiber?</h2>
 <p>Synthetic fibers (polypropylene or similar) are mixed into the concrete at the plant. They reduce early plastic shrinkage cracking at the surface, which helps on hot, windy days, and they cannot end up in the wrong place. Heavier macro-synthetic and steel fibers can replace light mesh on some slabs. Fibers do not replace a rebar grid on a driveway or garage floor unless an engineer or the fiber maker's design says so. Ask your ready-mix supplier for their per-yard price, since it varies by product and dose.</p>
@@ -131,7 +131,7 @@ $html = ob_get_clean();
 $g24 = Slab_Data::rebar_grid(24, 24, $sp);
 
 return [
-    'updated' => '2026-10-12',
+    'updated' => '2026-12-25',
     'html' => $html,
     'faqs' => [
         [

@@ -635,11 +635,12 @@ class Slab_Size_Pages {
         $s = self::sizes()[$size];
         $sd = Slab_Data::all();
         $dims = $d['l'] . ' x ' . $d['w'];
+        $an = $size[0] === '8' ? 'an' : 'a'; // "an 8x10", "a 10x10"
         $bt = $d['by_t'];
         $b = $d['bvt'];
         $faqs = [
             [
-                'q' => "How much does a {$size} concrete slab cost?",
+                'q' => "How much does {$an} {$size} concrete slab cost?",
                 'a' => sprintf(
                     'About %s installed for a %d-inch slab with forms, a broom finish and labor (%s per sq ft), at U.S. average prices. DIY materials run about %s. Site prep and a gravel base add about %s.',
                     Slab_Data::money_range($d['installed'], 0, ' to '),
@@ -650,9 +651,9 @@ class Slab_Size_Pages {
                 ),
             ],
             [
-                'q' => "How much does a {$size} slab cost at 4, 5 and 6 inches thick?",
+                'q' => "How much does {$an} {$size} slab cost at 4, 5 and 6 inches thick?",
                 'a' => sprintf(
-                    'Installed with forms, #4 rebar, a broom finish and labor at U.S. average prices: about %s at 4 inches, %s at 5 inches and %s at 6 inches. Each extra inch adds about %s yd³ of concrete. Use 4 inches for patios and sheds, 5 for garages and driveways, 6 for shops and heavy trucks.',
+                    'Installed at U.S. average prices, from a plain broom-finished slab to one with a vapor barrier, #4 rebar and contractor overhead: about %s at 4 inches, %s at 5 inches and %s at 6 inches. Each extra inch adds about %s yd³ of concrete. Use 4 inches for patios and sheds, 5 for garages and driveways, 6 for shops and heavy trucks.',
                     Slab_Data::money_range($bt[4]['installed'], 0, ' to '),
                     Slab_Data::money_range($bt[5]['installed'], 0, ' to '),
                     Slab_Data::money_range($bt[6]['installed'], 0, ' to '),
@@ -660,7 +661,7 @@ class Slab_Size_Pages {
                 ),
             ],
             [
-                'q' => "How many bags of concrete do I need for a {$size} slab?",
+                'q' => "How many bags of concrete do I need for {$an} {$size} slab?",
                 'a' => sprintf(
                     'At 4 inches thick with %d%% waste: %s bags of 80-lb mix, %s bags of 60-lb mix or %s bags of 40-lb mix. At %d inches: %s bags of 80-lb mix.',
                     $sd['concrete']['waste_pct'],
@@ -672,7 +673,7 @@ class Slab_Size_Pages {
                 ),
             ],
             [
-                'q' => "How many yards of concrete for a {$size} slab?",
+                'q' => "How many yards of concrete for {$an} {$size} slab?",
                 'a' => sprintf(
                     'At 4 inches, %s cubic yards (order %s with waste); at 5 inches, %s (order %s); at 6 inches, %s (order %s). Ready-mix is sold in quarter yards, so round up.',
                     number_format($bt[4]['net_yd'], 2), number_format($bt[4]['ready_mix_yd'], 2),
@@ -681,13 +682,13 @@ class Slab_Size_Pages {
                 ),
             ],
             [
-                'q' => "Should I use bags or ready-mix for a {$size} slab?",
+                'q' => "Should I use bags or ready-mix for {$an} {$size} slab?",
                 'a' => $b['cheaper'] === 'bags'
                     ? sprintf('Bags are a little cheaper here: %s bags cost about %s with a rented mixer, against about %s for a %s-yard ready-mix load with delivery and short-load fees. Mixing takes about %s hours for a small crew.', number_format($b['bags']), Slab_Data::money($b['bag_cost'], 0), Slab_Data::money($b['truck_cost'], 0), Slab_Data::num($b['order_yd']), Slab_Data::num(round($b['mix_hours'], 1)))
                     : sprintf('Ready-mix. %s yards delivered costs about %s, while %s bags would cost about %s and take roughly %s hours of mixing. Bags only win below about %s cubic yards.', Slab_Data::num($b['order_yd']), Slab_Data::money($b['truck_cost'], 0), number_format($b['bags']), Slab_Data::money($b['bag_cost'], 0), Slab_Data::num(round($b['mix_hours'])), Slab_Data::num(Slab_Data::break_even_yd(true))),
             ],
             [
-                'q' => "How much rebar do I need for a {$size} slab?",
+                'q' => "How much rebar do I need for {$an} {$size} slab?",
                 'a' => sprintf(
                     'A #4 grid at %d inches each way needs about %s linear feet of bar including laps: %d twenty-foot sticks and about %d chairs. Welded wire mesh instead takes %d sheets of 5 x 10 ft.',
                     $sd['reinforcement']['rebar_base_spacing_in'],
@@ -730,7 +731,7 @@ class Slab_Size_Pages {
         $be = Slab_Data::break_even_yd(true);
         return [
             ['q' => 'Why does a small slab cost more per square foot?', 'a' => sprintf('Delivery fees, setup and the minimum crew time are about the same for a small slab as a large one. At 4 inches, an 8 x 10 slab works out to about %s per sq ft installed and a 40 x 60 slab to about %s.', Slab_Data::money_range(Slab_Data::round_out($small['installed_psf'], 0.5), 2, ' to '), Slab_Data::money_range(Slab_Data::round_out($big['installed_psf'], 0.5), 2, ' to '))],
-            ['q' => 'At what size should I order ready-mix instead of bags?', 'a' => sprintf('Around %s cubic yards with a rented mixer, which is a 4-inch slab of roughly %d sq ft. Below that, bags usually cost less once the delivery and short-load fees are counted.', Slab_Data::num($be), (int) round($be * 27 * 12 / 4 / 10) * 10)],
+            ['q' => 'At what size should I order ready-mix instead of bags?', 'a' => sprintf('Around %s cubic yards with a rented mixer, which is a 4-inch slab of roughly %d sq ft. Below that, bags usually cost less once the delivery and short-load fees are counted.', Slab_Data::num($be), (int) round($be * 27 * 12 / 4 / 5) * 5)],
             ['q' => 'What thickness do these size pages assume?', 'a' => 'Each size page leads with the usual thickness for its project type: 4 inches for pads, sheds and patios, 5 inches for garages and driveways, and 6 inches for shops and barns. Every page also lists 4, 5 and 6-inch quantities.'],
         ];
     }

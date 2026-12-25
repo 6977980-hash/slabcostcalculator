@@ -903,7 +903,7 @@
       setText(q('st-out-pro'), moneyRange(Math.round(per[0] * n * k / 10) * 10, Math.round(per[1] * n * k / 10) * 10));
       setText(q('st-out-size'), fmtNum(n * rise, 2) + ' in × ' + fmtNum(n * tread + landing * 12, 1) + ' in');
       setText(q('st-out-forms'), fmtNum(n * w, 1) + ' lin ft riser boards');
-      setText(q('st-out-ply'), ceilCount(2 * sideSqft / 32) + ' sheet(s) of 4 × 8 plywood for the sides');
+      setText(q('st-out-ply'), (function (n) { return n + (n === 1 ? ' sheet' : ' sheets'); })(ceilCount(2 * sideSqft / 32)) + ' of 4 × 8 plywood for the sides');
       const issues = [];
       if (rise > ST.riser_max_in) issues.push('rise is over ' + ST.riser_max_in + ' in');
       if (tread > 0 && tread < ST.tread_min_in) issues.push('tread is under ' + ST.tread_min_in + ' in');

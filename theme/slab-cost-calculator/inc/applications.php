@@ -116,7 +116,7 @@ class Slab_Applications {
             ],
             'sections' => [
                 ['Broom, Exposed Aggregate or Stamped?', sprintf(
-                    '<p>The finish is the biggest price lever on a patio. A broom finish adds about %s per sq ft and gives a non-slip surface that is easy to repair. A smooth steel-trowel finish (%s per sq ft) looks clean but gets slippery when wet, so it suits covered patios. Exposed aggregate (%s per sq ft) hides dirt and wear well. Stamped concrete (%s per sq ft for the finish alone, plus higher labor) imitates stone or brick and is the priciest, and it needs resealing every few years to keep its color.</p>',
+                    '<p>The finish is the biggest price lever on a patio. A broom finish adds about %s per sq ft and gives a non-slip surface that is easy to repair. A smooth steel-trowel finish (%s per sq ft) looks clean but gets slippery when wet, so it suits covered patios. Exposed aggregate (%s per sq ft) hides dirt and wear well. Stamped concrete (%s per sq ft for the finish, crew time included) imitates stone or brick and is the priciest, and it needs resealing every few years to keep its color.</p>',
                     esc_html(Slab_Data::money_range($f['broom']['range'], 2, ' to ')),
                     esc_html(Slab_Data::money_range($f['trowel']['range'], 2, ' to ')),
                     esc_html(Slab_Data::money_range($f['exposed']['range'], 2, ' to ')),
@@ -168,10 +168,10 @@ class Slab_Applications {
             ],
             'specs' => [
                 ['Thickness', '5 in for cars; 6 in for RVs, trucks or a delivery route'],
-                ['Concrete strength', number_format($sd['code']['psi_severe']) . ' PSI air-entrained in freeze-thaw areas (the IRC minimum for exposed flatwork there); ' . number_format($sd['code']['psi_deicing_recommended']) . ' PSI where de-icing salt is used'],
+                ['Concrete strength', number_format($sd['code']['psi_severe']) . ' PSI air-entrained in freeze-thaw areas (the IRC minimum there for garage floors, porches and steps); ' . number_format($sd['code']['psi_deicing_recommended']) . ' PSI where de-icing salt is used'],
                 ['Base', Slab_Data::r('site.gravel_depth_range') . ' in of compacted crushed stone; more on soft or clay soil'],
                 ['Reinforcement', '#4 rebar at 12 to ' . $sd['reinforcement']['rebar_base_spacing_in'] . ' in centers on chairs'],
-                ['Slope', 'At least ' . $sd['site']['drainage_slope_in_per_ft'][0] . ' in per ft so water runs off, away from the garage'],
+                ['Slope', implode(' to ', $sd['site']['drainage_slope_in_per_ft']) . ' in per ft so water runs off, away from the garage (' . $sd['site']['drainage_slope_preferred'] . ' preferred)'],
                 ['Control joints', 'Every ' . Slab_Data::num($joint) . ' ft or closer, panels close to square'],
             ],
             'sections' => [
@@ -234,7 +234,7 @@ class Slab_Applications {
             'specs' => [
                 ['Thickness', '5 in for cars; 6 in for a shop with lifts, heavy tools or trucks'],
                 ['Concrete strength', number_format($sd['code']['psi_severe']) . ' PSI (the IRC minimum for garage floors in severe weather areas); ' . number_format($sd['code']['psi_deicing_recommended']) . ' PSI if salty slush drips off cars'],
-                ['Vapor barrier', '6-mil or heavier polyethylene under the slab (IRC R506.2.3), especially if the garage will be heated or finished'],
+                ['Vapor barrier', '6-mil or heavier polyethylene under the slab (IRC R506.2.3; 10-mil in the 2021 edition), especially if the garage will be heated or finished'],
                 ['Edges', 'Thickened edge ' . (int) $m['edge_width_in'] . ' in wide and ' . Slab_Data::range($m['edge_depth_in']) . ' in deep for monolithic slabs, or a stem wall on footings in deep-frost areas'],
                 ['Reinforcement', '#4 rebar at 12 to ' . $sd['reinforcement']['rebar_base_spacing_in'] . ' in centers, plus ' . (int) $m['edge_bars'] . ' bars around the edge'],
                 ['Slope', 'Toward the door or a floor drain, so melt water runs out'],
@@ -258,11 +258,11 @@ class Slab_Applications {
             ],
             'faqs' => [
                 ['q' => 'How much does a 2-car garage slab cost?', 'a' => sprintf('A 24 x 24 ft garage floor at 5 inches thick costs about %s installed, or %s per sq ft. It needs %s cubic yards of concrete before thickened edges.', self::mr($two['installed']), Slab_Data::money_range($gpsf, 0, ' to '), number_format($two['yd'], 2))],
-                ['q' => 'How much does a 1-car garage slab cost?', 'a' => sprintf('A 12 x 24 ft single garage floor at 5 inches costs about %s installed (%s cubic yards of concrete). A wider 12 x 20 or 16 x 24 ft bay is in the table on this page.', self::mr($one['installed']), number_format($one['yd'], 2))],
+                ['q' => 'How much does a 1-car garage slab cost?', 'a' => sprintf('A 12 x 24 ft single garage floor at 5 inches costs about %s installed (%s cubic yards of concrete). A shorter 12 x 20 and a wider 16 x 24 ft bay are in the table on this page.', self::mr($one['installed']), number_format($one['yd'], 2))],
                 ['q' => 'How much does a 3-car garage slab cost?', 'a' => sprintf('A 24 x 36 ft three-car garage floor at 5 inches costs about %s installed and takes %s cubic yards of concrete, usually two trucks. A thickened edge or footings are extra.', self::mr($three['installed']), number_format($three['yd'], 2))],
                 ['q' => 'How much does a garage foundation cost compared with just the slab?', 'a' => sprintf('The prices here are the floor slab. A monolithic slab with a thickened edge adds roughly %s yd³ of concrete on a 24 x 24 ft garage plus trenching; a footing and stem wall in deep-frost areas costs more. Our monolithic vs. stem wall guide prices both.', number_format($edge, 2))],
                 ['q' => 'How thick should a garage floor be?', 'a' => 'Five inches is the usual recommendation for cars. Use 6 inches for a workshop with a car lift, heavy machines or trucks.'],
-                ['q' => 'Do I need a vapor barrier under a garage slab?', 'a' => 'The IRC calls for a 6-mil vapor retarder under slabs of enclosed spaces, with some exceptions for unheated garages. Most builders install one anyway because it is cheap and stops moisture from damaging coatings and stored items.'],
+                ['q' => 'Do I need a vapor barrier under a garage slab?', 'a' => 'The IRC calls for a 6-mil vapor retarder (10-mil in the 2021 edition) under slabs of enclosed spaces, with some exceptions for unheated garages. Most builders install one anyway because it is cheap and stops moisture from damaging coatings and stored items.'],
                 ['q' => 'Monolithic slab or stem wall for a garage?', 'a' => 'A monolithic thickened-edge slab is cheaper and common where frost is shallow. In deep-frost areas codes usually require footings below the frost line, which means a stem wall foundation. Ask your building department.'],
             ],
             'links' => [
@@ -297,7 +297,7 @@ class Slab_Applications {
             'subtitle' => 'What a concrete shed pad costs for every common shed size from 6 × 8 to 16 × 24 ft, how a concrete pad compares with gravel, and how to make sure the shed actually fits.',
             'meta' => sprintf('Shed slab cost: 8x10 %s, 10x12 %s, 16x24 %s installed at 4 in thick. DIY prices, concrete vs gravel pad and anchors.', Slab_Data::money_range($small['installed'], 0, '-'), Slab_Data::money_range($mid['installed'], 0, '-'), Slab_Data::money_range($big['installed'], 0, '-')),
             'preset' => 'shed',
-            'answer' => sprintf('A 4-inch concrete shed slab costs about <strong>%s</strong> installed for an 8 × 10 shed, <strong>%s</strong> for a 10 × 12 and <strong>%s</strong> for a 16 × 24 workshop. Doing it yourself, the 10 × 12 pad is about %s in materials. A compacted gravel pad for the same shed costs roughly %s in materials.', esc_html(self::mr($small['installed'])), esc_html(self::mr($mid['installed'])), esc_html(self::mr($big['installed'])), esc_html(self::mr($mid['diy'])), esc_html(self::mr($pad_cost))),
+            'answer' => sprintf('A 4-inch concrete shed slab costs about <strong>%s</strong> installed for an 8 × 10 shed, <strong>%s</strong> for a 10 × 12 and <strong>%s</strong> for a 16 × 24 workshop. Doing it yourself, the 10 × 12 pad is about %s in materials. A compacted gravel pad for the same shed, 6 inches deep and a foot wider all round, costs roughly %s in stone and timber frame.', esc_html(self::mr($small['installed'])), esc_html(self::mr($mid['installed'])), esc_html(self::mr($big['installed'])), esc_html(self::mr($mid['diy'])), esc_html(self::mr($pad_cost))),
             'size_title' => 'Shed Slab Cost by Size (4 in thick)',
             'sizes' => [
                 self::size_row('6 × 8 shed', 8, 6, 4),
@@ -368,7 +368,7 @@ class Slab_Applications {
                 'yd' => $c['order_yd'] + $edge,
                 'bags' => null,
                 'diy' => null,
-                'installed' => Slab_Data::round_pair([$area * $fpsf[0], $area * $fpsf[1]], 100),
+                'installed' => Slab_Data::foundation_total($h[1], $h[2]),
             ];
         }
         $mid = $rows[1];
@@ -377,23 +377,23 @@ class Slab_Applications {
             'subtitle' => 'What a monolithic slab foundation costs for a house, garage or ADU, what it includes, and where a slab is (and is not) the right foundation.',
             'meta' => sprintf('Monolithic slab foundation cost: %s/sq ft, about %s for a 30x40 house. Thickened edges, frost depth, plumbing and what is not included.', Slab_Data::money_range($fpsf, 0, '-'), self::mr($mid['installed'])),
             'preset' => 'foundation',
-            'answer' => sprintf('A monolithic slab-on-grade foundation costs about <strong>%s per sq ft</strong>, so a 30 × 40 ft (1,200 sq ft) house runs roughly <strong>%s</strong> for the slab and its thickened edges. Plumbing rough-in, engineering and permits are extra.', esc_html(Slab_Data::money_range($fpsf, 0, ' to ')), esc_html(self::mr($mid['installed']))),
+            'answer' => sprintf('A monolithic slab-on-grade foundation costs about <strong>%s per sq ft</strong>, so a 30 × 40 ft (1,200 sq ft) house runs roughly <strong>%s</strong> for the slab and its thickened edges. The gravel base, plumbing rough-in, engineering and permits are extra.', esc_html(Slab_Data::money_range($fpsf, 0, ' to ')), esc_html(self::mr($mid['installed']))),
             'size_title' => 'Foundation Slab Sizes and Costs (4 in floor, thickened edge)',
             'sizes' => $rows,
             'specs' => [
                 ['Floor thickness', '4 in typical (the IRC minimum is 3.5 in); thicker under bearing walls and point loads per the plans'],
                 ['Thickened edge', (int) $m['edge_width_in'] . ' in or wider, ' . Slab_Data::range($m['edge_depth_in']) . ' in deep or to frost depth, with ' . (int) $m['edge_bars'] . ' or more #4 bars'],
                 ['Concrete strength', number_format($sd['code']['psi_protected']) . ' PSI minimum for foundations not exposed to weather; most builders order ' . number_format($sd['code']['psi_exposed']) . ' or more'],
-                ['Under the slab', Slab_Data::r('site.gravel_depth_range') . ' in of compacted stone, 6-mil or heavier vapor retarder, and insulation where the energy code requires it'],
+                ['Under the slab', Slab_Data::r('site.gravel_depth_range') . ' in of compacted stone, 6-mil or heavier vapor retarder (10-mil under the 2021 IRC), and insulation where the energy code requires it'],
                 ['Frost', 'Footings below the local frost line (often ' . Slab_Data::range($sd['freeze_thaw_ft']) . ' in in cold states) or a frost-protected shallow foundation design'],
                 ['Design', 'Follow stamped plans or your building department\'s details; soil conditions set the final design'],
             ],
             'sections' => [
-                ['What the Price Includes (and What It Does Not)', '<p>The per-square-foot figure covers the slab and its thickened edges: forming, base, vapor retarder, rebar, concrete, placing and finishing. It does not cover the soil test or engineering, permits and inspections, plumbing and electrical rough-in under the slab, termite treatment, under-slab insulation, or major grading. On a house, those can add as much again as the slab itself, so get them priced separately.</p>'],
+                ['What the Price Includes (and What It Does Not)', '<p>The per-square-foot figure covers the slab and its thickened edges: forming, vapor retarder, rebar, concrete, placing and finishing. It does not cover excavation and the gravel base (about ' . Slab_Data::money_range(Slab_Data::site_prep_psf(), 2, ' to ') . ' per sq ft), the soil test or engineering, permits and inspections, plumbing and electrical rough-in under the slab, termite treatment, under-slab insulation, or major grading. On a house, those can add as much again as the slab itself, so get them priced separately.</p>'],
                 ['When a Slab Is the Right Foundation', '<p>Slabs suit flat lots, warm and mixed climates, and single-story homes where you want no steps at the doors. They are the cheapest common foundation. A crawl space or basement makes more sense on sloped lots, where frost is very deep, or when you want easy access to pipes and ducts. Our <a href="' . self::url('/slab-vs-crawl-space-foundation/') . '">slab vs. crawl space comparison</a> goes through the trade-offs. Structural foundations need a design that meets your local code, so treat these numbers as a budget, not a plan.</p>'],
             ],
             'faqs' => [
-                ['q' => 'How much does a slab foundation cost per square foot?', 'a' => sprintf('About %s per sq ft for a monolithic slab with thickened edges, before plumbing rough-in, engineering and permits.', Slab_Data::money_range($fpsf, 0, ' to '))],
+                ['q' => 'How much does a slab foundation cost per square foot?', 'a' => sprintf('About %s per sq ft for a monolithic slab with thickened edges, before the gravel base, plumbing rough-in, engineering and permits.', Slab_Data::money_range($fpsf, 0, ' to '))],
                 ['q' => 'How much does a slab foundation for a 1,200 sq ft house cost?', 'a' => sprintf('Roughly %s for a 30 x 40 ft monolithic slab. It takes about %s cubic yards of concrete including the thickened edges and waste.', self::mr($mid['installed']), number_format($mid['yd'], 1))],
                 ['q' => 'How deep is the thickened edge on a monolithic slab?', 'a' => sprintf('Typically %s inches deep and at least %d inches wide, but it must reach below the frost line where codes require it. Your plans or building department set the exact size.', Slab_Data::range($m['edge_depth_in']), (int) $m['edge_width_in'])],
                 ['q' => 'Is a slab foundation cheaper than a crawl space?', 'a' => 'Usually, yes. A slab needs less excavation, no stem walls and no floor framing. A crawl space costs more but gives access to plumbing and works better on sloped lots.'],
@@ -429,7 +429,7 @@ class Slab_Applications {
             'specs' => [
                 ['Thickness', '4 in (IRC minimum 3.5 in); 5 to 6 in under heavy machines'],
                 ['Concrete strength', number_format($sd['code']['psi_protected']) . ' PSI minimum for interior slabs not exposed to weather; ' . number_format($sd['code']['psi_exposed']) . ' PSI is common'],
-                ['Vapor retarder', '6-mil polyethylene minimum (IRC R506.2.3); 10 or 15-mil under finished floors; about ' . Slab_Data::money_range($vapor, 2, ' to ') . ' per sq ft'],
+                ['Vapor retarder', '6-mil polyethylene minimum (IRC R506.2.3; 10-mil in the 2021 edition); 10 or 15-mil under finished floors; about ' . Slab_Data::money_range($vapor, 2, ' to ') . ' per sq ft'],
                 ['Base', Slab_Data::r('site.gravel_depth_range') . ' in of compacted stone or clean sand'],
                 ['Finish', 'Steel trowel (' . Slab_Data::money_range($f['trowel']['range'], 2, ' to ') . ' per sq ft); no broom texture indoors'],
                 ['Joints', 'Saw-cut ' . Slab_Data::r('joints.sawcut_h') . ' hours after finishing, lined up with walls and columns'],
@@ -441,7 +441,7 @@ class Slab_Applications {
             'faqs' => [
                 ['q' => 'How much does a basement concrete floor cost?', 'a' => sprintf('About %s for a 24 x 36 ft basement at 4 inches thick, before polishing or coatings. It takes %s cubic yards of concrete with waste.', self::mr($base['installed']), number_format($base['yd'], 2))],
                 ['q' => 'How thick should an indoor concrete floor be?', 'a' => 'Four inches is standard for basements, additions and workshops (the IRC minimum is 3.5 inches). Go thicker under heavy equipment.'],
-                ['q' => 'Do I need a vapor barrier under an interior slab?', 'a' => 'Yes, the IRC calls for a 6-mil vapor retarder under slabs of heated spaces, and flooring makers often want a thicker one. It stops ground moisture from damaging flooring and coatings.'],
+                ['q' => 'Do I need a vapor barrier under an interior slab?', 'a' => 'Yes, the IRC calls for a 6-mil vapor retarder (10-mil in the 2021 edition) under slabs of heated spaces, and flooring makers often want a thicker one. It stops ground moisture from damaging flooring and coatings.'],
                 ['q' => 'How long before I can put flooring on new concrete?', 'a' => sprintf('Concrete reaches design strength in about %d days, but drying for flooring often takes longer. Test the moisture level as the flooring maker requires before installing.', (int) $sd['curing']['full_days'])],
             ],
             'links' => [

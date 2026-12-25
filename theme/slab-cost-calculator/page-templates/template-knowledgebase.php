@@ -140,7 +140,7 @@ $total_articles = array_sum(array_map('count', $grouped));
                     <div style="font-size: 0.8125rem; color: var(--slate-600); line-height: 1.5; margin-bottom: 1rem; flex-grow: 1;">
                       <?php
                       $excerpt = has_excerpt($cat_post) ? get_the_excerpt($cat_post) : wp_trim_words(wp_strip_all_tags($cat_post->post_content), 20, '...');
-                      echo esc_html(wp_trim_words($excerpt, 20, '...'));
+                      echo esc_html(str_replace(' -- ', ' — ', wp_trim_words($excerpt, 20, '...'))); // typed "--" in older excerpts
                       ?>
                     </div>
                     <a href="<?php echo esc_url(get_permalink($cat_post)); ?>" style="font-weight: 700; font-size: 0.8125rem; margin-top: auto; display: inline-flex; align-items: center; gap: 0.3rem;">

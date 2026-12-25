@@ -109,7 +109,7 @@ ob_start();
 <table class="data-table">
 <thead><tr><th>Item</th><th>Typical cost</th><th>When you need it</th></tr></thead>
 <tbody>
-<tr><td>Delivery fee</td><td><?php echo esc_html($m($fee)); ?> per load (calculator default)</td><td>Every order</td></tr>
+<tr><td>Delivery fee</td><td><?php echo esc_html($m($fee)); ?> per order (calculator default; some plants charge it per load)</td><td>Every order</td></tr>
 <tr><td>Short-load fee</td><td><?php echo esc_html($mr($flat)); ?> flat, or <?php echo esc_html(Slab_Data::mr('delivery.short_load_per_yd', 0, ' to ')); ?> per yard short</td><td>Orders below the plant minimum</td></tr>
 <tr><td>Fuel or environmental surcharge</td><td><?php echo esc_html(Slab_Data::mr('delivery.surcharge', 0, ' to ')); ?> per load</td><td>Most plants, varies with fuel prices</td></tr>
 <tr><td>Synthetic fiber</td><td><?php echo esc_html($mr($c['admixture_yd']['fiber'])); ?> per yd³</td><td>Helps control plastic shrinkage cracks; not a substitute for rebar</td></tr>

@@ -72,7 +72,7 @@ $app = Slab_Applications::get($app_slug);
               </tbody>
             </table>
             <div class="table-caption"><?php echo esc_html($app_slug === 'foundation'
-                ? 'Installed range uses the monolithic slab rate of ' . Slab_Data::money_range(Slab_Data::foundation_psf(), 0, '–') . '/sq ft (4 in floor with thickened edge, see our methodology). Concrete includes the thickened edge and waste.'
+                ? 'Installed low end: plain 4 in slab with a ' . (int) Slab_Data::get('monolithic.edge_depth_in')[0] . ' in deep edge. High end: vapor barrier, #4 rebar and an ' . (int) Slab_Data::get('monolithic.edge_depth_in')[1] . ' in deep edge, with 25% overhead and profit. Concrete includes the ' . (int) Slab_Data::get('monolithic.edge_depth_in')[1] . ' in edge and waste. Excavation and a gravel base are extra.'
                 : Slab_Data::cost_basis_note()); ?></div>
           </div>
 

@@ -58,7 +58,7 @@
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/12x12-concrete-slab-cost/')); ?>">12x12 Concrete Slab Cost</a></li>
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/20x20-concrete-slab-cost/')); ?>">20x20 Concrete Slab Cost</a></li>
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/24x24-concrete-slab-cost/')); ?>">24x24 Garage Slab Cost</a></li>
-            <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/concrete-slab-cost-by-size/')); ?>">All Slab Sizes (8x8 to 40x60)</a></li>
+            <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/concrete-slab-cost-by-size/')); ?>">All Slab Sizes (8x8 to 60x100)</a></li>
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/concrete-slab-cost-by-state/')); ?>">Slab Cost by State</a></li>
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/concrete-price-report/')); ?>">2026 Concrete Price Report</a></li>
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/concrete-cost-per-cubic-yard-pricing-explained/')); ?>">Cost Per Cubic Yard Guide</a></li>

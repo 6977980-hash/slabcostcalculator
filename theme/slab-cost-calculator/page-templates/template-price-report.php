@@ -122,7 +122,7 @@ $sd = Slab_Data::all();
         <ol>
           <li><strong>Unit prices.</strong> Each item above has a typical U.S. price and a range, set by us and kept in one data file that every page and calculator on this site reads. They are editorial estimates of typical <?php echo esc_html(Slab_Price_Report::YEAR); ?> prices. They are not averages from a survey of contractors or suppliers, and no sample size applies.</li>
           <li><strong>Installed costs.</strong> Slab costs are calculated, not collected. Concrete volume is length × width × thickness plus <?php echo (int) $sd['concrete']['waste_pct']; ?>% waste; the low end is a plain broom-finish slab with labor at <?php echo esc_html(Slab_Data::money($sd['labor']['sqft_range'][0], 2)); ?>/sq ft; the high end adds a vapor barrier and #4 rebar, labor at <?php echo esc_html(Slab_Data::money($sd['labor']['sqft_default'], 2)); ?>/sq ft and <?php echo (int) round($sd['overhead_profit'] * 100); ?>% contractor overhead and profit. Excavation, gravel base, pumping and permits are listed separately.</li>
-          <li><strong>Location.</strong> Each state and metro has one approximate location factor, set by us to reflect typical construction cost differences and weighted toward the state's main metro areas. It is applied to ready-mix and labor only, as in the calculator. It is not a measured price for each place.</li>
+          <li><strong>Location.</strong> Each state and metro has one approximate location factor, set by us to reflect typical construction cost differences and weighted toward the state's main metro areas. It is applied to ready-mix, excavation and labor only, as in the calculator. It is not a measured price for each place.</li>
           <li><strong>Updates.</strong> When a price in the data file changes, this report, the CSV, the calculator, the size pages and the state pages all change together. The date above is the last review.</li>
         </ol>
         <p>Formulas for volume, bags, rebar and joints are on the <a href="<?php echo esc_url(home_url('/methodology/')); ?>">methodology page</a>.</p>
@@ -135,7 +135,7 @@ $sd = Slab_Data::all();
 
         <h2 id="changes">Change Log</h2>
         <ul>
-          <li><time datetime="2026-12-25">December 25, 2026</time>: wording now says plainly that the figures are modelled estimates. No prices changed.</li>
+          <li><time datetime="2026-12-25">December 25, 2026</time>: wording now says plainly that the figures are modelled estimates, and the delivery fee is described per order, as the calculator charges it. No prices changed.</li>
           <li><time datetime="2026-11-22">November 22, 2026</time>: added 25x25, 50x100, 60x80 and 60x100 slabs. No prices changed.</li>
           <li><time datetime="2026-11-01">November 1, 2026</time>: added 12x15 and 24x50 slabs. No prices changed.</li>
           <li><time datetime="2026-10-13">October 13, 2026</time>: first published, with prices reviewed on October 12.</li>

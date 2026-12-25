@@ -65,7 +65,7 @@ $big = Slab_Data::size_costs(60, 40, 4);
         <p class="table-caption"><?php echo esc_html(Slab_Data::cost_basis_note()); ?></p>
 
         <h2 id="how-sizes-are-priced">How These Prices Are Worked Out</h2>
-        <p>Every size is priced with the same line items as the <a href="<?php echo esc_url(home_url('/')); ?>">concrete slab cost calculator</a>: ready-mix concrete with a delivery fee, forms, vapor barrier, #4 rebar, a broom finish and labor, at U.S. average prices. The thickness shown is the usual one for that kind of slab (4 inches for pads, sheds and patios, 5 for garages and driveways, 6 for shops and barns); each size page also lists 4, 5 and 6 inches. Excavation, a gravel base, a thickened edge, a pump and permits are extra and are listed on each page.</p>
+        <p>Every size is priced with the same line items as the <a href="<?php echo esc_url(home_url('/')); ?>">concrete slab cost calculator</a>: ready-mix concrete with a delivery fee, forms, a broom finish and labor, at U.S. average prices. The high end of each range adds a vapor barrier, #4 rebar and contractor overhead. The thickness shown is the usual one for that kind of slab (4 inches for pads, sheds and patios, 5 for garages and driveways, 6 for shops and barns); each size page also lists 4, 5 and 6 inches. Excavation, a gravel base, a thickened edge, a pump and permits are extra and are listed on each page.</p>
         <p>For a size that isn't here, enter it in the calculator, or use the <a href="<?php echo esc_url(home_url('/concrete-yard-calculator/')); ?>">cubic yard</a> and <a href="<?php echo esc_url(home_url('/concrete-bags-calculator/')); ?>">bags</a> calculators.</p>
 
         <section class="faq-section" aria-label="Frequently Asked Questions">

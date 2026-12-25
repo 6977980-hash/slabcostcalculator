@@ -550,6 +550,30 @@ class Slab_Data {
         return self::round_out([$lo, $hi], 1);
     }
 
+    /**
+     * Installed total for a monolithic slab foundation (4 in floor), to $100.
+     * Low = basic scope with the shallow edge; high = full scope with the deep
+     * edge, plus overhead and profit. Same method as foundation_psf().
+     */
+    public static function foundation_total($l, $w) {
+        $ed = self::get('monolithic.edge_depth_in');
+        $rm = self::get('concrete.ready_mix_default');
+        $c = self::size_costs($l, $w, 4);
+        $a = $l * $w;
+        return self::round_pair([
+            $c['installed_psf'][0] * $a + self::edge_yd($l, $w, 4, $ed[0]) * $rm,
+            $c['installed_psf'][1] * $a + self::edge_yd($l, $w, 4, $ed[1]) * $rm * (1 + self::get('overhead_profit')),
+        ], 100);
+    }
+
+    /** Installed total with a stamped finish instead of broom, to $10. */
+    public static function stamped_total($l, $w, $t = 4) {
+        $f = self::get('finish');
+        $add = ($f['stamped']['default'] - $f['broom']['default']) * $l * $w;
+        $c = self::size_costs($l, $w, $t);
+        return self::round_pair([$c['installed'][0] + $add, $c['installed'][1] + $add * (1 + self::get('overhead_profit'))], 10);
+    }
+
     /** The rows of the size table, in display order. */
     public static function size_table() {
         $sizes = [

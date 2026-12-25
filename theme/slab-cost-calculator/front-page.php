@@ -102,12 +102,12 @@ $f = $sd['finish'];
   </div>
 </section>
 
-<!-- Slab cost by size, high on the page (Search Console 2026-11-22: the
+<?php /* Slab cost by size, high on the page (Search Console 2026-11-22: the
      main keyword fell to page 3-5; the size pages that answer with a price
-     table rank 4-8). Every figure comes from inc/size-pages.php. -->
+     table rank 4-8). Every figure comes from inc/size-pages.php. */ ?>
 <section class="container home-size-prices" aria-labelledby="price-by-size">
   <h2 id="price-by-size">Concrete Slab Cost by Size (2026 Prices)</h2>
-  <p>Installed price with forms, #4 rebar, a broom finish and labor at U.S. average prices, at the usual thickness for each project. Click a size for yards, bags, a materials list and prices at 4, 5 and 6 inches, or <a href="#concrete-slab-calculator">enter your own size in the calculator</a>.</p>
+  <p>Installed price at U.S. average prices, at the usual thickness for each project. The low price is a plain slab with forms and a broom finish; the high price adds a vapor barrier, #4 rebar and contractor overhead. Click a size for yards, bags, a materials list and prices at 4, 5 and 6 inches, or <a href="#concrete-slab-calculator">enter your own size in the calculator</a>.</p>
   <div class="table-responsive">
     <table class="data-table">
       <thead><tr><th>Slab size</th><th>Typical use</th><th>Thickness</th><th>Installed cost</th><th>Per sq ft</th></tr></thead>
@@ -134,7 +134,7 @@ $f = $sd['finish'];
   </div>
 </section>
 
-<!-- Topic clusters (replaces the latest-posts grid) -->
+<!-- Topic clusters -->
 <div class="container">
   <?php get_template_part('template-parts/topic-clusters'); ?>
 </div>
@@ -157,7 +157,7 @@ $f = $sd['finish'];
             Key Cost Distinction: Material Cost vs. Total Installed Cost
           </div>
           <p>
-            <strong>Material-only cost</strong> includes the concrete (ready-mix or bags), form boards, vapor barrier, and rebar (<?php echo esc_html(Slab_Data::money_range($diy_psf, 2, '–')); ?>/sq ft). <strong>Installed cost</strong> includes form layout, reinforcement tying, screeding, bull floating, power troweling, saw-cut control joints, and curing (<?php echo esc_html(Slab_Data::money_range($psf, 2, '–')); ?>/sq ft). Site excavation, grading and a compacted gravel base add about <?php echo esc_html(Slab_Data::money_range(Slab_Data::site_prep_psf(), 2, '–')); ?>/sq ft when the site needs them.
+            <strong>Material-only cost</strong> includes the concrete (ready-mix or bags), form boards, vapor barrier, and rebar (<?php echo esc_html(Slab_Data::money_range($diy_psf, 2, '–')); ?>/sq ft). <strong>Installed cost</strong> includes form layout, reinforcement tying, screeding, bull floating, finishing, saw-cut control joints, and curing (<?php echo esc_html(Slab_Data::money_range($psf, 2, '–')); ?>/sq ft). Site excavation, grading and a compacted gravel base add about <?php echo esc_html(Slab_Data::money_range(Slab_Data::site_prep_psf(), 2, '–')); ?>/sq ft when the site needs them.
           </p>
         </div>
 

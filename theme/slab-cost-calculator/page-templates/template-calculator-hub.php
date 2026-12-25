@@ -18,7 +18,7 @@ slab_render_breadcrumbs();
     <header class="page-header" style="margin-bottom: 2.5rem;">
       <h1 class="hero-title">Concrete &amp; Flatwork Estimating Calculators</h1>
       <p class="hero-subtitle">
-        <?php echo (int) Slab_Calculator_Pages::tool_count(); ?> concrete calculators for contractors and DIY builders, each with its formula shown. Calculate volume, bags, rebar, gravel sub-base, labor, and total project budgets with zero guesswork.
+        Concrete calculators for contractors and DIY builders, each with its formula shown. Calculate volume, bags, rebar, gravel sub-base, labor, and total project budgets with zero guesswork.
       </p>
     </header>
 
@@ -143,7 +143,7 @@ slab_render_breadcrumbs();
       </div>
     </div>
 
-    <!-- Group 4: Posts, steps, buying and quotes (Phase 6) -->
+    <!-- Group 4: Posts, steps, buying and quotes -->
     <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--slate-900); margin-bottom: 1.25rem;">Posts, Steps, Buying &amp; Quotes</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
       <?php foreach (Slab_Tool_Pages::directory() as $tool_slug => $info) : ?>
@@ -160,7 +160,7 @@ slab_render_breadcrumbs();
       </div>
       <div class="subcalc-card">
         <h3 class="subcalc-title"><a href="<?php echo esc_url(home_url('/concrete-slab-cost-by-size/')); ?>">Slab Cost by Size</a></h3>
-        <p class="subcalc-desc">Yards, bags and installed price worked out for common sizes, from an 8x8 pad to a 40x60 barn floor.</p>
+        <p class="subcalc-desc">Yards, bags and installed price worked out for common sizes, from an 8x8 pad to a 60x100 building floor.</p>
         <a href="<?php echo esc_url(home_url('/concrete-slab-cost-by-size/')); ?>" style="font-weight: 700; font-size: 0.875rem;">See All Sizes &rarr;</a>
       </div>
     </div>

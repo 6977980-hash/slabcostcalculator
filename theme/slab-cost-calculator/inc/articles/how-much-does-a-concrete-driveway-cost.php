@@ -129,7 +129,7 @@ ob_start();
 <div class="formula-box">
 <div class="formula-label">Slope on a 40 ft driveway</div>
 <div class="formula-math">40 ft × <?php echo esc_html($slopes[0]); ?> in/ft = <?php echo esc_html(Slab_Data::num($fall_lo)); ?> in &nbsp;|&nbsp; 40 ft × <?php echo esc_html($slopes[1]); ?> in/ft = <?php echo esc_html(Slab_Data::num($fall_hi)); ?> in</div>
-<div class="formula-explanation">Aim for at least <?php echo esc_html($sd['site']['drainage_slope_preferred']); ?> inch of fall per foot, away from the garage and the house, toward the street or a drain. Water that sits on the slab or soaks the base under it is the most common cause of early failure.</div>
+<div class="formula-explanation">Aim for <?php echo esc_html($sd['site']['drainage_slope_preferred']); ?> inch of fall per foot (<?php echo esc_html($slopes[0]); ?> is the least that drains), away from the garage and the house, toward the street or a drain. Water that sits on the slab or soaks the base under it is the most common cause of early failure.</div>
 </div>
 <p>If the driveway slopes toward the garage, a trench drain at the garage door is cheaper than a wet garage. Steep driveways need a transition at the top and bottom so cars do not scrape.</p>
 
@@ -157,7 +157,7 @@ ob_start();
 $html = ob_get_clean();
 
 return [
-    'updated' => '2026-10-12',
+    'updated' => '2026-12-25',
     'html' => $html,
     'faqs' => [
         [
@@ -170,7 +170,7 @@ return [
         ],
         [
             'q' => 'What PSI concrete should I use for a driveway?',
-            'a' => 'In freeze-thaw regions use at least ' . number_format($code['psi_severe']) . ' PSI air-entrained concrete, the IRC minimum for garage floors and other exposed slabs. Where de-icing salt is used, ' . number_format($code['psi_deicing_recommended']) . ' PSI with ' . Slab_Data::r('concrete.air_entrainment_pct') . '% air is the safer choice. On a 2-car driveway the upgrade from ' . number_format($sd['concrete']['psi_base']) . ' PSI costs only about ' . $mr($psi4000_extra) . '.',
+            'a' => 'In freeze-thaw regions use at least ' . number_format($code['psi_severe']) . ' PSI air-entrained concrete, the IRC minimum there for garage floors, porches and steps. Where de-icing salt is used, ' . number_format($code['psi_deicing_recommended']) . ' PSI with ' . Slab_Data::r('concrete.air_entrainment_pct') . '% air is the safer choice. On a 2-car driveway the upgrade from ' . number_format($sd['concrete']['psi_base']) . ' PSI costs only about ' . $mr($psi4000_extra) . '.',
         ],
         [
             'q' => 'How much does a stamped concrete driveway cost?',

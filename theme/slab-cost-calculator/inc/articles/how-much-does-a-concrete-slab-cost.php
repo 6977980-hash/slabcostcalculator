@@ -43,8 +43,8 @@ $projects = [
     ['Patio or shed pad', '20 × 20 ft, 4 in', $psf, $c20['installed']],
     ['Driveway (2-car)', '20 × 40 ft, 5 in', Slab_Data::driveway_psf(), $drive['installed']],
     ['Garage floor', '24 × 24 ft, 5 in', Slab_Data::garage_psf(), $garage['installed']],
-    ['Monolithic house or shop foundation', '30 × 40 ft, 4 in floor, thickened edge', $found_psf, [$found_psf[0] * 1200, $found_psf[1] * 1200]],
-    ['Stamped patio', '20 × 20 ft, 4 in', $stamped_psf, [$stamped_psf[0] * 400, $stamped_psf[1] * 400]],
+    ['Monolithic house or shop foundation', '30 × 40 ft, 4 in floor, thickened edge', $found_psf, Slab_Data::foundation_total(30, 40)],
+    ['Stamped patio', '20 × 20 ft, 4 in', $stamped_psf, Slab_Data::stamped_total(20, 20)],
 ];
 
 // Line-item shares of the full-scope 20x20 direct cost.
@@ -108,7 +108,7 @@ ob_start();
 <?php endforeach; ?>
 </tbody>
 </table>
-<div class="table-caption">Per-square-foot ranges are rounded outward to whole dollars. Totals for the foundation and stamped rows are the per-square-foot range times the reference area.</div>
+<div class="table-caption">Per-square-foot ranges are rounded outward to whole dollars. Totals are worked out from the line items for that size, so they can differ a little from the rounded range times the area.</div>
 </div>
 <ul>
 <li><strong>Patios</strong> are the simplest slab: 4 inches, often mesh instead of rebar, and no vapor barrier. Finish is the big variable. See the <a href="<?php echo esc_url(home_url('/concrete-patio-slab-cost-guide/')); ?>">patio cost guide</a>.</li>
@@ -172,7 +172,7 @@ ob_start();
 $html = ob_get_clean();
 
 return [
-    'updated' => '2026-10-12',
+    'updated' => '2026-12-25',
     'html' => $html,
     'faqs' => [
         [

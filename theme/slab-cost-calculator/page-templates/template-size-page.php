@@ -225,9 +225,9 @@ slab_render_breadcrumbs();
 
         <h2 id="pour-day">Pour Day for <?php echo $an; ?> <?php echo esc_html($size); ?> Slab</h2>
         <ul>
-          <li><strong>Crew time:</strong> about <?php echo esc_html(Slab_Data::num(max(1, round($d['crew_hours'])))); ?> crew-hours to set forms, place, finish and cut joints (<?php echo esc_html(Slab_Data::num($sd['labor']['crew_hours_per_sqft'], 3)); ?> h per sq ft for a broom finish).</li>
+          <li><strong>Crew time:</strong> about <?php echo esc_html(Slab_Data::num(max(1, round($d['crew_hours'])))); ?> crew-hours to place, finish and cut joints (<?php echo esc_html(Slab_Data::num($sd['labor']['crew_hours_per_sqft'], 3)); ?> h per sq ft for a broom finish).</li>
           <?php if ($b['cheaper'] === 'truck' || $b['bags'] > 60) : ?>
-          <li><strong>Trucks:</strong> <?php echo esc_html(Slab_Data::num($d['ready_mix_yd'])); ?> yd³ is <?php echo (int) $b['trucks']; ?> <?php echo $b['trucks'] === 1 ? 'truck' : 'trucks'; ?>, about <?php echo esc_html(Slab_Data::num(round($d['unload_min'][0])) . '–' . Slab_Data::num(round($d['unload_min'][1]))); ?> minutes of unloading in total. Concrete must be placed within <?php echo (int) $sd['delivery']['discharge_min']; ?> minutes of batching.</li>
+          <li><strong>Trucks:</strong> <?php echo esc_html(Slab_Data::num($d['ready_mix_yd'])); ?> yd³ is <?php echo (int) $b['trucks']; ?> <?php echo $b['trucks'] === 1 ? 'truck' : 'trucks'; ?> at <?php echo (int) $sd['delivery']['truck_capacity_yd'][0]; ?> yd³ each (some plants load up to <?php echo (int) $sd['delivery']['truck_capacity_yd'][1]; ?>), about <?php echo esc_html(Slab_Data::num(round($d['unload_min'][0])) . '–' . Slab_Data::num(round($d['unload_min'][1]))); ?> minutes of unloading in total. Concrete must be placed within <?php echo (int) $sd['delivery']['discharge_min']; ?> minutes of batching.</li>
           <?php endif; ?>
           <?php if ($d['chute_short']) : ?>
           <li><strong>Reach:</strong> a truck chute reaches about <?php echo esc_html(Slab_Data::range($sd['site']['chute_reach_ft'], '–')); ?> ft. At <?php echo (int) min($d['l'], $d['w']); ?> ft wide, the middle is out of reach from one side, so plan access on two sides, a buggy, or a pump (<?php echo esc_html(Slab_Data::mr('pump.typical', 0, ' – ')); ?>).</li>
