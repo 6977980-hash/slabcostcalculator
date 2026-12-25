@@ -2,7 +2,8 @@
 /**
  * Compare 2-3 contractor quotes (Bid Checker v2), on /concrete-quote-checker/.
  * JS: initQuoteCompare() in supporting-calculators.js. Each quote is
- * benchmarked against its own scope with the Bid Check tab's rule, then
+ * priced by the calculator for its own scope and graded with the Bid Check
+ * tab's rule (assets/js/cost-rules.js), then
  * priced up to the most complete scope so the quotes compare like for like.
  *
  * @package SlabCostCalculator
@@ -36,7 +37,7 @@ $scope = [
       <input type="number" id="qc-thick" class="calc-control" value="4" min="0" step="0.5">
     </div>
   </div>
-  <p id="qc-region" class="calc-field-note">Prices: U.S. national average. Pick your state in the calculator above to adjust labor and concrete.</p>
+  <p id="qc-region" class="calc-field-note">Uses the prices in the calculator above: U.S. national average rates, plus any price you change there. Pick your state there first.</p>
 
   <div class="qc-grid" style="margin-top: 1rem;">
     <?php foreach ([1, 2, 3] as $i) : ?>

@@ -46,9 +46,9 @@ $extra = $e['order_yd'] - $e['net_yd'];
   </div>
   <div class="quantities-grid" style="margin-top: 1.25rem;">
     <div class="quantity-card" style="background: var(--primary-50); border-color: var(--primary-200);">
-      <div class="quantity-card-label">Order Volume</div>
+      <div class="quantity-card-label">Concrete With Waste</div>
       <div id="wst-out-order" class="quantity-card-value" style="color: var(--primary-800);"><?php echo esc_html(number_format($e['order_yd'], 2)); ?> yd³</div>
-      <div id="wst-out-net" class="quantity-card-note">Net: <?php echo esc_html(number_format($e['net_yd'], 2)); ?> yd³</div>
+      <div id="wst-out-net" class="quantity-card-note">Net: <?php echo esc_html(number_format($e['net_yd'], 2)); ?> yd³. Order <?php echo esc_html(number_format(Slab_Data::order_step($e['order_yd']), 2)); ?> yd³ of ready-mix</div>
     </div>
     <div class="quantity-card">
       <div class="quantity-card-label">Extra Concrete</div>

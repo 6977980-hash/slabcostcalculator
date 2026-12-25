@@ -89,7 +89,7 @@ ob_start();
 
 <h2>DIY Materials List for a 10x10 Slab</h2>
 <ul>
-<li><strong>Concrete:</strong> <?php echo (int) $e['bags80']; ?> × 80-lb bags, or <?php echo esc_html(number_format($e['order_yd'], 2)); ?> yd³ ready-mix (order to the nearest quarter yard the supplier allows).</li>
+<li><strong>Concrete:</strong> <?php echo (int) $e['bags80']; ?> × 80-lb bags, or <?php echo esc_html(number_format($e['order_yd'], 2)); ?> yd³ of ready-mix (order <?php echo esc_html(number_format(Slab_Data::order_step($e['order_yd']), 2)); ?> yd³, since plants round up).</li>
 <li><strong>Gravel base:</strong> about <?php echo esc_html(number_format(100 * $sd['site']['gravel_depth_in'] / 12 / 27 * $sd['site']['gravel_compaction'], 2)); ?> yd³ of crushed stone for a <?php echo (int) $sd['site']['gravel_depth_in']; ?>-inch compacted base (includes <?php echo (int) round(($sd['site']['gravel_compaction'] - 1) * 100); ?>% for compaction). See the <a href="<?php echo esc_url(home_url('/gravel-base-calculator/')); ?>">gravel base calculator</a>.</li>
 <li><strong>Forms:</strong> <?php echo (int) $e['perimeter']; ?> linear ft of 2x4 (or 2x6 for a 5 or 6-inch slab), plus stakes every <?php echo esc_html(Slab_Data::r('site.stake_spacing_ft')); ?> ft and screws.</li>
 <li><strong>Reinforcement:</strong> <?php echo (int) $grid['sticks']; ?> bars of #4 rebar at <?php echo (int) $sd['reinforcement']['rebar_base_spacing_in']; ?> in centers and about <?php echo (int) $grid['chairs']; ?> chairs, or a 10x10 area of welded wire mesh on chairs for light foot-traffic use. The <a href="<?php echo esc_url(home_url('/concrete-rebar-calculator/')); ?>">rebar calculator</a> lays out the grid.</li>
@@ -138,7 +138,7 @@ return [
         ],
         [
             'q' => 'How many yards of concrete is a 10x10 slab?',
-            'a' => 'A 10x10 slab 4 inches thick is ' . number_format($e['net_yd'], 2) . ' cubic yards. Order ' . number_format($e['order_yd'], 2) . ' yd³ to allow ' . $waste . '% for waste and uneven ground.',
+            'a' => 'A 10x10 slab 4 inches thick is ' . number_format($e['net_yd'], 2) . ' cubic yards, or ' . number_format($e['order_yd'], 2) . ' yd³ with ' . $waste . '% for waste and uneven ground. Ready-mix plants round up, so order ' . number_format(Slab_Data::order_step($e['order_yd']), 2) . ' yd³.',
         ],
         [
             'q' => 'Is it cheaper to use bags or ready-mix for a 10x10 slab?',

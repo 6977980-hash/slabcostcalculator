@@ -40,7 +40,8 @@ $sd = Slab_Data::all();
         <div class="formula-label">Imperial Volume Formulations</div>
         <div class="formula-math">Net Volume (ft³) = Length (ft) × Width (ft) × [Thickness (inches) ÷ 12]</div>
         <div class="formula-math">Cubic Yards (yd³) = Net Volume (ft³) ÷ 27</div>
-        <div class="formula-math">Gross Order Volume (yd³) = Net Volume (yd³) × (1 + Waste Factor %)</div>
+        <div class="formula-math">Concrete Needed (yd³) = Net Volume (yd³) × (1 + Waste Factor %)</div>
+        <div class="formula-math">Suggested Order (yd³) = Concrete Needed, rounded up to the next <?php echo esc_html(Slab_Data::num($sd['delivery']['order_step_yd'][0])); ?> yd³</div>
       </div>
 
       <div class="formula-box">
@@ -153,7 +154,14 @@ $sd = Slab_Data::all();
 
       <h2>8. How Size and Per-Square-Foot Costs Are Calculated</h2>
       <p>
-        Every cost table, FAQ and guide on this site is computed from the same line items and default rates as the calculator, so they cannot disagree with it. <?php echo esc_html(Slab_Data::cost_basis_note()); ?> The high end equals the top of the Bid Checker's "fair quote" band.
+        Every cost table, FAQ and guide on this site is computed from the same line items and default rates as the calculator, so they cannot disagree with it. <?php echo esc_html(Slab_Data::cost_basis_note()); ?> The high end equals the top of the Bid Checker's "within our estimate" band.
+      </p>
+
+      <p>
+        <strong>What the costs count.</strong> Concrete is priced on the exact volume with waste, not on the rounded order, so a real invoice can be slightly higher. The delivery fee is one amount for the whole project; the calculator has a switch for suppliers that charge it per truckload, with truck size and short-load fee. The labor rate covers placing, screeding and basic floating, and the finish (broom texture, trowel, exposed aggregate or stamping) is a separate line.
+      </p>
+      <p>
+        <strong>What the Bid Checker compares with.</strong> Its direct cost is every non-labor line in the calculator plus our standard labor rate for the location. Quotes up to <?php echo (int) round($sd['overhead_profit'] * 100); ?>% above it are "within our estimate": that is a <?php echo (int) round($sd['overhead_profit'] * 100); ?>% markup, which equals a <?php echo (int) round($sd['overhead_profit'] / (1 + $sd['overhead_profit']) * 100); ?>% profit-and-overhead margin on the price. Contingency is left out. These are modelled figures, not a survey of contractor bids.
       </p>
 
       <h2>9. Pricing Data Sourcing &amp; Regional Indexing</h2>

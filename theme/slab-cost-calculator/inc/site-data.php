@@ -185,7 +185,16 @@ class Slab_Data {
             ],
             'equipment_default' => 150.00,
             'contingency_pct' => 5,
-            'overhead_profit' => 0.25,             // Bid Checker high end = benchmark × 1.25
+            'overhead_profit' => 0.25,             // Bid Checker high end = direct cost × 1.25 (25% markup = 20% margin)
+            // Bid Checker verdicts, cheapest first. Worded as distance from our
+            // own estimate because prices here are modelled, not surveyed.
+            'bid_labels' => [
+                'low' => 'Below non-labor costs: check the scope',
+                'great' => 'Below our estimate',
+                'fair' => 'Within our estimate',
+                'premium' => 'Above our estimate',
+                'over' => 'Well above: ask for a breakdown',
+            ],
             'joints' => [
                 'ratio' => [2, 3],                  // × thickness (in) = spacing (ft)
                 'ratio_best' => [2, 2.5],
@@ -407,7 +416,7 @@ class Slab_Data {
      *    low end of the labor range; no reinforcement or vapor barrier.
      *  - 'full':  the calculator's default scope: ready-mix + delivery fee,
      *    forms, vapor barrier, #4 rebar @ 18 in, broom finish, $5/sq ft labor.
-     *    This is the Bid Checker benchmark ("fair" direct cost).
+     *    This is the Bid Checker's direct cost.
      */
     public static function estimate($l, $w, $t, $scope = 'full', $index = 1.0) {
         $d = self::all();
@@ -448,7 +457,7 @@ class Slab_Data {
     /**
      * Installed and DIY ranges for a slab size.
      * Installed: low = basic scope; high = full scope + 25% overhead and
-     * profit (the top of the Bid Checker's fair band).
+     * profit (the top of the Bid Checker's "within our estimate" band).
      * DIY materials: low = cheaper of ready-mix or bags + forms; high = that
      * plus vapor barrier and rebar.
      */
@@ -576,7 +585,7 @@ class Slab_Data {
     public static function cost_basis_note() {
         $d = self::all();
         return sprintf(
-            'Installed low end: plain broom-finish slab with ready-mix at %s/yd³ plus a %s delivery fee, forms and labor at %s/sq ft. High end: the calculator\'s default scope (adds a vapor barrier and #4 rebar at 18 in, labor at %s/sq ft) plus %d%% contractor overhead and profit. DIY materials: the cheaper of ready-mix or %s 80-lb bags, plus forms, up to vapor barrier and rebar.',
+            'Installed low end: plain broom-finish slab with ready-mix at %s/yd³ plus one %s delivery fee, forms and labor at %s/sq ft. High end: the calculator\'s default scope (adds a vapor barrier and #4 rebar at 18 in, labor at %s/sq ft) plus %d%% contractor overhead and profit. DIY materials: the cheaper of ready-mix or %s 80-lb bags, plus forms, up to vapor barrier and rebar.',
             self::money($d['concrete']['ready_mix_default']),
             self::money($d['delivery']['fee_default']),
             self::money($d['labor']['sqft_range'][0], 2),
@@ -587,8 +596,8 @@ class Slab_Data {
     }
 
     /**
-     * Rebar grid like the calculator's blueprint: #4 bars at the spacing
-     * with 3 in edge cover, +10% for laps and offcuts, chairs at grid
+     * Rebar grid like the calculator's blueprint (barPositions() in
+     * assets/js/cost-rules.js): #4 bars no further apart than the spacing, with 3 in edge cover, +10% for laps and offcuts, chairs at grid
      * intersections about 3-4 ft apart.
      */
     public static function rebar_grid($l, $w, $spacing_in = 18) {
@@ -597,11 +606,14 @@ class Slab_Data {
         $sp = $spacing_in / 12;
         $fill = function ($span) use ($cover, $sp) {
             $usable = $span - 2 * $cover;
-            $n = (int) floor($usable / $sp + 1e-9) + 1;
-            $step = $n > 1 ? $usable / ($n - 1) : 0;
+            if ($usable <= 0) {
+                return [];
+            }
+            // Rounded up, so bars are never further apart than the spacing.
+            $gaps = (int) ceil($usable / $sp - 1e-9);
             $out = [];
-            for ($i = 0; $i < $n; $i++) {
-                $out[] = $cover + $i * $step;
+            for ($i = 0; $i <= $gaps; $i++) {
+                $out[] = $cover + $usable * $i / $gaps;
             }
             return $out;
         };
@@ -662,6 +674,11 @@ class Slab_Data {
         return ceil($yd / $step - 1e-9) * $step;
     }
 
+    /** Truckloads for an order, at the smaller usual truck size. */
+    public static function truck_loads($order_yd) {
+        return $order_yd > 0 ? (int) ceil($order_yd / self::get('delivery.truck_capacity_yd')[0] - 1e-9) : 0;
+    }
+
     /**
      * Concrete bill for a volume, bagged vs. ready-mix truck, as used by
      * the bags-vs-truck tool (supporting-calculators.js, initBreakEven()).
@@ -692,7 +709,7 @@ class Slab_Data {
             'short' => $short,
             'short_fee' => $short_fee,
             'truck_cost' => $truck_cost,
-            'trucks' => $order > 0 ? (int) ceil($order / $d['delivery']['truck_capacity_yd'][0] - 1e-9) : 0,
+            'trucks' => self::truck_loads($order),
             'cheaper' => $bag_cost <= $truck_cost ? 'bags' : 'truck',
         ];
     }
@@ -844,6 +861,7 @@ class Slab_Data {
             'equipment' => $d['equipment_default'],
             'contingencyPct' => $d['contingency_pct'],
             'overheadProfit' => $d['overhead_profit'],
+            'bidLabels' => $d['bid_labels'],
             'jointRatio' => $d['joints']['ratio_blueprint'],
             'jointCapFt' => $d['joints']['cap_ft'],
             'jointMaxAspect' => $d['joints']['max_aspect'],

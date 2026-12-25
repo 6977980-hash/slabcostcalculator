@@ -92,7 +92,8 @@ $fmt = function ($n, $dec = 2) {
         <select id="calc-region" class="calc-control">
           <option value="us" selected>U.S. National Average (1.00)</option>
         </select>
-        <p id="calc-region-note" class="calc-field-note">Picking a location sets the ready-mix, excavation and labor rates below to that area's typical level. You can still type your own local prices afterwards. <a href="<?php echo esc_url(home_url('/concrete-slab-cost-by-state/')); ?>">Slab prices by state</a>.</p>
+        <p id="calc-region-note" class="calc-field-note">Picking a location sets the ready-mix, excavation and labor rates below to that area's typical level. Prices you type yourself are kept. <a href="<?php echo esc_url(home_url('/concrete-slab-cost-by-state/')); ?>">Slab prices by state</a>.</p>
+        <p id="calc-region-kept" class="calc-field-note calc-field-warn" role="status" hidden></p>
       </div>
 
       <!-- Basic Dimensions Section -->
@@ -325,7 +326,7 @@ $fmt = function ($n, $dec = 2) {
             <div class="calc-form-group">
               <label for="calc-finish-type" class="calc-label">Finish Style</label>
               <select id="calc-finish-type" class="calc-control">
-                <option value="broom" selected>Broom Finish (Standard Outdoor, +$<?php echo $v($fin['broom']['default']); ?>/sq ft)</option>
+                <option value="broom" selected>Broom Texture (Standard Outdoor, +$<?php echo $v($fin['broom']['default']); ?>/sq ft)</option>
                 <option value="trowel">Smooth Trowel (Interior/Garage, +$<?php echo $v($fin['trowel']['default']); ?>/sq ft)</option>
                 <option value="exposed">Exposed Aggregate Decorative (+$<?php echo $v($fin['exposed']['default']); ?>/sq ft)</option>
                 <option value="stamped">Stamped &amp; Stained Pattern (+$<?php echo $v($fin['stamped']['default']); ?>/sq ft)</option>
@@ -341,6 +342,10 @@ $fmt = function ($n, $dec = 2) {
                 <span class="calc-input-addon-right">/sq ft</span>
               </div>
             </div>
+          </div>
+          <div class="calc-form-group">
+            <label class="calc-label"><input type="checkbox" id="chk-finish-in-labor"> My labor price already includes this finish</label>
+            <p class="calc-field-note">The labor line covers placing, screeding and basic floating. The finish above is added on top, unless you tick this box.</p>
           </div>
         </div>
       </div>
@@ -411,7 +416,7 @@ $fmt = function ($n, $dec = 2) {
         <div class="scope-body">
           <div class="input-grid-3">
             <div class="calc-form-group">
-              <label class="calc-label"><input type="checkbox" id="chk-delivery-fee" checked> Ready-Mix Delivery / Short Load</label>
+              <label class="calc-label"><input type="checkbox" id="chk-delivery-fee" checked> Ready-Mix Delivery / Short Load <span id="calc-delivery-basis">(project total)</span></label>
               <p class="calc-field-note">Not charged when bagged concrete is selected.</p>
               <div class="calc-input-wrapper has-addon-left">
                 <span class="calc-input-addon-left">$</span>
@@ -432,6 +437,30 @@ $fmt = function ($n, $dec = 2) {
                 <input type="number" id="calc-equipment-amount" class="calc-control" aria-label="Equipment rental cost" value="<?php echo $v($sd['equipment_default'], 0); ?>" min="0" step="25">
               </div>
             </div>
+          </div>
+          <p id="calc-truck-note" class="calc-field-note"></p>
+          <div class="calc-form-group">
+            <label class="calc-label"><input type="checkbox" id="chk-delivery-per-load"> The delivery fee is per truckload</label>
+          </div>
+          <div id="row-delivery-per-load" hidden>
+            <div class="input-grid-3">
+              <div class="calc-form-group">
+                <label for="calc-truck-capacity" class="calc-label">Truck Capacity (yd³)</label>
+                <input type="number" id="calc-truck-capacity" class="calc-control" value="<?php echo esc_attr($sd['delivery']['truck_capacity_yd'][0]); ?>" min="1" max="20" step="0.5">
+              </div>
+              <div class="calc-form-group">
+                <label for="calc-short-load-fee" class="calc-label">Short-Load Fee</label>
+                <div class="calc-input-wrapper has-addon-left">
+                  <span class="calc-input-addon-left">$</span>
+                  <input type="number" id="calc-short-load-fee" class="calc-control" value="<?php echo $v(array_sum($sd['delivery']['short_load_flat']) / 2, 0); ?>" min="0" step="10">
+                </div>
+              </div>
+              <div class="calc-form-group">
+                <label for="calc-plant-minimum" class="calc-label">Plant Minimum (yd³)</label>
+                <input type="number" id="calc-plant-minimum" class="calc-control" value="<?php echo esc_attr($sd['delivery']['common_min_yd'][0]); ?>" min="0" max="20" step="0.5">
+              </div>
+            </div>
+            <p class="calc-field-note">The short-load fee is added once when the whole order is under the plant minimum. Enter 0 if your supplier has none.</p>
           </div>
         </div>
       </div>
@@ -502,9 +531,10 @@ $fmt = function ($n, $dec = 2) {
         <!-- Required Materials & Quantities Matrix -->
         <div class="quantities-grid">
           <div class="quantity-card">
-            <div class="quantity-card-label">Order Volume (w/ Waste)</div>
+            <div class="quantity-card-label">Concrete Needed (w/ Waste)</div>
             <div id="out-waste-yards" class="quantity-card-value"><?php echo esc_html($fmt($first['order_yd'])); ?> yd³</div>
             <div id="out-net-yards" class="quantity-card-note">Net: <?php echo esc_html($fmt($first['net_yd'])); ?> yd³</div>
+            <div id="out-order-yards" class="quantity-card-note">Suggested order: <?php echo esc_html($fmt(Slab_Data::order_step($first['order_yd']))); ?> yd³</div>
           </div>
 
           <div class="quantity-card">
@@ -516,7 +546,7 @@ $fmt = function ($n, $dec = 2) {
           <div class="quantity-card">
             <div class="quantity-card-label">Total Surface Area</div>
             <div id="out-area-sqft" class="quantity-card-value"><?php echo esc_html($fmt($first['area'], 0) . ' sq ft (' . $fmt($first['area'] * 0.09290304, 1) . ' m²)'); ?></div>
-            <div id="out-net-meters" class="quantity-card-note">Order volume: <?php echo esc_html($fmt($first_m3)); ?> m³</div>
+            <div id="out-net-meters" class="quantity-card-note">Concrete with waste: <?php echo esc_html($fmt($first_m3)); ?> m³</div>
           </div>
 
           <div class="quantity-card">
@@ -583,12 +613,12 @@ $fmt = function ($n, $dec = 2) {
               </tbody>
             </table>
           </div>
-
+          <p id="out-pricing-note" class="calc-field-note" hidden></p>
         </div>
 
         <!-- Bid checker -->
         <div id="tool-bid" class="calc-tool-panel" role="tabpanel" aria-labelledby="tab-bid"<?php echo $default_tab === 'bid' ? '' : ' hidden'; ?>>
-          <p class="calc-tool-intro">Enter the total your contractor quoted. We compare it with a benchmark for the same slab and scope you set in the calculator: materials at your entered prices plus labor at the regional standard rate, before any overhead or profit. Make sure the calculator scope (base, rebar, finish, pump, demolition) matches what the bid includes.</p>
+          <p class="calc-tool-intro">Enter the total your contractor quoted. We compare it with our own estimate for the same slab and scope: concrete, steel, base, finish and delivery at the prices in the calculator, plus labor at our standard rate for the location. Markup and contingency are left out. Make sure the calculator scope (base, rebar, finish, pump, demolition) matches what the bid includes.</p>
           <div id="bid-scope-line" class="bid-scope-line"></div>
           <div class="input-grid-2">
             <div class="calc-form-group">
@@ -600,14 +630,14 @@ $fmt = function ($n, $dec = 2) {
             </div>
           </div>
           <details class="bid-itemized">
-            <summary>Optional: enter the bid's line items to see where the markup sits</summary>
+            <summary>Optional: enter the bid's line items to see where it differs</summary>
             <div class="input-grid-2">
               <div class="calc-form-group">
                 <label for="bid-item-material" class="calc-label">Concrete &amp; reinforcement</label>
                 <div class="calc-input-wrapper has-addon-left"><span class="calc-input-addon-left">$</span><input type="number" id="bid-item-material" class="calc-control" min="0" step="25"></div>
               </div>
               <div class="calc-form-group">
-                <label for="bid-item-labor" class="calc-label">Labor (place &amp; finish)</label>
+                <label for="bid-item-labor" class="calc-label">Labor (placing &amp; basic finishing)</label>
                 <div class="calc-input-wrapper has-addon-left"><span class="calc-input-addon-left">$</span><input type="number" id="bid-item-labor" class="calc-control" min="0" step="25"></div>
               </div>
               <div class="calc-form-group">

@@ -59,7 +59,7 @@ $be = Slab_Data::break_even_yd(true);
         <input type="number" id="be-rm-price" class="calc-control" value="<?php echo esc_attr(number_format($c['ready_mix_default'], 0, '.', '')); ?>" min="0" step="5">
       </div>
       <div class="calc-form-group">
-        <label for="be-fee" class="calc-label">Delivery fee ($)</label>
+        <label for="be-fee" class="calc-label">Delivery fee, whole order ($)</label>
         <input type="number" id="be-fee" class="calc-control" value="<?php echo esc_attr(number_format($dl['fee_default'], 0, '.', '')); ?>" min="0" step="10">
       </div>
     </div>

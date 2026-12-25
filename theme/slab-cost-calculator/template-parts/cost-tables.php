@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
         <th>Slab Dimensions</th>
         <th>Surface Area</th>
         <th>Cubic Yards (4" Thick)</th>
-        <th>Order Volume (+10% Waste)</th>
+        <th>Cubic Yards With 10% Waste</th>
         <th>80-lb Bags (+10% Waste)</th>
         <th>60-lb Bags (+10% Waste)</th>
         <th>Materials Only (DIY)</th>
@@ -41,7 +41,7 @@ if (!defined('ABSPATH')) {
     </tbody>
   </table>
   <div class="table-caption">
-    *Note: All volumes are for a 4-inch slab with <?php echo esc_html(Slab_Data::get('concrete.waste_pct')); ?>% waste. Bag counts use 0.60 cu ft per 80-lb bag (45 bags per yd³) and 0.45 cu ft per 60-lb bag (60 bags per yd³), rounded up. Costs use the calculator's own line items and default rates. <?php echo esc_html(Slab_Data::cost_basis_note()); ?> Actual costs vary by locality and access; use the regional index in the calculator for your area.
+    *Note: All volumes are for a 4-inch slab with <?php echo esc_html(Slab_Data::get('concrete.waste_pct')); ?>% waste; ready-mix plants round the order up, usually to the next quarter yard. Bag counts use 0.60 cu ft per 80-lb bag (45 bags per yd³) and 0.45 cu ft per 60-lb bag (60 bags per yd³), rounded up. Costs use the calculator's own line items and default rates. <?php echo esc_html(Slab_Data::cost_basis_note()); ?> Actual costs vary by locality and access; use the regional index in the calculator for your area.
   </div>
   <p style="margin-top: 0.75rem;"><a href="<?php echo esc_url(home_url('/concrete-slab-cost-by-size/')); ?>"><strong>See all slab sizes, from 8x8 to 40x60 &rarr;</strong></a></p>
 </div>

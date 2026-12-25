@@ -146,8 +146,7 @@ class Slab_Calculator_Pages {
     public static function readymix_result($l, $w, $t, $psi) {
         $d = Slab_Data::all();
         $e = Slab_Data::estimate($l, $w, $t);
-        $step = $d['delivery']['order_step_yd'][0];
-        $order = ceil($e['order_yd'] / $step - 1e-9) * $step;
+        $order = Slab_Data::order_step($e['order_yd']);
         $price = Slab_Data::psi_price($psi);
         $short = $order < $d['delivery']['common_min_yd'][0];
         $concrete = [$order * $price[0], $order * $price[1]];
@@ -155,12 +154,13 @@ class Slab_Calculator_Pages {
         $short_fee = $short ? $d['delivery']['short_load_flat'] : [0, 0];
         return [
             'net_yd' => $e['net_yd'],
+            'required_yd' => $e['order_yd'],
             'order_yd' => $order,
             'price' => $price,
             'concrete' => $concrete,
             'short' => $short,
             'short_fee' => $short_fee,
-            'trucks' => (int) ceil($order / $d['delivery']['truck_capacity_yd'][0] - 1e-9),
+            'trucks' => Slab_Data::truck_loads($order),
             'total' => [$concrete[0] + $fee + $short_fee[0], $concrete[1] + $fee + $short_fee[1]],
             'bags80' => $e['bags80'],
         ];
@@ -273,7 +273,7 @@ class Slab_Calculator_Pages {
             'ready-mix-concrete-calculator' => [
                 'subtitle' => 'Plan a ready-mix order: yards to order, price by PSI strength, number of trucks, and the delivery and short-load fees that small orders pay.',
                 'meta' => sprintf('Ready-mix concrete calculator: yards to order, price by PSI (%s/yd³ for 3,000 PSI), trucks, delivery and short-load fees.', Slab_Data::money_range(Slab_Data::psi_price(3000), 0, '-')),
-                'answer' => sprintf('A 20 × 20 ft slab 4 inches thick needs <strong>%s cubic yards</strong> of ready-mix (with %d%% waste, rounded up). At %s per yard for 3,000 PSI plus a %s delivery fee, expect about <strong>%s</strong> for the concrete. A 10 × 10 slab (%s yd³) is below most plants\' minimum load and may add a short-load fee of %s.', $nf($rm['order_yd']), $waste, esc_html(Slab_Data::money_range($rm['price'], 0, ' to ')), esc_html(Slab_Data::money($dl['fee_default'])), esc_html($mr(Slab_Data::round_pair($rm['total'], 10))), $nf($rm_small['order_yd']), esc_html($mr($dl['short_load_flat']))),
+                'answer' => sprintf('A 20 × 20 ft slab 4 inches thick needs <strong>%s cubic yards</strong> of ready-mix (with %d%% waste, rounded up). At %s per yard for 3,000 PSI plus one %s delivery fee, expect about <strong>%s</strong> for the concrete. A 10 × 10 slab (%s yd³) is below most plants\' minimum load and may add a short-load fee of %s.', $nf($rm['order_yd']), $waste, esc_html(Slab_Data::money_range($rm['price'], 0, ' to ')), esc_html(Slab_Data::money($dl['fee_default'])), esc_html($mr(Slab_Data::round_pair($rm['total'], 10))), $nf($rm_small['order_yd']), esc_html($mr($dl['short_load_flat']))),
                 'sections' => [
                     ['How a Ready-Mix Order Is Priced', '<ul>'
                         . '<li><strong>Concrete:</strong> priced per cubic yard by strength: ' . esc_html(Slab_Data::money_range(Slab_Data::psi_price(3000), 0, '–')) . ' for 3,000 PSI, plus ' . esc_html(Slab_Data::money_range($c['psi_step_price'], 0, '–')) . ' for each 500 PSI more.</li>'
@@ -299,7 +299,7 @@ class Slab_Calculator_Pages {
                     ['Where the Extra Concrete Goes', '<p>Ground is never perfectly flat: a base that dips a quarter inch over a large slab can swallow a surprising amount of concrete. Forms bow a little under the weight of wet concrete, some spills from the chute or wheelbarrow, and some stays in the pump or mixer. The allowance below covers those losses so you finish the pour in one go.</p><ul>' . implode('', array_map(function ($pct, $text) {
                         return '<li><strong>' . (int) $pct . '%:</strong> ' . esc_html($text) . '</li>';
                     }, array_keys($c['waste_levels']), $c['waste_levels'])) . '</ul>'
-                        . self::formula('Order volume', 'Net volume × (1 + waste % ÷ 100)', 'Then round up to the plant\'s order step.')
+                        . self::formula('Concrete with waste', 'Net volume × (1 + waste % ÷ 100)', 'Then round up to the plant\'s order step.')
                         . '<p>More detail in our guide to the ' . self::link('/concrete-slab-waste-factor-explained/', 'concrete waste factor') . '.</p>'],
                 ],
                 'faqs' => [
@@ -334,7 +334,7 @@ class Slab_Calculator_Pages {
                 'meta' => sprintf('Rebar calculator for slabs: a 20x20 #4 grid at %d in needs %d ft of bar, %d twenty-foot sticks and %d chairs. Spacing, laps and edge cover.', $r['rebar_base_spacing_in'], (int) round($grid['lin_ft']), $grid['sticks'], $grid['chairs']),
                 'answer' => sprintf('A 20 × 20 ft slab with #4 rebar at %d inches each way needs about <strong>%d linear feet</strong> of bar including laps, which is <strong>%d twenty-foot sticks</strong> and about %d chairs.', $r['rebar_base_spacing_in'], (int) round($grid['lin_ft']), $grid['sticks'], $grid['chairs']),
                 'sections' => [
-                    ['How the Grid Is Laid Out', sprintf('<p>Bars start %d inches in from each edge (so they stay covered by concrete), then run at the chosen spacing in both directions. The total length gets %d%% added for laps and offcuts; where two bars meet end to end they overlap about %d bar diameters (%d inches for #4). Chairs hold the grid near the middle of the slab, roughly every %s ft. This is the same grid our slab calculator draws in its blueprint.</p>', $r['edge_cover_in'], (int) round($r['splice_allowance'] * 100), $r['lap_bar_diameters'], $r['lap_in_no4'], Slab_Data::range($r['chair_grid_ft'], ' to '))
+                    ['How the Grid Is Laid Out', sprintf('<p>Bars start %d inches in from each edge (so they stay covered by concrete), then run in both directions no further apart than the chosen spacing. The total length gets %d%% added for laps and offcuts; where two bars meet end to end they overlap about %d bar diameters (%d inches for #4). Chairs hold the grid near the middle of the slab, roughly every %s ft. This is the same grid our slab calculator draws in its blueprint.</p>', $r['edge_cover_in'], (int) round($r['splice_allowance'] * 100), $r['lap_bar_diameters'], $r['lap_in_no4'], Slab_Data::range($r['chair_grid_ft'], ' to '))
                         . '<p>Lighter foot-traffic slabs often use welded wire mesh instead; see the ' . self::link('/concrete-wire-mesh-calculator/', 'wire mesh calculator') . ' and our ' . self::link('/concrete-slab-reinforcement-rebar-vs-wire-mesh/', 'rebar vs. wire mesh guide') . '.</p>'],
                     ['Rebar for Common Slab Sizes', self::rebar_size_table()],
                     ['Worked Example: a 12 × 20 Carport Pad', (function () use ($r) {
@@ -432,7 +432,7 @@ class Slab_Calculator_Pages {
                     ['Worked Example: a 24 × 24 Garage Floor', sprintf('<p>A 576 sq ft garage floor with a broom finish is about %d crew-hours: a crew of %s working one long day. At %s per sq ft the labor line is about <strong>%s</strong>; stamped instead of broom would be about %s. Hiring a crew only for pour day (you set the forms, base and rebar) usually saves 20-30%% of that, and the %s shows the full installed price.</p>', (int) round(576 * $lab['crew_hours_per_sqft']), Slab_Data::range($lab['crew_size'], '-'), esc_html(Slab_Data::money($lab['sqft_default'], 2)), esc_html(Slab_Data::money(576 * $lab['sqft_default'], 0)), esc_html(Slab_Data::money(576 * $lab['sqft_stamped'], 0)), self::link('/24x24-concrete-slab-cost/', '24x24 slab cost page'))],
                 ],
                 'faqs' => [
-                    ['q' => 'How much does labor cost to pour a concrete slab?', 'a' => sprintf('About %s per sq ft for placing and finishing with a broom finish, so a 400 sq ft slab runs about %s in labor. Stamped and decorative finishes cost about %s per sq ft. Small jobs often have a minimum charge.', Slab_Data::money_range($lab['sqft_range'], 2, ' to '), Slab_Data::money_range([400 * $lab['sqft_range'][0], 400 * $lab['sqft_range'][1]], 0, ' to '), Slab_Data::money($lab['sqft_stamped'], 2))],
+                    ['q' => 'How much does labor cost to pour a concrete slab?', 'a' => sprintf('About %s per sq ft for placing and finishing with a broom finish, so a 400 sq ft slab runs about %s in labor. Stamped and decorative work costs about %s per sq ft in labor, with the stamping included. Small jobs often have a minimum charge.', Slab_Data::money_range($lab['sqft_range'], 2, ' to '), Slab_Data::money_range([400 * $lab['sqft_range'][0], 400 * $lab['sqft_range'][1]], 0, ' to '), Slab_Data::money($lab['sqft_stamped'], 2))],
                     ['q' => 'How much do concrete finishers charge per hour?', 'a' => sprintf('About %s per finisher-hour, or %s per crew-hour for a typical crew, depending on the area and the season.', Slab_Data::money_range($lab['worker_hour'], 0, ' to '), Slab_Data::money_range($lab['crew_hour'], 0, ' to '))],
                     ['q' => 'How long does it take a crew to pour a slab?', 'a' => sprintf('About %s crew-hours per sq ft for a broom finish: a 400 sq ft patio is roughly %d crew-hours, one day for a crew of %s. Stamped work takes about %s crew-hours per sq ft. Forms and base are usually set a day or more before the pour.', Slab_Data::num($lab['crew_hours_per_sqft'], 3), (int) round(400 * $lab['crew_hours_per_sqft']), Slab_Data::range($lab['crew_size'], '-'), Slab_Data::num($lab['crew_hours_per_sqft_stamped'], 2))],
                     ['q' => 'Is labor more than materials on a concrete slab?', 'a' => 'On most small and mid-size slabs, labor and the contractor\'s overhead make up roughly half of the installed price or more. Doing the site prep and forms yourself and hiring a crew only for pour day is a common way to save.'],
