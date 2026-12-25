@@ -157,7 +157,7 @@ class Slab_Applications {
             'subtitle' => 'Concrete driveway prices for 1, 2 and 3-car drives, the thickness and mix that stand up to cars and winter salt, and what adds to the bill.',
             'meta' => sprintf('Concrete driveway cost: %s/sq ft installed at 5 in thick, about %s for a 20x40 2-car drive. Mix, rebar, slope and tear-out costs.', Slab_Data::money_range($dpsf, 0, '-'), self::mr($two['installed'])),
             'preset' => 'driveway',
-            'answer' => sprintf('A new concrete driveway costs about <strong>%s per sq ft</strong> installed at 5 inches thick with rebar. A typical 20 × 40 ft two-car driveway runs <strong>%s</strong>. Removing an old driveway first adds roughly %s per sq ft.', esc_html(Slab_Data::money_range($dpsf, 0, ' to ')), esc_html(self::mr($two['installed'])), esc_html(Slab_Data::money_range($demo, 0, ' to '))),
+            'answer' => sprintf('A new concrete driveway costs about <strong>%s per sq ft</strong> installed at 5 inches thick (the high end includes rebar). A typical 20 × 40 ft two-car driveway runs <strong>%s</strong>. Removing an old driveway first adds roughly %s per sq ft.', esc_html(Slab_Data::money_range($dpsf, 0, ' to ')), esc_html(self::mr($two['installed'])), esc_html(Slab_Data::money_range($demo, 0, ' to '))),
             'size_title' => 'Driveway Sizes and Costs (5 in thick)',
             'sizes' => [
                 self::size_row('1-car, short', 10, 20, 5),
