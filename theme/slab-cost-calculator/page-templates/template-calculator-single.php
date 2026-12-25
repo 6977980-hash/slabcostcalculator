@@ -41,7 +41,7 @@ $foot_demo = 80 * 1 * 1 * (1 + $sd['concrete']['waste_pct'] / 100);
 $wt_demo = $vol_demo * $sd['concrete']['density_lb_ft3'];
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" tabindex="-1" class="site-main">
   <div class="container">
     <div class="content-grid">
       <article class="article-content">
@@ -398,6 +398,8 @@ $wt_demo = $vol_demo * $sd['concrete']['density_lb_ft3'];
 
         <?php get_template_part('template-parts/calculator-faq'); ?>
 
+        <?php get_template_part('template-parts/related-links', null, ['slug' => $slug]); ?>
+
         <?php get_template_part('template-parts/author-bio'); ?>
 
       </article>
@@ -407,9 +409,12 @@ $wt_demo = $vol_demo * $sd['concrete']['density_lb_ft3'];
         <div class="sidebar-widget">
           <div class="widget-title">Other Calculators</div>
           <ul class="calculator-nav-list">
-            <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/')); ?>">Slab Cost Calculator</a></li>
+            <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/')); ?>">Concrete Slab Cost Calculator</a></li>
             <?php foreach (Slab_Calculator_Pages::directory() as $calc_slug => $calc_info) : if ($calc_slug === $slug) continue; ?>
               <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/' . $calc_slug . '/')); ?>"><?php echo esc_html($calc_info[1]); ?></a></li>
+            <?php endforeach; ?>
+            <?php foreach (Slab_Tool_Pages::directory() as $tool_slug => $tool_info) : ?>
+              <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/' . $tool_slug . '/')); ?>"><?php echo esc_html($tool_info[1]); ?></a></li>
             <?php endforeach; ?>
           </ul>
         </div>

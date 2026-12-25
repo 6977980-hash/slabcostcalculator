@@ -13,7 +13,7 @@ get_header();
 slab_render_breadcrumbs();
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" tabindex="-1" class="site-main">
   <div class="container">
     <div class="content-grid">
       <article class="article-content">
@@ -40,6 +40,8 @@ slab_render_breadcrumbs();
             <a href="<?php echo esc_url(home_url('/')); ?>#concrete-slab-calculator" class="header-cta-btn" style="padding: 0.85rem 1.75rem; font-size: 1rem;">Launch Concrete Slab Calculator &rarr;</a>
           </div>
 
+          <?php get_template_part('template-parts/related-links', null, ['slug' => get_post_field('post_name', get_the_ID())]); ?>
+
           <?php get_template_part('template-parts/author-bio'); ?>
 
         <?php
@@ -51,7 +53,7 @@ slab_render_breadcrumbs();
         <div class="sidebar-widget">
           <div class="widget-title">Calculators</div>
           <ul class="calculator-nav-list">
-            <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/')); ?>">Slab Cost Calculator</a></li>
+            <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/')); ?>">Concrete Slab Cost Calculator</a></li>
             <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/concrete-volume-calculator/')); ?>">Volume Calculator</a></li>
             <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/concrete-bags-calculator/')); ?>">Bags Calculator</a></li>
             <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/concrete-rebar-calculator/')); ?>">Rebar Calculator</a></li>

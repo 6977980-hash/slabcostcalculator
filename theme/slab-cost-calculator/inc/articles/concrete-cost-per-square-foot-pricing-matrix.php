@@ -182,7 +182,7 @@ ob_start();
 $html = ob_get_clean();
 
 return [
-    'updated' => '2026-10-12',
+    'updated' => '2026-12-25',
     'html' => $html,
     'faqs' => [
         [

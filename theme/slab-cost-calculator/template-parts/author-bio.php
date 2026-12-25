@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
     AA
   </div>
   <div class="author-meta">
-    <h4>Created and maintained by <?php echo esc_html(SLAB_AUTHOR_NAME); ?></h4>
+    <p class="author-name">Created and maintained by <?php echo esc_html(SLAB_AUTHOR_NAME); ?></p>
     <div class="author-role">Slab Cost Calculator</div>
     <div class="author-bio">
       Prices on this site are modelled planning estimates, not contractor quotes or survey results, and no licensed engineer has reviewed the content. See <a href="<?php echo esc_url(home_url('/methodology/')); ?>">how the numbers are calculated</a> and <a href="<?php echo esc_url(home_url('/authors/')); ?>">who runs this site</a>.

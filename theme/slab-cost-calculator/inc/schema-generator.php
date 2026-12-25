@@ -49,7 +49,7 @@ class Slab_Schema_Generator {
                 'description' => $hub['description'],
                 'isPartOf' => ['@id' => home_url('/#website')],
                 'inLanguage' => 'en-US',
-                'dateModified' => SLAB_CONTENT_UPDATED,
+                'dateModified' => Slab_Content_Dates::for_route(get_query_var('slab_route')),
             ];
             // The price report also describes its data as a Dataset, with
             // the CSV as the download (inc/price-report.php).
@@ -65,7 +65,7 @@ class Slab_Schema_Generator {
                     'publisher' => ['@id' => home_url('/#organization')],
                     'license' => 'https://creativecommons.org/licenses/by/4.0/',
                     'isAccessibleForFree' => true,
-                    'dateModified' => SLAB_CONTENT_UPDATED,
+                    'dateModified' => Slab_Content_Dates::for_route('price_report'),
                     'temporalCoverage' => Slab_Price_Report::YEAR,
                     'spatialCoverage' => ['@type' => 'Place', 'name' => 'United States'],
                     'measurementTechnique' => 'Cost model: editorial unit prices combined with the calculator line items (volume plus waste, ready-mix and delivery, forms, vapor barrier, rebar, finish, labor, overhead and profit); state figures apply a location factor to ready-mix and labor.',
@@ -96,7 +96,7 @@ class Slab_Schema_Generator {
                 'description' => $hub['description'],
                 'isPartOf' => ['@id' => home_url('/#website')],
                 'inLanguage' => 'en-US',
-                'dateModified' => SLAB_CONTENT_UPDATED,
+                'dateModified' => Slab_Content_Dates::for_route(get_query_var('slab_route')),
             ];
             $schemas[] = [
                 '@context' => 'https://schema.org',
@@ -108,6 +108,7 @@ class Slab_Schema_Generator {
                 'url' => $url,
                 'description' => $hub['description'],
                 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
+                'featureList' => self::feature_list(get_query_var('slab_route') === 'quote_checker' ? 'quote' : Slab_Tool_Pages::directory()[get_query_var('slab_slug')][0]),
             ];
             // Same Q&As the page shows (inc/tool-pages.php, or
             // page-templates/template-quote-checker.php for the quote checker).
@@ -282,6 +283,8 @@ class Slab_Schema_Generator {
             ? 'Interactive concrete slab estimating software calculating volume in cubic yards and meters, bag requirements, sub-base gravel, rebar reinforcement, labor, and total project budget.'
             : html_entity_decode(Slab_SEO_Engine::get_meta_description(), ENT_QUOTES);
 
+        $tool = $is_home ? 'primary' : (Slab_Calculator_Pages::tool(get_post_field('post_name', get_queried_object_id())) ?: 'primary');
+
         return [
             '@context' => 'https://schema.org',
             '@type' => 'SoftwareApplication',
@@ -296,7 +299,19 @@ class Slab_Schema_Generator {
                 'price' => '0',
                 'priceCurrency' => 'USD'
             ],
-            'featureList' => [
+            'featureList' => self::feature_list($tool)
+        ];
+    }
+
+    /**
+     * What each tool does, by tool key (Slab_Calculator_Pages::directory(),
+     * Slab_Tool_Pages::directory()). Every page used to list the slab cost
+     * calculator's features, so the volume tool claimed rebar and PDF
+     * output. List only what the visitor can do on that page.
+     */
+    private static function feature_list($tool) {
+        $features = [
+            'primary' => [
                 'Imperial and Metric unit conversion',
                 'Ready-Mix vs Bagged concrete cost comparison',
                 'Sub-base gravel and site preparation calculations',
@@ -304,9 +319,33 @@ class Slab_Schema_Generator {
                 'Formwork lumber and vapor barrier estimating',
                 'Customizable labor rates and contractor markup',
                 'Real-time line-item Bill of Quantities output',
-                'Printable and downloadable project estimates'
-            ]
+                'Printable and downloadable project estimates',
+            ],
+            'quote' => [
+                'Contractor quote compared with a scope-matched estimate',
+                'Estimate from your slab size, thickness, finish and location',
+                'Editable material and labor prices',
+                'Side-by-side comparison of two or three quotes',
+            ],
+            'volume' => ['Slab volume in cubic yards, cubic feet and cubic meters', 'Any rectangular length, width and thickness'],
+            'yards' => ['Cubic yards with a waste allowance', 'Suggested ready-mix order rounded up', 'Number of truckloads'],
+            'bags' => ['Bag count for 40, 50, 60 and 80 lb bags', 'Adjustable waste allowance', 'Material cost from your price per bag'],
+            'mix' => ['Portland cement, sand, stone and water quantities', 'Four mix ratios from 1:1.5:3 to 1:3:6', 'Adjustable waste allowance'],
+            'readymix' => ['Suggested ready-mix order in cubic yards', 'Price per yard by strength from 2,500 to 5,000 PSI', 'Delivery and short-load fees'],
+            'waste' => ['Waste allowance by site condition', 'Extra concrete and its cost', 'Cost of running short', 'Equivalent number of 80 lb bags'],
+            'weight' => ['Wet and cured slab weight', 'Results in pounds, tons and metric units'],
+            'rebar' => ['Rebar footage at 12, 18 or 24 inch spacing with 10% for splices', 'Number of 10 ft or 20 ft sticks', 'Support chair count'],
+            'mesh' => ['Welded wire mesh sheets or rolls with overlaps', 'Support chair count', 'Mesh cost range'],
+            'forms' => ['Form board count by board length', 'Stake count at 3 or 4 ft spacing', 'Forms budget'],
+            'gravel' => ['Crushed gravel volume with 15% extra for compaction', 'Gravel weight in tons'],
+            'footing' => ['Concrete for strip footings and round piers', 'Multiple footings or piers at once', 'Bagged concrete equivalent'],
+            'labor' => ['Labor cost by finish and site access', 'Estimated crew hours'],
+            'removal' => ['Concrete removal and disposal cost', 'Debris weight in tons', 'Allowance for reinforced slabs'],
+            'fenceposts' => ['Concrete bags per post and for the whole fence', 'Wood and steel post sizes', 'Regular and fast-setting mix', 'Gravel for the post holes'],
+            'steps' => ['Concrete volume for steps and a landing', 'Do-it-yourself and contractor cost', 'Riser and tread check against IRC limits'],
+            'breakeven' => ['Bagged concrete and ready-mix cost side by side', 'Mixer rental, delivery and short-load fees', 'Your own prices for every item'],
         ];
+        return isset($features[$tool]) ? $features[$tool] : $features['primary'];
     }
 
     /**

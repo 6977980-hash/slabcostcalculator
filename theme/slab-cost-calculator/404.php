@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 get_header();
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" tabindex="-1" class="site-main">
   <div class="container container-narrow" style="text-align: center; padding: 4rem 1rem;">
     <div style="font-size: 5rem; font-weight: 900; color: var(--primary-600); line-height: 1;">404</div>
     <h1 class="hero-title" style="margin-top: 1rem;">Page or Calculator Not Found</h1>

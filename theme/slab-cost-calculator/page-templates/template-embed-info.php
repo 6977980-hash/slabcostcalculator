@@ -17,7 +17,7 @@ get_header();
 slab_render_breadcrumbs();
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" tabindex="-1" class="site-main">
   <div class="container">
     <div class="content-grid">
       <article class="article-content">

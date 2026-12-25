@@ -27,7 +27,7 @@ $small = Slab_Data::size_costs(8, 10, 4);
 $big = Slab_Data::size_costs(60, 40, 4);
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" tabindex="-1" class="site-main">
   <div class="container">
     <div class="content-grid">
       <article class="article-content">
@@ -36,7 +36,7 @@ $big = Slab_Data::size_costs(60, 40, 4);
           <p class="hero-subtitle">Concrete, bags and installed price for <?php echo count($rows); ?> common slab sizes, from an 8 × 8 hot tub pad to a 60 × 100 pole barn floor. Each size has its own page with a full materials list, bags vs. ready-mix, pour-day notes and a calculator set to that size.</p>
           <p class="hero-answer"><strong>Quick answer:</strong> installed concrete slabs run about <?php echo esc_html(Slab_Data::money_range(Slab_Data::installed_psf(), 0, ' to ')); ?> per sq ft at 4 inches. Small slabs cost more per foot (an 8 × 10 is about <?php echo esc_html(Slab_Data::money_range(Slab_Data::round_out($small['installed_psf'], 0.5), 2, ' to ')); ?>) because delivery and setup are spread over less area; a 40 × 60 is about <?php echo esc_html(Slab_Data::money_range(Slab_Data::round_out($big['installed_psf'], 0.5), 2, ' to ')); ?>.</p>
           <div class="trust-bar">
-            <div class="trust-item"><strong>Last Updated:</strong> <time datetime="<?php echo esc_attr(SLAB_CONTENT_UPDATED); ?>"><?php echo esc_html(wp_date('F j, Y', strtotime(SLAB_CONTENT_UPDATED . ' 12:00:00'))); ?></time></div>
+            <div class="trust-item"><strong>Last Updated:</strong> <?php echo Slab_Content_Dates::time_tag(Slab_Content_Dates::for_route('size_hub')); ?></div>
             <div class="trust-item"><a href="<?php echo esc_url(home_url('/methodology/')); ?>" style="font-weight: 600; text-decoration: underline;">How these numbers are calculated &rarr;</a></div>
           </div>
         </header>
@@ -65,7 +65,7 @@ $big = Slab_Data::size_costs(60, 40, 4);
         <p class="table-caption"><?php echo esc_html(Slab_Data::cost_basis_note()); ?></p>
 
         <h2 id="how-sizes-are-priced">How These Prices Are Worked Out</h2>
-        <p>Every size is priced with the same line items as the <a href="<?php echo esc_url(home_url('/')); ?>">slab cost calculator</a>: ready-mix concrete with a delivery fee, forms, vapor barrier, #4 rebar, a broom finish and labor, at U.S. average prices. The thickness shown is the usual one for that kind of slab (4 inches for pads, sheds and patios, 5 for garages and driveways, 6 for shops and barns); each size page also lists 4, 5 and 6 inches. Excavation, a gravel base, a thickened edge, a pump and permits are extra and are listed on each page.</p>
+        <p>Every size is priced with the same line items as the <a href="<?php echo esc_url(home_url('/')); ?>">concrete slab cost calculator</a>: ready-mix concrete with a delivery fee, forms, vapor barrier, #4 rebar, a broom finish and labor, at U.S. average prices. The thickness shown is the usual one for that kind of slab (4 inches for pads, sheds and patios, 5 for garages and driveways, 6 for shops and barns); each size page also lists 4, 5 and 6 inches. Excavation, a gravel base, a thickened edge, a pump and permits are extra and are listed on each page.</p>
         <p>For a size that isn't here, enter it in the calculator, or use the <a href="<?php echo esc_url(home_url('/concrete-yard-calculator/')); ?>">cubic yard</a> and <a href="<?php echo esc_url(home_url('/concrete-bags-calculator/')); ?>">bags</a> calculators.</p>
 
         <section class="faq-section" aria-label="Frequently Asked Questions">

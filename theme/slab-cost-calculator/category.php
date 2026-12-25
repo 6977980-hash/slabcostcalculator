@@ -13,7 +13,7 @@ get_header();
 slab_render_breadcrumbs();
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" tabindex="-1" class="site-main">
   <div class="container">
     <header class="page-header" style="margin-bottom: 2.5rem;">
       <h1 class="hero-title"><?php single_cat_title(); ?></h1>
@@ -22,6 +22,29 @@ slab_render_breadcrumbs();
 
     <div class="content-grid">
       <div>
+        <?php if (is_category('cost-guides')) : ?>
+          <!-- The 10x10, 12x12, 20x20 and 24x24 guides moved to size pages. -->
+          <section style="margin-bottom: 2.5rem;" aria-labelledby="cost-by-size">
+            <h2 id="cost-by-size" style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.75rem;">Slab Cost by Size</h2>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Slab size</th><th>Thickness</th><th>Concrete with waste</th><th>Installed cost</th></tr></thead>
+                <tbody>
+                  <?php foreach (array_keys(Slab_Size_Pages::retired_articles()) as $slab_size) : $slab_row = Slab_Size_Pages::data($slab_size); ?>
+                  <tr>
+                    <td><a href="<?php echo esc_url(home_url(Slab_Size_Pages::path($slab_size))); ?>"><?php echo esc_html($slab_size); ?> concrete slab cost</a></td>
+                    <td><?php echo (int) $slab_row['t']; ?> in</td>
+                    <td><?php echo esc_html(number_format($slab_row['est']['order_yd'], 2)); ?> yd³</td>
+                    <td><?php echo esc_html(Slab_Data::money_range($slab_row['installed'], 0, '–')); ?></td>
+                  </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+              <div class="table-caption">All sizes from 8 × 8 to 60 × 100 ft: <a href="<?php echo esc_url(home_url(Slab_Size_Pages::hub_path())); ?>">concrete slab cost by size</a>.</div>
+            </div>
+          </section>
+        <?php endif; ?>
+
         <?php if (have_posts()) : ?>
           <div style="display: flex; flex-direction: column; gap: 2rem;">
             <?php while (have_posts()) : the_post(); ?>
@@ -48,7 +71,7 @@ slab_render_breadcrumbs();
         <div class="sidebar-widget">
           <div class="widget-title">Popular Calculators</div>
           <ul class="calculator-nav-list">
-            <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/')); ?>">Slab Cost Calculator</a></li>
+            <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/')); ?>">Concrete Slab Cost Calculator</a></li>
             <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/concrete-volume-calculator/')); ?>">Volume Calculator</a></li>
             <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/concrete-bags-calculator/')); ?>">Bags Calculator</a></li>
           </ul>

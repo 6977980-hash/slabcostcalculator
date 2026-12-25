@@ -22,7 +22,7 @@ get_header();
 slab_render_breadcrumbs();
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" tabindex="-1" class="site-main">
   <div class="container">
     <div class="content-grid">
       <article class="article-content">
@@ -49,6 +49,8 @@ slab_render_breadcrumbs();
           <?php endforeach; ?>
         </section>
 
+        <?php get_template_part('template-parts/related-links', null, ['slug' => $slug]); ?>
+
         <?php get_template_part('template-parts/author-bio'); ?>
       </article>
 
@@ -56,7 +58,7 @@ slab_render_breadcrumbs();
         <div class="sidebar-widget">
           <div class="widget-title">Other Calculators</div>
           <ul class="calculator-nav-list">
-            <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/')); ?>">Slab Cost Calculator</a></li>
+            <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/')); ?>">Concrete Slab Cost Calculator</a></li>
             <?php foreach (Slab_Tool_Pages::directory() as $tool_slug => $info) : if ($tool_slug === $slug) continue; ?>
               <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/' . $tool_slug . '/')); ?>"><?php echo esc_html($info[1]); ?></a></li>
             <?php endforeach; ?>

@@ -9,9 +9,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-// Date the site's prices and homepage content were last reviewed. Shown as
-// "Last Updated" instead of the current month, so the date only moves when
-// someone actually changes the content. Update it when prices are revised.
+// Date the site's prices were last reviewed. Shown as "Prices last reviewed".
+// Update it when prices are revised. When a page's content last changed is
+// kept per page group in inc/content-dates.php.
 define('SLAB_CONTENT_UPDATED', '2026-10-12');
 
 // The person who creates and maintains the site: bylines, author box,
@@ -171,6 +171,8 @@ require_once get_template_directory() . '/inc/tool-pages.php';
 require_once get_template_directory() . '/inc/state-pages.php';
 require_once get_template_directory() . '/inc/price-report.php';
 require_once get_template_directory() . '/inc/embed-widget.php';
+require_once get_template_directory() . '/inc/related-links.php';
+require_once get_template_directory() . '/inc/content-dates.php';
 require_once get_template_directory() . '/inc/schema-generator.php';
 require_once get_template_directory() . '/inc/sitemap-generator.php';
 require_once get_template_directory() . '/inc/llms-txt-generator.php';

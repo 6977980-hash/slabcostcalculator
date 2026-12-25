@@ -61,6 +61,14 @@ class Slab_Post_Figures {
         return $text;
     }
 
+    /** Date the figures in the stored posts were brought in line with inc/site-data.php. */
+    const CORRECTED = '2026-10-12';
+
+    /** True when this file changes the text of a post. */
+    public static function has($slug) {
+        return !empty(self::rules()[$slug]);
+    }
+
     /** Escape a replacement so "$7" is not read as a backreference. */
     private static function lit($s) {
         return str_replace(['\\', '$'], ['\\\\', '\\$'], $s);

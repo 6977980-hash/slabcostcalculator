@@ -12,8 +12,8 @@
       </div>
 
       <!-- Col 2: Calculators -->
-      <div class="footer-col">
-        <h4>Calculators</h4>
+      <nav class="footer-col" aria-labelledby="footer-calculators">
+        <p class="footer-heading" id="footer-calculators">Calculators</p>
         <ul class="footer-links">
           <li><a href="<?php echo esc_url(home_url('/')); ?>">Concrete Slab Cost Calculator</a></li>
           <li><a href="<?php echo esc_url(home_url('/concrete-volume-calculator/')); ?>">Concrete Volume Calculator</a></li>
@@ -27,11 +27,11 @@
           <li><a href="<?php echo esc_url(home_url('/concrete-labor-cost-calculator/')); ?>">Concrete Labor Cost Calculator</a></li>
           <li><a href="<?php echo esc_url(home_url('/concrete-removal-cost-calculator/')); ?>">Concrete Removal Calculator</a></li>
         </ul>
-      </div>
+      </nav>
 
       <!-- Col 3: Cost Guides -->
-      <div class="footer-col">
-        <h4>Cost Guides</h4>
+      <nav class="footer-col" aria-labelledby="footer-guides">
+        <p class="footer-heading" id="footer-guides">Cost Guides</p>
         <ul class="footer-links">
           <li><a href="<?php echo esc_url(home_url('/how-much-does-a-concrete-slab-cost/')); ?>">Concrete Slab Cost Overview</a></li>
           <li><a href="<?php echo esc_url(home_url('/concrete-cost-per-square-foot-pricing-matrix/')); ?>">Cost Per Sq Ft (2026)</a></li>
@@ -44,11 +44,11 @@
           <li><a href="<?php echo esc_url(home_url('/concrete-price-report/')); ?>">2026 Concrete Price Report</a></li>
           <li><a href="<?php echo esc_url(home_url('/embed-concrete-calculator/')); ?>">Embed Our Calculator</a></li>
         </ul>
-      </div>
+      </nav>
 
       <!-- Col 4: Trust & Transparency -->
-      <div class="footer-col">
-        <h4>About &amp; Policies</h4>
+      <nav class="footer-col" aria-labelledby="footer-about">
+        <p class="footer-heading" id="footer-about">About &amp; Policies</p>
         <ul class="footer-links">
           <li><a href="<?php echo esc_url(home_url('/about/')); ?>">About Slab Cost Calculator</a></li>
           <li><a href="<?php echo esc_url(home_url('/authors/')); ?>">About the Author</a></li>
@@ -59,7 +59,7 @@
           <li><a href="<?php echo esc_url(home_url('/terms/')); ?>">Terms of Service</a></li>
           <li><a href="<?php echo esc_url(home_url('/disclaimer/')); ?>">Engineering Disclaimer</a></li>
         </ul>
-      </div>
+      </nav>
     </div>
 
     <!-- Engineering Disclaimer Notice -->

@@ -30,7 +30,7 @@ $hi = $ranked[0];
 $lo = end($ranked);
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" tabindex="-1" class="site-main">
   <div class="container">
     <div class="content-grid">
       <article class="article-content">
@@ -39,7 +39,7 @@ $lo = end($ranked);
           <p class="hero-subtitle">What a concrete slab costs in each of the 50 states and Washington, DC, from the same cost model as our calculator.</p>
           <p class="hero-answer"><strong>Quick answer:</strong> at the U.S. average, a 4-inch slab costs about <?php echo esc_html($psf($nat['slab']['psf'])); ?> per sq ft installed. In our model the range runs from about <?php echo esc_html($psf(Slab_State_Pages::prices($lo['index'])['slab']['psf'])); ?> in <?php echo esc_html($lo['name']); ?> to <?php echo esc_html($psf(Slab_State_Pages::prices($hi['index'])['slab']['psf'])); ?> in <?php echo esc_html($hi['name']); ?>, mostly because labor costs differ.</p>
           <div class="trust-bar">
-            <div class="trust-item"><strong>Last Updated:</strong> <time datetime="<?php echo esc_attr(SLAB_CONTENT_UPDATED); ?>"><?php echo esc_html(wp_date('F j, Y', strtotime(SLAB_CONTENT_UPDATED . ' 12:00:00'))); ?></time></div>
+            <div class="trust-item"><strong>Last Updated:</strong> <?php echo Slab_Content_Dates::time_tag(Slab_Content_Dates::for_route('state_hub')); ?></div>
             <div class="trust-item"><a href="#method" style="font-weight: 600; text-decoration: underline;">How these prices are worked out &rarr;</a></div>
           </div>
         </header>
@@ -82,7 +82,7 @@ $lo = end($ranked);
         </div>
 
         <h2 id="method">How These Prices Are Worked Out</h2>
-        <p>These are modelled prices, not prices collected from contractors in each state. Each slab is priced with the line items of the <a href="<?php echo esc_url(home_url('/')); ?>">slab cost calculator</a> at national unit prices, then the state's location factor (U.S. average = 1.00) is applied to ready-mix concrete and labor, exactly as the calculator does when you pick a location. Bagged concrete, forms, rebar and the delivery fee stay at national prices, because they vary less from place to place.</p>
+        <p>These are modelled prices, not prices collected from contractors in each state. Each slab is priced with the line items of the <a href="<?php echo esc_url(home_url('/')); ?>">concrete slab cost calculator</a> at national unit prices, then the state's location factor (U.S. average = 1.00) is applied to ready-mix concrete and labor, exactly as the calculator does when you pick a location. Bagged concrete, forms, rebar and the delivery fee stay at national prices, because they vary less from place to place.</p>
         <p>The factors are approximate, set by us to reflect typical construction cost differences and weighted toward each state's main metro areas. Rural areas are often cheaper than the state figure and big-city cores more expensive. Use these numbers to budget, then get local quotes; the <a href="<?php echo esc_url(home_url('/concrete-quote-checker/')); ?>">quote checker</a> uses the same factors. All national figures and the full method are in the <a href="<?php echo esc_url(home_url('/concrete-price-report/')); ?>">2026 concrete price report</a>.</p>
 
         <section class="faq-section" aria-label="Frequently Asked Questions">

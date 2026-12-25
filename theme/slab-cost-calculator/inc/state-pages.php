@@ -542,11 +542,10 @@ class Slab_State_Pages {
     public static function meta($slug) {
         $d = self::data($slug);
         return sprintf(
-            'Concrete slab cost in %s: about %s per sq ft installed, %s the U.S. average. Patio, driveway and garage prices, plus %s frost, soil and PSI notes.',
+            'Concrete slab cost in %s: %s per sq ft installed, %s the U.S. average. Patio, driveway, garage prices and frost notes.',
             $d['name'] . (count($d['metro_rows']) === 1 ? ' and ' . self::metro_city(reset($d['metro_rows'])['name']) : ''),
             Slab_Data::money_range($d['prices']['slab']['psf'], 2, '–'),
-            self::vs_national($d['index']),
-            $d['name']
+            self::vs_national($d['index'])
         );
     }
 

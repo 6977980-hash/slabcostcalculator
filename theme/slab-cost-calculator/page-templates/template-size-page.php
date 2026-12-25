@@ -47,7 +47,7 @@ get_header();
 slab_render_breadcrumbs();
 ?>
 
-<main id="primary" class="site-main size-page">
+<main id="primary" tabindex="-1" class="site-main size-page">
   <div class="container">
     <div class="content-grid">
       <article class="article-content">
@@ -58,7 +58,7 @@ slab_render_breadcrumbs();
           </p>
           <p class="size-thickness-prices"><strong>Installed cost by thickness:</strong> <?php echo esc_html(Slab_Size_Pages::thickness_prices($d, ' · ')); ?>. <a href="#calculator">Price your own <?php echo esc_html($size); ?> slab in the calculator &darr;</a></p>
           <div class="trust-bar">
-            <div class="trust-item"><strong>Last Updated:</strong> <time datetime="<?php echo esc_attr(SLAB_CONTENT_UPDATED); ?>"><?php echo esc_html(wp_date('F j, Y', strtotime(SLAB_CONTENT_UPDATED . ' 12:00:00'))); ?></time></div>
+            <div class="trust-item"><strong>Last Updated:</strong> <?php echo Slab_Content_Dates::time_tag(Slab_Content_Dates::for_route('size_page')); ?></div>
             <div class="trust-item"><a href="<?php echo esc_url(home_url('/methodology/')); ?>" style="font-weight: 600; text-decoration: underline;">How these numbers are calculated &rarr;</a></div>
           </div>
         </header>

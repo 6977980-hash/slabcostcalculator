@@ -34,7 +34,7 @@ get_header();
 slab_render_breadcrumbs();
 ?>
 
-<main id="primary" class="site-main state-page">
+<main id="primary" tabindex="-1" class="site-main state-page">
   <div class="container">
     <div class="content-grid">
       <article class="article-content">
@@ -44,7 +44,7 @@ slab_render_breadcrumbs();
             <strong>Quick answer:</strong> a 4-inch concrete slab in <?php echo esc_html($name); ?> costs about <strong><?php echo esc_html($psf($p['slab']['psf'])); ?> per sq ft</strong> installed, <?php echo esc_html($vs); ?> the U.S. average. A 12 × 12 ft patio runs about <?php echo esc_html($range($p['patio']['installed'])); ?>, a 24 × 24 ft garage floor <?php echo esc_html($range($p['garage']['installed'])); ?> and a 20 × 40 ft driveway <?php echo esc_html($range($p['driveway']['installed'])); ?>.
           </p>
           <div class="trust-bar">
-            <div class="trust-item"><strong>Last Updated:</strong> <time datetime="<?php echo esc_attr(SLAB_CONTENT_UPDATED); ?>"><?php echo esc_html(wp_date('F j, Y', strtotime(SLAB_CONTENT_UPDATED . ' 12:00:00'))); ?></time></div>
+            <div class="trust-item"><strong>Last Updated:</strong> <?php echo Slab_Content_Dates::time_tag(Slab_Content_Dates::for_route('state_page')); ?></div>
             <div class="trust-item"><a href="#how-priced" style="font-weight: 600; text-decoration: underline;">How these prices are worked out &rarr;</a></div>
           </div>
         </header>

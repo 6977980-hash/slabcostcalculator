@@ -76,7 +76,7 @@ class Slab_Size_Pages {
                     ['Reinforcement', '6x6 welded wire mesh or #3 rebar at 18 in, on chairs'],
                     ['Surface', 'Dead level (no drainage slope), broom or light trowel finish'],
                 ],
-                'links' => [['Concrete bags calculator', '/concrete-bags-calculator/'], ['Wire mesh calculator', '/concrete-wire-mesh-calculator/'], ['Shed pad guide', '/concrete-shed-pad-cost-and-construction/']],
+                'links' => [['Concrete bags calculator', '/concrete-bags-calculator/'], ['Wire mesh calculator', '/concrete-wire-mesh-calculator/'], ['Shed pad guide', '/concrete-shed-pad-cost-and-construction/'], ['How much gravel goes under a slab', '/how-much-gravel-do-i-need-under-a-concrete-slab/']],
             ],
             'shed' => [
                 'label' => 'Sheds & storage buildings',
@@ -88,7 +88,7 @@ class Slab_Size_Pages {
                     ['Reinforcement', '6x6 wire mesh, or #4 rebar at 18 in if a mower, ATV or car will park inside'],
                     ['Anchors', '1/2 in J-bolts in the wet concrete, 1-3/4 in in from the edge, about every 4-6 ft and within 12 in of each corner'],
                 ],
-                'links' => [['Shed pad cost & build guide', '/concrete-shed-pad-cost-and-construction/'], ['Shed slab specs', '/shed/'], ['Concrete form calculator', '/concrete-form-calculator/']],
+                'links' => [['Shed pad cost & build guide', '/concrete-shed-pad-cost-and-construction/'], ['Shed slab specs', '/shed/'], ['Concrete form calculator', '/concrete-form-calculator/'], ['How much gravel goes under a slab', '/how-much-gravel-do-i-need-under-a-concrete-slab/']],
             ],
             'patio' => [
                 'label' => 'Patios',
@@ -100,7 +100,7 @@ class Slab_Size_Pages {
                     ['Reinforcement', '6x6 wire mesh or fiber mix; #3-#4 rebar on expansive clay'],
                     ['Drainage', Slab_Data::get('site.drainage_slope_in_per_ft')[0] . ' to ' . Slab_Data::get('site.drainage_slope_preferred') . ' in per foot away from the house'],
                 ],
-                'links' => [['Patio slab guide', '/concrete-patio-slab-cost-guide/'], ['Patio specs', '/patio/'], ['Concrete sealer types', '/concrete-sealers-do-you-need-one/']],
+                'links' => [['Patio slab guide', '/concrete-patio-slab-cost-guide/'], ['Patio specs', '/patio/'], ['Concrete sealer types', '/concrete-sealers-do-you-need-one/'], ['How thick should a slab be?', '/how-thick-should-a-concrete-slab-be/']],
             ],
             'carport' => [
                 'label' => 'Carports & parking pads',
@@ -112,7 +112,7 @@ class Slab_Size_Pages {
                     ['Reinforcement', '#4 rebar at 18 in on chairs'],
                     ['Posts', 'Carport posts on their own footings (or thickened slab under each post), sized by the carport kit or engineer'],
                 ],
-                'links' => [['Driveway slab specs', '/driveway/'], ['Rebar calculator', '/concrete-rebar-calculator/'], ['Footing & pier calculator', '/concrete-footing-calculator/']],
+                'links' => [['Driveway slab specs', '/driveway/'], ['Rebar calculator', '/concrete-rebar-calculator/'], ['Footing & pier calculator', '/concrete-footing-calculator/'], ['How thick should a slab be?', '/how-thick-should-a-concrete-slab-be/']],
             ],
             'garage' => [
                 'label' => 'Garages',
@@ -124,7 +124,7 @@ class Slab_Size_Pages {
                     ['Reinforcement', '#4 rebar at 18 in on chairs'],
                     ['Edge', 'Monolithic thickened edge (12 in wide, 12-18 in deep) or a stem wall on footings, per your permit'],
                 ],
-                'links' => [['Garage slab cost guide', '/how-much-does-a-garage-slab-cost/'], ['Garage floor specs', '/garage/'], ['Monolithic slab cost', '/concrete-foundation-monolithic-slab-cost/']],
+                'links' => [['Garage slab cost guide', '/how-much-does-a-garage-slab-cost/'], ['Garage floor specs', '/garage/'], ['Monolithic slab cost', '/concrete-foundation-monolithic-slab-cost/'], ['How thick should a slab be?', '/how-thick-should-a-concrete-slab-be/']],
             ],
             'shop' => [
                 'label' => 'Shops, pole barns & large buildings',
@@ -136,7 +136,7 @@ class Slab_Size_Pages {
                     ['Reinforcement', '#4 rebar at 12-18 in on chairs; heavier where an engineer specifies it'],
                     ['Edge', 'Thickened edge or footings at the walls; post-frame buildings set their posts on separate footings'],
                 ],
-                'links' => [['Monolithic slab foundation cost', '/concrete-foundation-monolithic-slab-cost/'], ['Foundation specs', '/foundation/'], ['Ready-mix calculator', '/ready-mix-concrete-calculator/']],
+                'links' => [['Monolithic slab foundation cost', '/concrete-foundation-monolithic-slab-cost/'], ['Foundation specs', '/foundation/'], ['Ready-mix calculator', '/ready-mix-concrete-calculator/'], ['How thick should a slab be?', '/how-thick-should-a-concrete-slab-be/']],
             ],
             'driveway' => [
                 'label' => 'Driveways',
@@ -148,7 +148,7 @@ class Slab_Size_Pages {
                     ['Reinforcement', '#4 rebar at 18 in (12 in for heavy loads or cold climates) on chairs'],
                     ['Drainage', 'At least ' . Slab_Data::get('site.drainage_slope_in_per_ft')[0] . ' in per foot, away from the garage door'],
                 ],
-                'links' => [['Concrete driveway cost', '/how-much-does-a-concrete-driveway-cost/'], ['Driveway specs', '/driveway/'], ['Concrete vs asphalt', '/concrete-vs-asphalt-driveway/']],
+                'links' => [['Concrete driveway cost', '/how-much-does-a-concrete-driveway-cost/'], ['Driveway specs', '/driveway/'], ['Concrete vs asphalt', '/concrete-vs-asphalt-driveway/'], ['How much gravel goes under a slab', '/how-much-gravel-do-i-need-under-a-concrete-slab/']],
             ],
         ];
     }
@@ -618,7 +618,7 @@ class Slab_Size_Pages {
     public static function meta($size) {
         $d = self::data($size);
         return sprintf(
-            '%s %s concrete slab (%s sq ft) costs %s installed. At %d in thick it takes %s yd³ with waste or %s bags of 80-lb mix. Full materials list.',
+            '%s %s concrete slab (%s sq ft) costs %s installed. At %d in thick it takes %s yd³ with waste or %s bags of 80-lb mix. Materials list.',
             preg_match('/^(8|11|18)x/', $size) ? 'An' : 'A',
             $size,
             number_format($d['area']),

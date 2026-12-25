@@ -102,7 +102,7 @@ class Slab_SEO_Engine {
                 'path'        => '/cost-guides/',
                 'name'        => 'Cost Guides',
                 'title'       => 'Concrete Slab Cost Guides — 2026 Pricing by Project Size',
-                'description' => 'Concrete slab cost guides by size and project type — per-square-foot pricing, common slab dimensions, and cubic-yard rates, with modelled 2026 material and labor prices.',
+                'description' => 'Concrete slab cost guides by project type: price per square foot, per cubic yard and full breakdowns, with modelled 2026 material and labor prices.',
             ],
             'how_to_hub' => [
                 'path'        => '/how-to/',
@@ -410,9 +410,9 @@ class Slab_SEO_Engine {
         }
 
         $by_slug = [
-            'concrete-construction'       => 'Concrete construction guides: slab thickness, gravel base, rebar vs wire mesh, yard prep, curing time and the best season to pour, plus garage, shed and foundation slabs.',
+            'concrete-construction'       => 'Concrete construction guides: slab thickness, gravel base, rebar vs wire mesh, yard prep, curing and the best season to pour, plus garage and shed slabs.',
             'concrete-costs'              => 'Concrete cost articles: what a slab costs in 2026, a price-per-square-foot matrix, concrete driveway costs, and concrete vs asphalt for a new driveway.',
-            'concrete-estimating'         => 'Concrete estimating guides: how to work out cubic yards, bags, waste allowance and labor cost for a slab, with worked examples and the formulas behind our calculator.',
+            'concrete-estimating'         => 'Concrete estimating guides: how to work out cubic yards, bags, waste and labor cost for a slab, with worked examples and the formulas we use.',
             'concrete-maintenance-repair' => 'Concrete maintenance and repair: why slabs crack and how to prevent it, whether you need a sealer, and resurfacing vs extending an existing slab.',
             'concrete-materials'          => 'Concrete materials explained: ready-mix vs bagged concrete and what a cubic yard of concrete costs, with prices and when each option makes sense.',
             'cost-guides'                 => 'Concrete slab cost guides by size: 10x10, 12x12, 20x20 and 24x24 slab prices plus patio slab costs, with material, labor and per-square-foot breakdowns.',

@@ -30,7 +30,7 @@ $updated = wp_date('F j, Y', strtotime(SLAB_CONTENT_UPDATED . ' 12:00:00'));
 $sd = Slab_Data::all();
 ?>
 
-<main id="primary" class="site-main price-report">
+<main id="primary" tabindex="-1" class="site-main price-report">
   <div class="container">
     <div class="content-grid">
       <article class="article-content">
@@ -133,6 +133,14 @@ $sd = Slab_Data::all();
         <blockquote class="report-citation"><p><?php echo esc_html(Slab_Price_Report::citation()); ?></p></blockquote>
         <p>Want the calculator itself on your site? See <a href="<?php echo esc_url(home_url(Slab_Embed_Widget::info_path())); ?>">embed our concrete calculator</a>.</p>
 
+        <h2 id="changes">Change Log</h2>
+        <ul>
+          <li><time datetime="2026-12-25">December 25, 2026</time>: wording now says plainly that the figures are modelled estimates. No prices changed.</li>
+          <li><time datetime="2026-11-22">November 22, 2026</time>: added 25x25, 50x100, 60x80 and 60x100 slabs. No prices changed.</li>
+          <li><time datetime="2026-11-01">November 1, 2026</time>: added 12x15 and 24x50 slabs. No prices changed.</li>
+          <li><time datetime="2026-10-13">October 13, 2026</time>: first published, with prices reviewed on October 12.</li>
+        </ul>
+
         <section class="faq-section" aria-label="Frequently Asked Questions">
           <h2 id="faq">Questions About This Report</h2>
           <?php foreach (Slab_Price_Report::faqs() as $faq) : ?>
@@ -158,6 +166,7 @@ $sd = Slab_Data::all();
             <li class="calculator-nav-item"><a href="#by-state">By state</a></li>
             <li class="calculator-nav-item"><a href="#method">Method</a></li>
             <li class="calculator-nav-item"><a href="#data">Download &amp; cite</a></li>
+            <li class="calculator-nav-item"><a href="#changes">Change log</a></li>
           </ul>
         </div>
       </aside>
