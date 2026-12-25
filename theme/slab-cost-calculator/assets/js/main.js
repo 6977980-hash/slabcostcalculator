@@ -9,6 +9,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initMobileNav();
     initFAQAccordions();
+    initScrollableTables();
   });
 
   // Mobile Navigation Drawer Toggle
@@ -17,6 +18,14 @@
     const navLinks = document.querySelector('.primary-nav .nav-links');
 
     if (!toggleBtn || !navLinks) return;
+
+    // Escape closes the open menu and returns focus to its button.
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggleBtn.getAttribute('aria-expanded') === 'true') {
+        toggleBtn.click();
+        toggleBtn.focus();
+      }
+    });
 
     toggleBtn.addEventListener('click', () => {
       const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
@@ -36,6 +45,44 @@
         navLinks.style.borderBottom = '1px solid #e2e8f0';
         navLinks.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)';
       }
+    });
+  }
+
+  // Tables wider than the screen scroll sideways. Give those a Tab stop so
+  // they can be scrolled from the keyboard; tables that fit get none.
+  function initScrollableTables() {
+    const boxes = document.querySelectorAll('.table-responsive');
+    if (!boxes.length) return;
+
+    // Name each table after the heading above it, numbered if one repeats.
+    const labels = new Map();
+    const used = {};
+    let heading = '';
+    document.querySelectorAll('h1, h2, h3, .table-responsive').forEach(el => {
+      if (!el.classList.contains('table-responsive')) {
+        heading = el.textContent.trim();
+        return;
+      }
+      used[heading] = (used[heading] || 0) + 1;
+      labels.set(el, 'Table: ' + heading + (used[heading] > 1 ? ' (' + used[heading] + ')' : ''));
+    });
+
+    const update = () => boxes.forEach(box => {
+      if (box.scrollWidth > box.clientWidth + 1) {
+        if (box.hasAttribute('tabindex')) return;
+        box.setAttribute('tabindex', '0');
+        box.setAttribute('role', 'region');
+        box.setAttribute('aria-label', labels.get(box));
+      } else if (box.hasAttribute('tabindex')) {
+        ['tabindex', 'role', 'aria-label'].forEach(a => box.removeAttribute(a));
+      }
+    });
+
+    update();
+    let timer;
+    window.addEventListener('resize', () => {
+      clearTimeout(timer);
+      timer = setTimeout(update, 150);
     });
   }
 

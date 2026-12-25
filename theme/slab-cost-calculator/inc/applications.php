@@ -139,6 +139,8 @@ class Slab_Applications {
                 ['Concrete patio cost guide (stamped vs. broom)', '/concrete-patio-slab-cost-guide/'],
                 ['12x12 slab cost breakdown', '/12x12-concrete-slab-cost/'],
                 ['Concrete sealers: do you need one?', '/concrete-sealers-do-you-need-one/'],
+                ['How thick should a slab be?', '/how-thick-should-a-concrete-slab-be/'],
+                ['Concrete steps calculator', '/concrete-steps-calculator/'],
             ],
         ];
     }
@@ -192,6 +194,8 @@ class Slab_Applications {
                 ['Concrete driveway cost guide', '/how-much-does-a-concrete-driveway-cost/'],
                 ['Concrete vs. asphalt driveway', '/concrete-vs-asphalt-driveway/'],
                 ['Do you need a permit?', '/concrete-slab-permits-and-costs/'],
+                ['How thick should a slab be?', '/how-thick-should-a-concrete-slab-be/'],
+                ['How much gravel goes under a slab', '/how-much-gravel-do-i-need-under-a-concrete-slab/'],
             ],
         ];
     }
@@ -266,6 +270,8 @@ class Slab_Applications {
                 ['24x24 2-car garage slab cost', '/24x24-concrete-slab-cost/'],
                 ['24x36 3-car garage slab cost', '/24x36-concrete-slab-cost/'],
                 ['Rebar vs. wire mesh', '/concrete-slab-reinforcement-rebar-vs-wire-mesh/'],
+                ['How thick should a slab be?', '/how-thick-should-a-concrete-slab-be/'],
+                ['How much gravel goes under a slab', '/how-much-gravel-do-i-need-under-a-concrete-slab/'],
             ],
         ];
     }
@@ -334,6 +340,7 @@ class Slab_Applications {
                 ['10x12 shed slab cost', '/10x12-concrete-slab-cost/'],
                 ['12x16 shed slab cost', '/12x16-concrete-slab-cost/'],
                 ['How many bags of concrete do I need?', '/how-many-bags-of-concrete-do-i-need/'],
+                ['How much gravel goes under a slab', '/how-much-gravel-do-i-need-under-a-concrete-slab/'],
             ],
         ];
     }
@@ -368,7 +375,7 @@ class Slab_Applications {
 
         return [
             'subtitle' => 'What a monolithic slab foundation costs for a house, garage or ADU, what it includes, and where a slab is (and is not) the right foundation.',
-            'meta' => sprintf('Monolithic slab foundation cost: %s/sq ft, about %s for a 30x40 house. Thickened edges, frost depth, plumbing rough-in and what is not included.', Slab_Data::money_range($fpsf, 0, '-'), self::mr($mid['installed'])),
+            'meta' => sprintf('Monolithic slab foundation cost: %s/sq ft, about %s for a 30x40 house. Thickened edges, frost depth, plumbing and what is not included.', Slab_Data::money_range($fpsf, 0, '-'), self::mr($mid['installed'])),
             'preset' => 'foundation',
             'answer' => sprintf('A monolithic slab-on-grade foundation costs about <strong>%s per sq ft</strong>, so a 30 × 40 ft (1,200 sq ft) house runs roughly <strong>%s</strong> for the slab and its thickened edges. Plumbing rough-in, engineering and permits are extra.', esc_html(Slab_Data::money_range($fpsf, 0, ' to ')), esc_html(self::mr($mid['installed']))),
             'size_title' => 'Foundation Slab Sizes and Costs (4 in floor, thickened edge)',
@@ -395,6 +402,7 @@ class Slab_Applications {
                 ['Monolithic slab foundation cost guide', '/concrete-foundation-monolithic-slab-cost/'],
                 ['Slab vs. crawl space foundation', '/slab-vs-crawl-space-foundation/'],
                 ['Footing & pier calculator', '/concrete-footing-calculator/'],
+                ['Garage slab cost guide', '/how-much-does-a-garage-slab-cost/'],
             ],
         ];
     }

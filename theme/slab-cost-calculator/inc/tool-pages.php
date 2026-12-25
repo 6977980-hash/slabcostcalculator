@@ -235,7 +235,7 @@ class Slab_Tool_Pages {
             'bags-vs-ready-mix-calculator' => [
                 'title' => 'Bags vs Ready-Mix Concrete Calculator (Break-Even)',
                 'h1' => 'Bags vs. Ready-Mix: Which Is Cheaper for Your Pour?',
-                'meta' => sprintf('Bags or a ready-mix truck? With a rented mixer, ready-mix gets cheaper above about %s yd³ (a 4-in slab of about %d sq ft). Enter your prices for your break-even.', Slab_Data::num($be), $be_sqft),
+                'meta' => sprintf('Bags or a ready-mix truck? With a rented mixer, ready-mix gets cheaper above about %s yd³ (a 4-in slab of about %d sq ft). Enter your own prices to check.', Slab_Data::num($be), $be_sqft),
                 'subtitle' => 'Enter your slab and your local prices. The tool compares 80, 60 or 40-lb bags (with an optional mixer rental) against a ready-mix truck with delivery and short-load fees, and finds the volume where the truck becomes cheaper.',
                 'answer' => sprintf('At typical prices (%s per 80-lb bag, %s per yard of ready-mix, a %s delivery fee and about a %s short-load fee), <strong>ready-mix becomes cheaper above about %s cubic yards</strong>, a 4-inch slab of about %d sq ft, if you rent a mixer for the bags. Mixing by hand without a mixer moves the break-even to about %s yd³, but costs a lot more time.', Slab_Data::money($c['bag_price_default'], 2), Slab_Data::money($c['ready_mix_default']), Slab_Data::money($dl['fee_default']), $money($short_mid), Slab_Data::num($be), $be_sqft, Slab_Data::num($be_hand)),
                 'sections' => [

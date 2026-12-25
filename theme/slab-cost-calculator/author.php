@@ -13,7 +13,7 @@ get_header();
 slab_render_breadcrumbs();
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" tabindex="-1" class="site-main">
   <div class="container container-narrow">
     <header class="page-header" style="margin-bottom: 2.5rem;">
       <h1 class="hero-title">Author: <?php echo get_the_author(); ?></h1>

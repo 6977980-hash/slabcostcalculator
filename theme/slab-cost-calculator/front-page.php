@@ -21,6 +21,7 @@ $f20 = Slab_Data::size_fact(20, 20);
 $f = $sd['finish'];
 ?>
 
+<main id="primary" tabindex="-1">
 <!-- Hero Section with Concise Value Proposition -->
 <section class="hero-section">
   <div class="container">
@@ -66,7 +67,7 @@ $f = $sd['finish'];
         <span class="trust-badge">Estimating guidance informed by ACI 302.1R</span>
       </div>
       <div class="trust-item">
-        <strong>Last Updated:</strong> <time datetime="<?php echo esc_attr(SLAB_CONTENT_UPDATED); ?>"><?php echo esc_html(wp_date('F j, Y', strtotime(SLAB_CONTENT_UPDATED . ' 12:00:00'))); ?></time>
+        <strong>Last Updated:</strong> <?php echo Slab_Content_Dates::time_tag(Slab_Content_Dates::get('home')); ?>
       </div>
       <div class="trust-item">
         <strong>Created by:</strong> <a href="<?php echo esc_url(home_url('/authors/')); ?>"><?php echo esc_html(SLAB_AUTHOR_NAME); ?></a>
@@ -139,7 +140,7 @@ $f = $sd['finish'];
 </div>
 
 <!-- Deep Authoritative Content Architecture -->
-<main id="primary" class="site-main">
+<div class="site-main">
   <div class="container">
     <div class="content-grid">
       <!-- Main Content Column -->
@@ -510,6 +511,7 @@ $f = $sd['finish'];
       </aside>
     </div>
   </div>
+</div>
 </main>
 
 <?php

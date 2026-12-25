@@ -36,6 +36,7 @@ foreach ($examples as $i => $ex) {
 }
 ?>
 
+<main id="primary" tabindex="-1">
 <section class="hero-section quote-hero">
   <div class="container">
     <h1 class="hero-title">Concrete Quote Checker: Is Your Contractor's Price Fair?</h1>
@@ -48,7 +49,7 @@ foreach ($examples as $i => $ex) {
 
     <div class="trust-bar">
       <div class="trust-item">
-        <strong>Last Updated:</strong> <time datetime="<?php echo esc_attr(SLAB_CONTENT_UPDATED); ?>"><?php echo esc_html(wp_date('F j, Y', strtotime(SLAB_CONTENT_UPDATED . ' 12:00:00'))); ?></time>
+        <strong>Last Updated:</strong> <?php echo Slab_Content_Dates::time_tag(Slab_Content_Dates::for_route('quote_checker')); ?>
       </div>
       <div class="trust-item">
         <a href="<?php echo esc_url(home_url('/methodology/')); ?>" style="font-weight: 600; text-decoration: underline;">How our estimate is calculated &rarr;</a>
@@ -59,7 +60,7 @@ foreach ($examples as $i => $ex) {
   </div>
 </section>
 
-<main id="primary" class="site-main">
+<div class="site-main">
   <div class="container">
     <div class="content-grid">
       <article class="article-content">
@@ -188,6 +189,7 @@ foreach ($examples as $i => $ex) {
       </aside>
     </div>
   </div>
+</div>
 </main>
 
 <?php

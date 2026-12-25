@@ -153,7 +153,7 @@ $html = ob_get_clean();
 $e24 = Slab_Data::estimate(24, 24, 5);
 
 return [
-    'updated' => '2026-10-12',
+    'updated' => '2026-12-25',
     'html' => $html,
     'faqs' => [
         [

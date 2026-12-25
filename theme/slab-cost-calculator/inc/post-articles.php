@@ -111,13 +111,22 @@ class Slab_Post_Articles {
         return self::html($post);
     }
 
-    /** Show the article's own "updated" date when it is newer than the stored post's. */
+    /** Date the theme last changed what a post shows, or '' if it shows its stored text as is. */
+    public static function updated($post) {
+        $post = get_post($post);
+        if (!$post || $post->post_type !== 'post') {
+            return '';
+        }
+        if (self::applies($post)) {
+            return self::get($post->post_name)['updated'] ?? '';
+        }
+        return Slab_Post_Figures::has($post->post_name) ? Slab_Post_Figures::CORRECTED : '';
+    }
+
+    /** Show that date when it is newer than the stored post's. */
     public static function filter_modified_date($the_date, $format, $post) {
         $post = get_post($post);
-        if (!$post || !self::applies($post)) {
-            return $the_date;
-        }
-        $updated = self::get($post->post_name)['updated'] ?? '';
+        $updated = self::updated($post);
         if (!$updated || strtotime($updated) <= strtotime($post->post_modified)) {
             return $the_date;
         }
@@ -126,11 +135,9 @@ class Slab_Post_Articles {
     }
 
     public static function filter_sitemap_entry($entry, $post) {
-        if (self::applies($post)) {
-            $updated = self::get($post->post_name)['updated'] ?? '';
-            if ($updated && strtotime($updated) > strtotime($post->post_modified_gmt)) {
-                $entry['lastmod'] = mysql2date('c', $updated . ' 12:00:00', false);
-            }
+        $updated = self::updated($post);
+        if ($updated && strtotime($updated) > strtotime($post->post_modified_gmt)) {
+            $entry['lastmod'] = Slab_Content_Dates::iso($updated);
         }
         return $entry;
     }

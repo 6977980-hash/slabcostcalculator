@@ -89,7 +89,7 @@ ksort($grouped);
 $total_articles = array_sum(array_map('count', $grouped));
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" tabindex="-1" class="site-main">
   <div class="container">
     <div class="content-grid">
       <article class="article-content">
@@ -178,7 +178,7 @@ $total_articles = array_sum(array_map('count', $grouped));
             <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/cost-guides/')); ?>">Cost Guides Hub</a></li>
             <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/how-to/')); ?>">How-To Hub</a></li>
             <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/methodology/')); ?>">Calculation Methodology</a></li>
-            <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/')); ?>#concrete-slab-calculator">Slab Cost Calculator</a></li>
+            <li class="calculator-nav-item"><a href="<?php echo esc_url(home_url('/')); ?>#concrete-slab-calculator">Concrete Slab Cost Calculator</a></li>
           </ul>
         </div>
       </aside>

@@ -89,7 +89,7 @@ ob_start();
 </table>
 <div class="table-caption"><?php echo esc_html(Slab_Data::cost_basis_note()); ?></div>
 </div>
-<p>Going from 4 to 5 inches adds <?php echo (int) round($vol_pct_5); ?>% more concrete but only about <?php echo esc_html(number_format($pct_5, 0)); ?>% to the direct cost of the job (<?php echo esc_html($m($step_5)); ?> on 400 sq ft). Going to 6 inches adds about <?php echo esc_html($m($step_6)); ?>, and 8 inches about <?php echo esc_html($m($step_8)); ?>. In practice an 8-inch slab costs more than this, because it usually comes with heavier steel, a thicker base and an engineer's fee. To price your own size and thickness, use the <a href="<?php echo esc_url(home_url('/')); ?>">slab cost calculator</a> or the <a href="<?php echo esc_url(home_url('/concrete-volume-calculator/')); ?>">concrete volume calculator</a>.</p>
+<p>Going from 4 to 5 inches adds <?php echo (int) round($vol_pct_5); ?>% more concrete but only about <?php echo esc_html(number_format($pct_5, 0)); ?>% to the direct cost of the job (<?php echo esc_html($m($step_5)); ?> on 400 sq ft). Going to 6 inches adds about <?php echo esc_html($m($step_6)); ?>, and 8 inches about <?php echo esc_html($m($step_8)); ?>. In practice an 8-inch slab costs more than this, because it usually comes with heavier steel, a thicker base and an engineer's fee. To price your own size and thickness, use the <a href="<?php echo esc_url(home_url('/')); ?>">concrete slab cost calculator</a> or the <a href="<?php echo esc_url(home_url('/concrete-volume-calculator/')); ?>">concrete volume calculator</a>.</p>
 
 <div class="formula-box">
 <div class="formula-label">Cost of one extra inch, per square foot</div>

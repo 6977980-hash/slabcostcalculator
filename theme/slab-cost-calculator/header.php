@@ -8,6 +8,7 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<a class="skip-link" href="#primary">Skip to main content</a>
 
 <header class="site-header" role="banner">
   <div class="container header-inner">
@@ -18,7 +19,7 @@
     </div>
 
     <nav class="primary-nav" role="navigation" aria-label="Main Navigation">
-      <ul class="nav-links">
+      <ul class="nav-links" id="site-nav-links">
         <li class="nav-item nav-item-home <?php echo slab_is_home_page() ? 'active' : ''; ?>">
           <a href="<?php echo esc_url(home_url('/')); ?>" class="nav-link">Home</a>
         </li>
@@ -26,7 +27,7 @@
         <li class="nav-item">
           <a href="<?php echo esc_url(home_url('/calculators/')); ?>" class="nav-link">
             Calculators
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </a>
           <ul class="dropdown-menu">
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/concrete-volume-calculator/')); ?>">Concrete Volume Calculator</a></li>
@@ -48,7 +49,7 @@
         <li class="nav-item">
           <a href="<?php echo esc_url(home_url('/cost-guides/')); ?>" class="nav-link">
             Cost Guides
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </a>
           <ul class="dropdown-menu">
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/how-much-does-a-concrete-slab-cost/')); ?>">Concrete Slab Cost Guide</a></li>
@@ -67,7 +68,7 @@
         <li class="nav-item">
           <a href="<?php echo esc_url(home_url('/patio/')); ?>" class="nav-link">
             Applications
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </a>
           <ul class="dropdown-menu">
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/patio/')); ?>">Patio Slabs</a></li>
@@ -99,8 +100,8 @@
       <a href="<?php echo esc_url(home_url('/concrete-quote-checker/')); ?>" class="header-cta-btn header-cta-quote">Check a Quote</a>
       <a href="<?php echo esc_url(home_url('/')); ?>#concrete-slab-calculator" class="header-cta-btn">Calculate Slab</a>
 
-      <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      <button type="button" class="mobile-menu-toggle" aria-controls="site-nav-links" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
     </nav>
   </div>

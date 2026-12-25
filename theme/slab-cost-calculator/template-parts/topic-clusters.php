@@ -88,6 +88,8 @@ $clusters = [
             ['/garage/', 'Garage floors', ''],
             ['/shed/', 'Shed pads', ''],
             ['/foundation/', 'Monolithic foundations', ''],
+            ['/how-much-does-a-concrete-driveway-cost/', 'Driveway cost guide', ''],
+            ['/how-much-does-a-garage-slab-cost/', 'Garage slab cost guide', ''],
             ['/concrete-vs-asphalt-driveway/', 'Concrete vs. asphalt', ''],
         ],
     ],
@@ -99,6 +101,8 @@ $clusters = [
         'links' => [
             ['/concrete-quote-checker/', 'Is my concrete quote fair?', 'Tool'],
             ['/concrete-quote-checker/#compare-quotes', 'Compare 2-3 quotes', 'Tool'],
+            ['/how-thick-should-a-concrete-slab-be/', 'How thick to pour', ''],
+            ['/how-much-gravel-do-i-need-under-a-concrete-slab/', 'How much gravel', ''],
             ['/best-time-of-year-to-pour-concrete/', 'Best time to pour', ''],
             ['#control-joint-spacing', 'Control joint spacing', ''],
             ['/concrete-curing-time-guide/', 'Curing time', ''],

@@ -553,7 +553,7 @@ img, svg {
 
 .table-caption {
   font-size: 0.8125rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
   padding: 0.5rem 1rem;
   background-color: var(--slate-100);
   border-top: 1px solid var(--slate-200);
@@ -740,7 +740,7 @@ img, svg {
   font-size: 1.5rem;
 }
 
-.author-meta h4 {
+.author-meta .author-name {
   font-size: 1.125rem;
   font-weight: 800;
   color: var(--slate-900);
@@ -786,7 +786,7 @@ img, svg {
   max-width: 320px;
 }
 
-.footer-col h4 {
+.footer-heading {
   font-size: 0.875rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -831,7 +831,7 @@ img, svg {
   border-top: 1px solid var(--slate-800);
   padding-top: 2rem;
   font-size: 0.8125rem;
-  color: var(--slate-500);
+  color: var(--slate-400);
 }
 
 /* ==========================================================================
@@ -1146,7 +1146,7 @@ img, svg {
 
 .table-sub {
   font-size: 0.75rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
 }
 
 @media (min-width: 1025px) {
@@ -1207,3 +1207,56 @@ img, svg {
 .home-size-prices { margin-top: 2.5rem; margin-bottom: 1rem; }
 .home-size-prices h2 { margin-bottom: 0.5rem; }
 .size-thickness-prices { margin-top: 0.75rem; }
+
+/* ==========================================================================
+   ACCESSIBILITY
+   ========================================================================== */
+
+/* First Tab stop on every page; off screen until it has focus. */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 1100;
+  padding: 0.65rem 1.1rem;
+  background: var(--primary-800);
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.skip-link:focus {
+  top: 0;
+  color: #ffffff;
+}
+
+main:focus {
+  outline: none;
+}
+
+:where(a, button, summary, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--primary-600);
+  outline-offset: 2px;
+}
+
+.site-footer a:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Links inside sentences and tables are underlined, so they do not depend
+   on colour alone. Buttons, menus, cards and link lists keep their look. */
+main :is(p, dd, .table-caption, .author-bio, .data-table td) a:not([class]),
+.article-content > ul a:not([class]),
+.article-content > ol a:not([class]),
+.entry-content ul a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+}
+
+.page-numbers {
+  display: inline-block;
+  min-width: 1.75rem;
+  padding: 0.2rem 0.4rem;
+  text-align: center;
+}

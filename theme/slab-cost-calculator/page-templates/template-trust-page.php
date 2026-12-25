@@ -13,7 +13,7 @@ get_header();
 slab_render_breadcrumbs();
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" tabindex="-1" class="site-main">
   <div class="container container-narrow">
     <article class="article-content">
       <?php
