@@ -68,11 +68,11 @@ $pump_psf = [$sd['pump']['typical'][0] / 400, $sd['pump']['typical'][1] / 400];
 
 ob_start();
 ?>
-<p class="hero-answer"><strong>Quick answer:</strong> a standard 4-inch concrete slab with a broom finish costs about <strong><?php echo esc_html($mr($psf)); ?> per square foot</strong> installed in 2026, or <strong><?php echo esc_html($m2($diy)); ?> per square foot</strong> in materials if you pour it yourself. Thicker slabs, decorative finishes and small footprints push the rate up: a stamped 4-inch slab runs about <?php echo esc_html($mr(Slab_Data::stamped_psf())); ?> per square foot, and a 10x10 pad costs more per foot than a 20x20 slab with the same specs.</p>
+<p class="hero-answer"><strong>Quick answer:</strong> a standard 4-inch concrete slab with a broom finish costs about <strong><?php echo esc_html($mr($psf)); ?> per square foot</strong> installed in 2027, or <strong><?php echo esc_html($m2($diy)); ?> per square foot</strong> in materials if you pour it yourself. Thicker slabs, decorative finishes and small footprints push the rate up: a stamped 4-inch slab runs about <?php echo esc_html($mr(Slab_Data::stamped_psf())); ?> per square foot, and a 10x10 pad costs more per foot than a 20x20 slab with the same specs.</p>
 
 <p>Contractors price flatwork per square foot because most of the work scales with area: finishing, base prep, vapor barrier and reinforcement. But the concrete itself scales with volume, and some costs (delivery, forms, setup) are fixed or scale with the edge. That is why one "price per square foot" never fits every job. The tables below break the rate down by thickness, finish and slab size, all computed with the same line items our <a href="<?php echo esc_url(home_url('/')); ?>">slab cost calculator</a> uses.</p>
 
-<h2>The 2026 Pricing Matrix: Thickness × Finish</h2>
+<h2>The 2027 Pricing Matrix: Thickness × Finish</h2>
 <p>Installed price per square foot for a 20x20 slab (400 sq ft), the reference size for most quotes. The low end is a plain slab with no rebar or vapor barrier. The high end is the full scope (vapor barrier, #4 rebar grid) plus <?php echo (int) round($op * 100); ?>% contractor overhead and profit.</p>
 <div class="table-responsive">
 <table class="data-table">
@@ -177,7 +177,7 @@ ob_start();
 </div>
 
 <h2>Sources and Method</h2>
-<p>Every rate on this page is computed from the same line items and default prices as the calculator: ready-mix by the cubic yard with <?php echo (int) $waste; ?>% waste, a delivery fee, forms by the linear foot, and finish, labor, vapor barrier and rebar by the square foot. Prices are this site's 2026 working benchmarks (see our <a href="<?php echo esc_url(home_url('/methodology/')); ?>">methodology</a>) and vary by region, season and contractor workload. Thickness and base guidance follows the International Residential Code (section R506) and ACI 302.1R, the American Concrete Institute's guide to floor and slab construction.</p>
+<p>Every rate on this page is computed from the same line items and default prices as the calculator: ready-mix by the cubic yard with <?php echo (int) $waste; ?>% waste, a delivery fee, forms by the linear foot, and finish, labor, vapor barrier and rebar by the square foot. Prices are this site's 2027 working benchmarks (see our <a href="<?php echo esc_url(home_url('/methodology/')); ?>">methodology</a>) and vary by region, season and contractor workload. Thickness and base guidance follows the International Residential Code (section R506) and ACI 302.1R, the American Concrete Institute's guide to floor and slab construction.</p>
 <?php
 $html = ob_get_clean();
 
@@ -186,7 +186,7 @@ return [
     'html' => $html,
     'faqs' => [
         [
-            'q' => 'How much does a concrete slab cost per square foot in 2026?',
+            'q' => 'How much does a concrete slab cost per square foot in 2027?',
             'a' => 'About ' . $mr($psf) . ' per square foot installed for a 4-inch broom-finish slab, or ' . $m2($diy) . ' per square foot for materials if you do it yourself. Site excavation and a gravel base add about ' . $m2($prep) . ' per square foot.',
         ],
         [

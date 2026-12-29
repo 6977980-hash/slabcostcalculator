@@ -107,7 +107,7 @@ $sd = Slab_Data::all();
               <th>PSI Grade</th>
               <th>Approx. Metric Equivalent</th>
               <th>Typical Applications</th>
-              <th>Typical Ready-Mix Price (2026)</th>
+              <th>Typical Ready-Mix Price (2027)</th>
             </tr>
           </thead>
           <tbody>

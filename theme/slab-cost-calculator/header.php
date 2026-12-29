@@ -53,7 +53,7 @@
           </a>
           <ul class="dropdown-menu">
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/how-much-does-a-concrete-slab-cost/')); ?>">Concrete Slab Cost Guide</a></li>
-            <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/concrete-cost-per-square-foot-pricing-matrix/')); ?>">Cost Per Square Foot (2026)</a></li>
+            <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/concrete-cost-per-square-foot-pricing-matrix/')); ?>">Cost Per Square Foot (2027)</a></li>
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/10x10-concrete-slab-cost/')); ?>">10x10 Concrete Slab Cost</a></li>
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/12x12-concrete-slab-cost/')); ?>">12x12 Concrete Slab Cost</a></li>
             <li class="dropdown-item"><a href="<?php echo esc_url(home_url('/20x20-concrete-slab-cost/')); ?>">20x20 Concrete Slab Cost</a></li>
