@@ -56,6 +56,22 @@ function slab_theme_setup() {
 }
 add_action('after_setup_theme', 'slab_theme_setup');
 
+/**
+ * The footer copyright year comes from the server clock, but cached pages keep
+ * the old year until they expire. The first uncached request of a new year
+ * empties the LiteSpeed page cache once. Without the LiteSpeed Cache plugin
+ * the action has no listeners and nothing happens.
+ */
+function slab_purge_cache_on_new_year() {
+    $year = date('Y');
+    if (get_option('slab_footer_year') === $year) {
+        return;
+    }
+    update_option('slab_footer_year', $year, true);
+    do_action('litespeed_purge_all', 'New copyright year');
+}
+add_action('wp_loaded', 'slab_purge_cache_on_new_year');
+
 // 2. Enqueue Styles & Scripts
 function slab_enqueue_assets() {
     // Read the version from the style.css actually being served. Normally
