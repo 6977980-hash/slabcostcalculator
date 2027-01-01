@@ -163,17 +163,17 @@ class Slab_Content_Seeder {
     public static function import_all_20_articles() {
         $articles = [
             [
-                'title' => 'How Much Does a Concrete Slab Cost in 2026? (Complete Breakdown)',
+                'title' => 'How Much Does a Concrete Slab Cost in 2027? (Complete Breakdown)',
                 'slug' => 'how-much-does-a-concrete-slab-cost',
                 'category' => 'Concrete Costs',
-                'excerpt' => 'A complete 2026 breakdown of concrete slab costs -- professional installation runs $6.00-$12.00 per square foot, DIY materials $2.50-$4.50/sq ft.',
-                'content' => '<h2>Executive Summary: 2026 Concrete Slab Cost Benchmarks</h2><p>Pouring a standard residential concrete slab costs an average of <strong>$6.00 to $12.00 per square foot</strong> for professional contractor installation. For a common 400-square-foot slab (20×20 ft, 4 inches thick), homeowners can expect a total project cost between <strong>$2,400 and $4,800</strong>. If self-performing the project via DIY methods, material-only expenses range from <strong>$2.50 to $4.50 per square foot</strong> ($1,000 to $1,800 for 400 sq. ft.).</p><p>Want the rate broken down by unit instead? See our <a href="' . home_url('/concrete-cost-per-square-foot-pricing-matrix/') . '">cost per square foot pricing matrix</a>, or jump straight to your footprint in our <a href="' . home_url('/20x20-concrete-slab-cost-breakdown/') . '">20x20 slab cost guide</a>.</p>'
+                'excerpt' => 'A complete 2027 breakdown of concrete slab costs -- professional installation runs $6.00-$12.00 per square foot, DIY materials $2.50-$4.50/sq ft.',
+                'content' => '<h2>Executive Summary: 2027 Concrete Slab Cost Benchmarks</h2><p>Pouring a standard residential concrete slab costs an average of <strong>$6.00 to $12.00 per square foot</strong> for professional contractor installation. For a common 400-square-foot slab (20×20 ft, 4 inches thick), homeowners can expect a total project cost between <strong>$2,400 and $4,800</strong>. If self-performing the project via DIY methods, material-only expenses range from <strong>$2.50 to $4.50 per square foot</strong> ($1,000 to $1,800 for 400 sq. ft.).</p><p>Want the rate broken down by unit instead? See our <a href="' . home_url('/concrete-cost-per-square-foot-pricing-matrix/') . '">cost per square foot pricing matrix</a>, or jump straight to your footprint in our <a href="' . home_url('/20x20-concrete-slab-cost-breakdown/') . '">20x20 slab cost guide</a>.</p>'
             ],
             [
-                'title' => 'Concrete Slab Cost Per Square Foot (2026 Pricing Matrix)',
+                'title' => 'Concrete Slab Cost Per Square Foot (2027 Pricing Matrix)',
                 'slug' => 'concrete-cost-per-square-foot-pricing-matrix',
                 'category' => 'Concrete Costs',
-                'excerpt' => 'A 2026 pricing matrix for concrete flatwork -- how slab thickness, reinforcement, finish, and site prep each move your per-square-foot rate.',
+                'excerpt' => 'A 2027 pricing matrix for concrete flatwork -- how slab thickness, reinforcement, finish, and site prep each move your per-square-foot rate.',
                 'content' => '<h2>Understanding Concrete Flatwork Unit Rates</h2><p>The average price of a concrete slab is <strong>$6.00 to $12.00 per square foot</strong> fully installed. However, flatwork pricing is highly modular and depends directly on slab thickness, reinforcement specifications, surface finish, and site preparation complexity.</p><p>See these rates applied to real project sizes in our <a href="' . home_url('/10x10-concrete-slab-cost-breakdown/') . '">10x10</a> and <a href="' . home_url('/20x20-concrete-slab-cost-breakdown/') . '">20x20</a> slab cost breakdowns, or compare by volume instead of area in our <a href="' . home_url('/concrete-cost-per-cubic-yard-pricing-explained/') . '">cost per cubic yard guide</a>.</p>'
             ],
             [
@@ -233,11 +233,11 @@ class Slab_Content_Seeder {
                 'content' => '<h2>Garage Concrete Slab Construction Guide</h2><p>Installed garage slabs cost $7.00 to $14.00 per square foot. Monolithic floating slabs cost $7.00–$10.50/sq ft in warm climates, while stem wall footings cost $11.00–$16.00/sq ft in freeze-thaw zones.</p>'
             ],
             [
-                'title' => 'How Much Does a Concrete Driveway Cost? (2026 Cost & Design Guide)',
+                'title' => 'How Much Does a Concrete Driveway Cost? (2027 Cost & Design Guide)',
                 'slug' => 'how-much-does-a-concrete-driveway-cost',
                 'category' => 'Concrete Costs',
-                'excerpt' => 'A 2026 cost and design guide for concrete driveways -- standard 2-car driveway pricing, required thickness, and rebar specs.',
-                'content' => '<h2>Concrete Driveway Pricing (2026)</h2><p>A standard 2-car driveway (20x40 ft, 800 sq ft) costs between $5,600 and $10,400 installed ($7.00 to $13.00/sq ft) at a mandatory 5-inch thickness with #4 rebar.</p><p>Comparing materials? See our <a href="' . home_url('/concrete-vs-asphalt-driveway/') . '">concrete vs. asphalt driveway guide</a> for a full cost, lifespan, and climate comparison.</p>'
+                'excerpt' => 'A 2027 cost and design guide for concrete driveways -- standard 2-car driveway pricing, required thickness, and rebar specs.',
+                'content' => '<h2>Concrete Driveway Pricing (2027)</h2><p>A standard 2-car driveway (20x40 ft, 800 sq ft) costs between $5,600 and $10,400 installed ($7.00 to $13.00/sq ft) at a mandatory 5-inch thickness with #4 rebar.</p><p>Comparing materials? See our <a href="' . home_url('/concrete-vs-asphalt-driveway/') . '">concrete vs. asphalt driveway guide</a> for a full cost, lifespan, and climate comparison.</p>'
             ],
             [
                 'title' => 'How Thick Should a Concrete Slab Be? (4" vs 5" vs 6" vs 8" Standards)',
@@ -275,11 +275,11 @@ class Slab_Content_Seeder {
                 'content' => '<h2>Concrete Labor Estimating Rates</h2><p>Standard finishing labor ranges from $3.50 to $7.00 per square foot, or $160 to $280/hour for a 3-to-4 person professional flatwork crew.</p><p>Deciding whether to DIY or hire this out? See our <a href="' . home_url('/diy-concrete-slab-what-you-can-and-shouldnt-do/') . '">DIY vs. contractor guide</a>.</p>'
             ],
             [
-                'title' => 'Concrete Cost Per Cubic Yard Explained (2026 Ready-Mix Pricing)',
+                'title' => 'Concrete Cost Per Cubic Yard Explained (2027 Ready-Mix Pricing)',
                 'slug' => 'concrete-cost-per-cubic-yard-pricing-explained',
                 'category' => 'Concrete Materials',
-                'excerpt' => '2026 ready-mix concrete pricing by PSI strength, from 3,000 to 5,000 PSI, so you know what a stronger mix actually costs per cubic yard.',
-                'content' => '<h2>2026 Ready-Mix Concrete Pricing by PSI</h2><p>3,000 PSI: $135–$155/yd³. 3,500 PSI: $145–$165/yd³. 4,000 PSI: $155–$175/yd³. 5,000 PSI: $180–$215/yd³.</p><p>Prefer pricing by area instead of volume? See our <a href="' . home_url('/concrete-cost-per-square-foot-pricing-matrix/') . '">cost per square foot pricing matrix</a>, or the full <a href="' . home_url('/how-much-does-a-concrete-slab-cost/') . '">2026 cost breakdown</a>.</p>'
+                'excerpt' => '2027 ready-mix concrete pricing by PSI strength, from 3,000 to 5,000 PSI, so you know what a stronger mix actually costs per cubic yard.',
+                'content' => '<h2>2027 Ready-Mix Concrete Pricing by PSI</h2><p>3,000 PSI: $135–$155/yd³. 3,500 PSI: $145–$165/yd³. 4,000 PSI: $155–$175/yd³. 5,000 PSI: $180–$215/yd³.</p><p>Prefer pricing by area instead of volume? See our <a href="' . home_url('/concrete-cost-per-square-foot-pricing-matrix/') . '">cost per square foot pricing matrix</a>, or the full <a href="' . home_url('/how-much-does-a-concrete-slab-cost/') . '">2027 cost breakdown</a>.</p>'
             ],
             [
                 'title' => 'Concrete Patio Slab Cost Guide (Stamped vs. Broom Finish)',

@@ -578,15 +578,15 @@ class Slab_Size_Pages {
         $d = self::data($size);
         $r = Slab_Data::money_range($d['installed'], 0, '–');
         foreach ([
-            $size . ' Concrete Slab Cost: ' . $r . ' (2026 Calculator)',
-            $size . ' Slab Cost: ' . $r . ' (2026 Calculator)',
-            $size . ' Concrete Slab Cost: ' . $r . ' (2026)',
+            $size . ' Concrete Slab Cost: ' . $r . ' (2027 Calculator)',
+            $size . ' Slab Cost: ' . $r . ' (2027 Calculator)',
+            $size . ' Concrete Slab Cost: ' . $r . ' (2027)',
         ] as $t) {
             if (mb_strlen($t) <= 60) {
                 return $t;
             }
         }
-        return $size . ' Slab Cost: ' . $r . ' (2026)';
+        return $size . ' Slab Cost: ' . $r . ' (2027)';
     }
 
     /** "4 in: $a–$b · 5 in: … · 6 in: …" for the quick answer and FAQ. */

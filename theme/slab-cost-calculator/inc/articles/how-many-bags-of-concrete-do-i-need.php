@@ -161,7 +161,7 @@ foreach ($holes as $h) :
 </div>
 
 <h2>Sources and Method</h2>
-<p>Bag counts use the standard volume formula, the published yields for general-purpose concrete mix and <?php echo (int) $waste; ?>% waste, rounded up to whole bags. Prices are typical 2026 big-box prices and vary by store and region (see our <a href="<?php echo esc_url(home_url('/methodology/')); ?>">methodology</a>). Packaged concrete mixes are covered by ASTM C387. The minimum slab thickness comes from the International Residential Code, section R506. For a full project cost with forms, base and labor, use the <a href="<?php echo esc_url(home_url('/')); ?>">slab cost calculator</a>.</p>
+<p>Bag counts use the standard volume formula, the published yields for general-purpose concrete mix and <?php echo (int) $waste; ?>% waste, rounded up to whole bags. Prices are typical 2027 big-box prices and vary by store and region (see our <a href="<?php echo esc_url(home_url('/methodology/')); ?>">methodology</a>). Packaged concrete mixes are covered by ASTM C387. The minimum slab thickness comes from the International Residential Code, section R506. For a full project cost with forms, base and labor, use the <a href="<?php echo esc_url(home_url('/')); ?>">slab cost calculator</a>.</p>
 <?php
 $html = ob_get_clean();
 

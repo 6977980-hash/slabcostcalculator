@@ -39,7 +39,7 @@ class Slab_Content_Dates {
             'size_hub'                 => '2026-11-22', // sizes added
             'state_page'               => '2026-12-25', // state price now shown on load in the calculator
             'state_hub'                => '2026-11-22', // state pages added
-            'price_report'             => '2026-12-25', // method section reworded, change log
+            'price_report'             => '2026-12-29', // prices reviewed, change log
             'embed_info'               => '2026-10-13', // published
             'methodology'              => '2026-12-25',
             'cost-guides'              => '2026-12-25', // retired size articles removed

@@ -106,7 +106,7 @@ $f = $sd['finish'];
      main keyword fell to page 3-5; the size pages that answer with a price
      table rank 4-8). Every figure comes from inc/size-pages.php. */ ?>
 <section class="container home-size-prices" aria-labelledby="price-by-size">
-  <h2 id="price-by-size">Concrete Slab Cost by Size (2026 Prices)</h2>
+  <h2 id="price-by-size">Concrete Slab Cost by Size (2027 Prices)</h2>
   <p>Installed price at U.S. average prices, at the usual thickness for each project. The low price is a plain slab with forms and a broom finish; the high price adds a vapor barrier, #4 rebar and contractor overhead. Click a size for yards, bags, a materials list and prices at 4, 5 and 6 inches, or <a href="#concrete-slab-calculator">enter your own size in the calculator</a>.</p>
   <div class="table-responsive">
     <table class="data-table">
@@ -146,7 +146,7 @@ $f = $sd['finish'];
       <!-- Main Content Column -->
       <article class="article-content">
         
-        <h2 id="slab-cost-2026">How Much Does a Concrete Slab Cost in 2026?</h2>
+        <h2 id="slab-cost-2026">How Much Does a Concrete Slab Cost in 2027?</h2>
         <p>
           On average, pouring a residential concrete slab costs between <strong><?php echo esc_html(Slab_Data::money($psf[0], 2) . ' and ' . Slab_Data::money($psf[1], 2)); ?> per square foot</strong> for professional installation. For a standard 4-inch thick slab measuring 400 square feet (20×20 ft), the total installed cost typically ranges from <strong><?php echo esc_html(Slab_Data::money_range($s20['installed'], 0, ' to ')); ?></strong>. Small slabs cost more per square foot because delivery, forms and setup are spread over less area (a 10×10 ft slab runs <?php echo esc_html($f10['installed']); ?>). If you choose to self-perform the work (DIY mode) and purchase only the raw materials, concrete slab costs typically range between <strong><?php echo esc_html(Slab_Data::money($diy_psf[0], 2) . ' and ' . Slab_Data::money($diy_psf[1], 2)); ?> per square foot</strong>.
         </p>
@@ -496,7 +496,7 @@ $f = $sd['finish'];
         <nav class="sidebar-widget sidebar-toc" aria-label="On this page">
           <div class="widget-title">On This Page</div>
           <ul class="calculator-nav-list">
-            <li class="calculator-nav-item"><a href="#slab-cost-2026">Slab cost in 2026</a></li>
+            <li class="calculator-nav-item"><a href="#slab-cost-2026">Slab cost in 2027</a></li>
             <li class="calculator-nav-item"><a href="#cost-line-items">What goes into the cost</a></li>
             <li class="calculator-nav-item"><a href="#slab-cost-by-size">Cost by slab size</a></li>
             <li class="calculator-nav-item"><a href="#slab-thickness">Thickness guide</a></li>

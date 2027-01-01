@@ -62,7 +62,7 @@ $shop_trucks = (int) ceil($shop['order_yd'] / $dl['truck_capacity_yd'][1] - 1e-9
 
 ob_start();
 ?>
-<p class="hero-answer"><strong>Quick answer:</strong> standard 3,000 PSI ready-mix concrete costs about <strong><?php echo esc_html($mr($p3000)); ?> per cubic yard</strong> in 2026 before delivery, and 4,000 PSI about <strong><?php echo esc_html($mr($p4000)); ?></strong>. Small orders cost far more per yard once delivery and short-load fees are added: <?php echo esc_html(Slab_Data::num(2)); ?> yards works out to about <?php echo esc_html($mr($delivered(2)['per'])); ?> per yard delivered. Bagged concrete in 80-lb bags works out to about <?php echo esc_html($m($bag_rows['80']['yd'])); ?> per yard.</p>
+<p class="hero-answer"><strong>Quick answer:</strong> standard 3,000 PSI ready-mix concrete costs about <strong><?php echo esc_html($mr($p3000)); ?> per cubic yard</strong> in 2027 before delivery, and 4,000 PSI about <strong><?php echo esc_html($mr($p4000)); ?></strong>. Small orders cost far more per yard once delivery and short-load fees are added: <?php echo esc_html(Slab_Data::num(2)); ?> yards works out to about <?php echo esc_html($mr($delivered(2)['per'])); ?> per yard delivered. Bagged concrete in 80-lb bags works out to about <?php echo esc_html($m($bag_rows['80']['yd'])); ?> per yard.</p>
 
 <p>The price per cubic yard is the number every concrete supplier quotes, but it is rarely the number you pay. Strength grade, the size of your order, delivery fees, how long the truck waits and whether you need a pump all change the real cost. This guide walks through each piece so you can read a ready-mix quote and know what it should total.</p>
 
@@ -171,7 +171,7 @@ return [
     'html' => $html,
     'faqs' => [
         [
-            'q' => 'How much does a yard of concrete cost in 2026?',
+            'q' => 'How much does a yard of concrete cost in 2027?',
             'a' => 'About ' . $mr($p3000) . ' per cubic yard for standard 3,000 PSI ready-mix, before delivery. 4,000 PSI runs about ' . $mr($p4000) . '. Add a delivery fee (around ' . $m($fee) . '), a fuel surcharge of ' . Slab_Data::mr('delivery.surcharge', 0, ' to ') . ', and a short-load fee of ' . $mr($flat) . ' if you order less than the plant minimum.',
         ],
         [

@@ -416,7 +416,7 @@ class Slab_Calculator_Pages {
             ],
 
             'concrete-labor-cost-calculator' => [
-                'title' => 'Concrete Labor Cost Calculator (2026 Rates per Sq Ft)',
+                'title' => 'Concrete Labor Cost Calculator (2027 Rates per Sq Ft)',
                 'subtitle' => 'Estimate what a crew charges to place and finish a slab, by finish and site difficulty, with the crew hours behind the price.',
                 'meta' => sprintf('Concrete labor cost calculator: %s/sq ft for placing and finishing, crew hours by finish. A 400 sq ft broom-finish slab is about %s.', Slab_Data::money_range($lab['sqft_range'], 2, '-'), Slab_Data::money(400 * $lab['sqft_default'], 0)),
                 'answer' => sprintf('Placing and finishing a 400 sq ft broom-finished slab costs about <strong>%s</strong> in labor at %s per sq ft, which is roughly %d crew-hours. Stamped finishes run about %s per sq ft.', esc_html(Slab_Data::money(400 * $lab['sqft_default'], 0)), esc_html(Slab_Data::money($lab['sqft_default'], 2)), (int) round(400 * $lab['crew_hours_per_sqft']), esc_html(Slab_Data::money($lab['sqft_stamped'], 2))),

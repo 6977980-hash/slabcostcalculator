@@ -33,7 +33,7 @@ $sd = Slab_Data::all();
         </p>
 
         <!-- Dynamic Embedded Pricing Table -->
-        <h2>Standard Residential Slab Cost Matrix (2026 Data)</h2>
+        <h2>Standard Residential Slab Cost Matrix (2027 Data)</h2>
         <?php get_template_part('template-parts/cost-tables'); ?>
 
         <h2>Material vs. Labor Cost Breakdown</h2>

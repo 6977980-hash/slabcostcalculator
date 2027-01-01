@@ -213,7 +213,7 @@ class Slab_Applications {
             // Search Console 2026-11-22: "garage slab cost", "2 car garage
             // concrete slab cost" ranked 87-95, split between this page and
             // the monolithic-vs-stem-wall post. This is the price-by-size page.
-            'title' => 'Garage Slab Cost: 1, 2 & 3-Car Prices (2026)',
+            'title' => 'Garage Slab Cost: 1, 2 & 3-Car Prices (2027)',
             'h1' => 'Garage Slab Cost: 1, 2 and 3-Car Garage Floor Prices',
             'subtitle' => 'What a concrete garage floor costs for 1, 2 and 3-car garages at 5 inches thick, and the choices that change the price: thickness, vapor barrier, thickened edges and slope to the door.',
             'meta' => sprintf('Garage slab cost: 1-car %s, 2-car %s, 3-car %s installed at 5 in thick. Per sq ft price, thickened edge and foundation.', Slab_Data::money_range($one['installed'], 0, '-'), Slab_Data::money_range($two['installed'], 0, '-'), Slab_Data::money_range($three['installed'], 0, '-')),
@@ -292,7 +292,7 @@ class Slab_Applications {
         return [
             // Search Console 2026-11-22: "shed slab cost", "cost of concrete
             // slab for shed" ranked 93-95. This is the price-by-size page.
-            'title' => 'Shed Slab Cost: Concrete Pad Prices by Size (2026)',
+            'title' => 'Shed Slab Cost: Concrete Pad Prices by Size (2027)',
             'h1' => 'Shed Slab Cost: Concrete Shed Pad Prices by Size',
             'subtitle' => 'What a concrete shed pad costs for every common shed size from 6 × 8 to 16 × 24 ft, how a concrete pad compares with gravel, and how to make sure the shed actually fits.',
             'meta' => sprintf('Shed slab cost: 8x10 %s, 10x12 %s, 16x24 %s installed at 4 in thick. DIY prices, concrete vs gravel pad and anchors.', Slab_Data::money_range($small['installed'], 0, '-'), Slab_Data::money_range($mid['installed'], 0, '-'), Slab_Data::money_range($big['installed'], 0, '-')),

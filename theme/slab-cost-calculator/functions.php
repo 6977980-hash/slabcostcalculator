@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 // Date the site's prices were last reviewed. Shown as "Prices last reviewed".
 // Update it when prices are revised. When a page's content last changed is
 // kept per page group in inc/content-dates.php.
-define('SLAB_CONTENT_UPDATED', '2026-10-12');
+define('SLAB_CONTENT_UPDATED', '2026-12-29');
 
 // The person who creates and maintains the site: bylines, author box,
 // About and Authors pages, Article schema and oEmbed all use this name.
@@ -71,6 +71,38 @@ function slab_purge_cache_on_new_year() {
     do_action('litespeed_purge_all', 'New copyright year');
 }
 add_action('wp_loaded', 'slab_purge_cache_on_new_year');
+
+/**
+ * Four articles carry the price year in their stored title and excerpt. Move
+ * it to 2027 once. Written straight to those two columns so the article text
+ * is not touched or re-filtered.
+ */
+function slab_move_post_titles_to_2027() {
+    if (get_option('slab_post_title_year') === '2027') {
+        return;
+    }
+    update_option('slab_post_title_year', '2027', true);
+    global $wpdb;
+    $slugs = [
+        'how-much-does-a-concrete-slab-cost',
+        'concrete-cost-per-square-foot-pricing-matrix',
+        'how-much-does-a-concrete-driveway-cost',
+        'concrete-cost-per-cubic-yard-pricing-explained',
+    ];
+    foreach ($slugs as $slug) {
+        $post = get_page_by_path($slug, OBJECT, 'post');
+        if (!$post) {
+            continue;
+        }
+        $wpdb->update($wpdb->posts, [
+            'post_title' => str_replace('2026', '2027', $post->post_title),
+            'post_excerpt' => str_replace('2026', '2027', $post->post_excerpt),
+        ], ['ID' => $post->ID]);
+        clean_post_cache($post->ID);
+    }
+    do_action('litespeed_purge_all', 'Article titles moved to 2027');
+}
+add_action('wp_loaded', 'slab_move_post_titles_to_2027');
 
 // 2. Enqueue Styles & Scripts
 function slab_enqueue_assets() {

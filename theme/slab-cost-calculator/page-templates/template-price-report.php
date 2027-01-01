@@ -135,6 +135,7 @@ $sd = Slab_Data::all();
 
         <h2 id="changes">Change Log</h2>
         <ul>
+          <li><time datetime="2026-12-29">December 29, 2026</time>: ready-mix, bag, labor, reinforcement, pump and installed prices reviewed against published supplier price lists, store listings and cost guides. No prices changed.</li>
           <li><time datetime="2026-12-25">December 25, 2026</time>: wording now says plainly that the figures are modelled estimates, and the delivery fee is described per order, as the calculator charges it. No prices changed.</li>
           <li><time datetime="2026-11-22">November 22, 2026</time>: added 25x25, 50x100, 60x80 and 60x100 slabs. No prices changed.</li>
           <li><time datetime="2026-11-01">November 1, 2026</time>: added 12x15 and 24x50 slabs. No prices changed.</li>

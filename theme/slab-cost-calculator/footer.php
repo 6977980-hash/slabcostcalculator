@@ -34,7 +34,7 @@
         <p class="footer-heading" id="footer-guides">Cost Guides</p>
         <ul class="footer-links">
           <li><a href="<?php echo esc_url(home_url('/how-much-does-a-concrete-slab-cost/')); ?>">Concrete Slab Cost Overview</a></li>
-          <li><a href="<?php echo esc_url(home_url('/concrete-cost-per-square-foot-pricing-matrix/')); ?>">Cost Per Sq Ft (2026)</a></li>
+          <li><a href="<?php echo esc_url(home_url('/concrete-cost-per-square-foot-pricing-matrix/')); ?>">Cost Per Sq Ft (2027)</a></li>
           <li><a href="<?php echo esc_url(home_url('/10x10-concrete-slab-cost/')); ?>">10x10 Slab Cost Guide</a></li>
           <li><a href="<?php echo esc_url(home_url('/12x12-concrete-slab-cost/')); ?>">12x12 Slab Cost Guide</a></li>
           <li><a href="<?php echo esc_url(home_url('/20x20-concrete-slab-cost/')); ?>">20x20 Slab Cost Guide</a></li>

@@ -35,7 +35,7 @@ $hub_config = [
         // note below the loop for why.
         'category_slugs' => ['cost-guides', 'concrete-costs'],
         'h1'              => 'Concrete Slab Cost Guides',
-        'intro'           => '2026 price estimates for concrete slabs by application and unit rate: per square foot, per cubic yard, and full project breakdowns. The figures use the same modelled prices as our <a href="' . esc_url(home_url('/')) . '#concrete-slab-calculator">interactive calculator</a>. For a price by dimensions, see <a href="' . esc_url(home_url(Slab_Size_Pages::hub_path())) . '">slab cost by size</a>.',
+        'intro'           => '2027 price estimates for concrete slabs by application and unit rate: per square foot, per cubic yard, and full project breakdowns. The figures use the same modelled prices as our <a href="' . esc_url(home_url('/')) . '#concrete-slab-calculator">interactive calculator</a>. For a price by dimensions, see <a href="' . esc_url(home_url(Slab_Size_Pages::hub_path())) . '">slab cost by size</a>.',
     ],
     'how_to_hub' => [
         'category_slugs' => ['concrete-construction', 'concrete-maintenance-repair'],

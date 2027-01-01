@@ -101,8 +101,8 @@ class Slab_SEO_Engine {
             'cost_guide_hub' => [
                 'path'        => '/cost-guides/',
                 'name'        => 'Cost Guides',
-                'title'       => 'Concrete Slab Cost Guides — 2026 Pricing by Project Size',
-                'description' => 'Concrete slab cost guides by project type: price per square foot, per cubic yard and full breakdowns, with modelled 2026 material and labor prices.',
+                'title'       => 'Concrete Slab Cost Guides — 2027 Pricing by Project Size',
+                'description' => 'Concrete slab cost guides by project type: price per square foot, per cubic yard and full breakdowns, with modelled 2027 material and labor prices.',
             ],
             'how_to_hub' => [
                 'path'        => '/how-to/',
@@ -171,7 +171,7 @@ class Slab_SEO_Engine {
             return [
                 'path'        => Slab_State_Pages::hub_path(),
                 'name'        => 'Slab Cost by State',
-                'title'       => 'Concrete Slab Cost by State: All 50 States (2026)',
+                'title'       => 'Concrete Slab Cost by State: All 50 States (2027)',
                 'description' => sprintf('Concrete slab cost in every U.S. state and 13 metro areas: price per sq ft, a 24x24 garage floor and ready-mix per yard, from %s to %s per sq ft.', Slab_Data::money($cheap[0]), Slab_Data::money($dear[1])),
                 'type'        => 'collection',
                 'parent'      => ['name' => 'Price Report', 'path' => '/concrete-price-report/'],
@@ -241,7 +241,7 @@ class Slab_SEO_Engine {
             // wp_get_document_title() doesn't re-append them.
             // Search Console (2026-11-01): "concrete slab cost calculator" is the
             // site's biggest query; the title also covers the "price" variant.
-            $title['title'] = 'Concrete Slab Cost Calculator: Price, Yards & Bags (2026)';
+            $title['title'] = 'Concrete Slab Cost Calculator: Price, Yards & Bags (2027)';
             $title['tagline'] = '';
             $title['site'] = '';
         }
@@ -300,19 +300,19 @@ class Slab_SEO_Engine {
     /** Shorter <title> text for articles whose headline runs past 60 characters. */
     private static function get_short_post_titles() {
         return [
-            'how-much-does-a-concrete-slab-cost'          => 'Concrete Slab Cost in 2026: Complete Price Breakdown',
+            'how-much-does-a-concrete-slab-cost'          => 'Concrete Slab Cost in 2027: Complete Price Breakdown',
             'how-to-calculate-concrete-for-a-slab'        => 'How to Calculate Concrete for a Slab (Formulas & Steps)',
             'how-many-bags-of-concrete-do-i-need'         => 'How Many Bags of Concrete Do I Need? (80/60/50/40 lb)',
             'ready-mix-vs-bagged-concrete'                => 'Ready-Mix vs Bagged Concrete: Cost & Breakeven',
             '10x10-concrete-slab-cost-breakdown'          => '10x10 Concrete Slab Cost: Pricing & Material Breakdown',
             '24x24-concrete-slab-cost-breakdown'          => '24x24 Concrete Slab Cost: 2-Car Garage & Shop Floor',
             'how-much-does-a-garage-slab-cost'            => 'Garage Slab Cost: Monolithic vs Stem Wall Footings',
-            'how-much-does-a-concrete-driveway-cost'      => 'Concrete Driveway Cost in 2026: Price & Design Guide',
+            'how-much-does-a-concrete-driveway-cost'      => 'Concrete Driveway Cost in 2027: Price & Design Guide',
             'how-thick-should-a-concrete-slab-be'         => 'How Thick Should a Concrete Slab Be? (4″ to 8″ Guide)',
             'how-much-gravel-do-i-need-under-a-concrete-slab' => 'How Much Gravel Do I Need Under a Concrete Slab?',
             'concrete-slab-waste-factor-explained'        => 'Concrete Slab Waste Factor: Why 10% Is Recommended',
             'how-to-estimate-concrete-labor-cost'         => 'How to Estimate Concrete Labor Cost (Crew Hours & Rates)',
-            'concrete-cost-per-cubic-yard-pricing-explained' => 'Concrete Cost Per Cubic Yard (2026 Ready-Mix Pricing)',
+            'concrete-cost-per-cubic-yard-pricing-explained' => 'Concrete Cost Per Cubic Yard (2027 Ready-Mix Pricing)',
             'concrete-shed-pad-cost-and-construction'     => 'Concrete Shed Pad Cost & Build Guide (4″ Slab vs Gravel)',
             'concrete-foundation-monolithic-slab-cost'    => 'Monolithic Slab Foundation Cost: Full Structural Guide',
             'concrete-slab-cracks-causes-and-prevention'  => 'Concrete Slab Cracks: Causes and How to Prevent Them',
@@ -411,7 +411,7 @@ class Slab_SEO_Engine {
 
         $by_slug = [
             'concrete-construction'       => 'Concrete construction guides: slab thickness, gravel base, rebar vs wire mesh, yard prep, curing and the best season to pour, plus garage and shed slabs.',
-            'concrete-costs'              => 'Concrete cost articles: what a slab costs in 2026, a price-per-square-foot matrix, concrete driveway costs, and concrete vs asphalt for a new driveway.',
+            'concrete-costs'              => 'Concrete cost articles: what a slab costs in 2027, a price-per-square-foot matrix, concrete driveway costs, and concrete vs asphalt for a new driveway.',
             'concrete-estimating'         => 'Concrete estimating guides: how to work out cubic yards, bags, waste and labor cost for a slab, with worked examples and the formulas we use.',
             'concrete-maintenance-repair' => 'Concrete maintenance and repair: why slabs crack and how to prevent it, whether you need a sealer, and resurfacing vs extending an existing slab.',
             'concrete-materials'          => 'Concrete materials explained: ready-mix vs bagged concrete and what a cubic yard of concrete costs, with prices and when each option makes sense.',
@@ -476,7 +476,7 @@ class Slab_SEO_Engine {
         }
 
         if (is_page_template('page-templates/template-cost-guide.php')) {
-            return "{$title} — 2026 material and labor pricing, a full cost breakdown, and a free calculator for your exact project budget.";
+            return "{$title} — 2027 material and labor pricing, a full cost breakdown, and a free calculator for your exact project budget.";
         }
 
         if (is_page_template('page-templates/template-hub.php')) {

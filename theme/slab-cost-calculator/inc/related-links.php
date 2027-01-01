@@ -50,7 +50,7 @@ class Slab_Related_Links {
             'concrete-steps-calculator'                       => 'Concrete steps calculator',
             'bags-vs-ready-mix-calculator'                    => 'Bags vs. ready-mix calculator',
             // Articles.
-            'how-much-does-a-concrete-slab-cost'              => 'How much a concrete slab costs in 2026',
+            'how-much-does-a-concrete-slab-cost'              => 'How much a concrete slab costs in 2027',
             'concrete-cost-per-square-foot-pricing-matrix'    => 'Price per square foot explained',
             'concrete-cost-per-cubic-yard-pricing-explained'  => 'Concrete cost per cubic yard',
             'how-much-does-a-concrete-driveway-cost'          => 'Concrete driveway cost guide',

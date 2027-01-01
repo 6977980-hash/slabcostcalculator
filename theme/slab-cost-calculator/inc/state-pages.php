@@ -531,12 +531,12 @@ class Slab_State_Pages {
         $d = self::data($slug);
         if (count($d['metro_rows']) === 1) {
             $m = reset($d['metro_rows']);
-            $t = 'Concrete Slab Cost in ' . $d['name'] . ' & ' . self::metro_city($m['name']) . ' (2026)';
+            $t = 'Concrete Slab Cost in ' . $d['name'] . ' & ' . self::metro_city($m['name']) . ' (2027)';
             if (mb_strlen($t) <= 60) {
                 return $t;
             }
         }
-        return 'Concrete Slab Cost in ' . $d['name'] . ' (2026 Prices)';
+        return 'Concrete Slab Cost in ' . $d['name'] . ' (2027 Prices)';
     }
 
     public static function meta($slug) {
